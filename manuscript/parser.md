@@ -2752,4 +2752,4 @@ Similarly, you could use `<isindex action="javascript:...">` or `<isindex formac
 
 ### The `menuitem` element
 
-TODO
+In 2012, the `menu` element was [revamped](https://github.com/whatwg/html/commit/9e2e25f4ae90969a7c64e0763c98548a35b50af8), and the `menuitem` element replaced the `command` element. Like `command`, `menuitem` was a void element. In 2016, it was [changed](https://github.com/whatwg/html/pull/907) to not be void and to parse more like `option`, so that it could contain its label as text: a `menuitem`, `hr`, or `menu` start tag closes an open `menuitem` element. Less than a year later, in February 2017, `menuitem` was [changed to parse like an unknown element](https://github.com/whatwg/html/pull/2319), and in June 2017, it was [removed](https://github.com/whatwg/html/pull/2742) along with the context menu feature.
