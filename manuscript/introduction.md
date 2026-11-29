@@ -136,7 +136,7 @@ But browsers parse it as a `title` start tag with a bunch of attributes, until t
 
 You may have come in contact with an SGML parser when validating your markup, for example at [validator.w3.org](https://validator.w3.org). Up to and including HTML4, it used a DTD-based validator for HTML, which used an SGML parser. The example above would thus validate but not work in browsers. More recently, validator.w3.org started to emit warnings whenever the SHORTTAG feature was used.
 
-As an interesting aside, when using the XML "`/>`" syntax in HTML, according to SGML rules it would trigger the SHORTTAG feature. When used on a void element, the slash just marks the end of the start tag, and the "`>`" is text content. Therefore, the following are equivalent:
+As an interesting aside, when using the XML "`/>`" syntax in HTML, according to the SGML declaration for HTML 4.01 (and earlier versions of HTML), it would trigger the SHORTTAG feature. When used on a void element, the slash just marks the end of the start tag, and the "`>`" is text content. Therefore, the following are equivalent:
 
 ```html
 <link rel="stylesheet" href="style.css" />
@@ -153,6 +153,12 @@ Note the extra "`>`" at the end. This is equivalent to having the "`>`" escaped 
 ```
 
 Since the "`>`" (or `&gt;`) is text, and text is not allowed in `head`, this implicitly opens the `body` element (the start and end tags of `head` and `body` are optional). However, note that web browsers never supported the SHORTTAG feature, and would instead basically ignore the slash, so it has not been any problem in practice to use "`/>`" on void elements (such as `link`) in HTML.
+
+XML's "`/>`" syntax can be valid SGML, though. In 1997, the [Web SGML Adaptations](http://web.archive.org/web/20050215204333/http://www.y12.doe.gov:80/sgml/WG8/document/1955.htm) to the SGML standard (ISO 8879) added a separate delimiter that closes a NET-enabling start tag (NESTC), and an option (NETENABL IMMEDNET) that allows such start tags only for elements with empty content. James Clark's [comparison of SGML and XML](https://www.w3.org/TR/NOTE-sgml-xml-971215) explains:
+
+> In SGML with the Web SGML Adaptations Annex, there is a separate NESTC (net-enabling start tag close) delimiter. This allows the XML `<e/>` syntax to be handled as a combination of a net-enabling start-tag `<e/` and a null end-tag `>`.
+
+The SGML declaration for XHTML 1.0 uses this, but the [one for HTML 4.01](https://www.w3.org/TR/html401/sgml/sgmldecl.html) doesn't, so in HTML 4.01, the "`/`" closes the start tag and the "`>`" is text.
 
 SGML is incompatible with HTML in other ways as well. For example, enumerated attributes can be shortened to only the *value* per SGML, but HTML user agents parse it as an *attribute name*.
 
