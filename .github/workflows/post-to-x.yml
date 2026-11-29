@@ -6,6 +6,12 @@ on:
       - main
     paths:
       - manuscript/**
+  # To post commits a run missed, e.g. range "abc123..def456".
+  workflow_dispatch:
+    inputs:
+      range:
+        description: Commit range to post, as "before..after"
+        required: true
 
 # Refreshing rotates X_REFRESH_TOKEN, so two runs at once would leave a stale
 # token behind and break every later run.
@@ -23,24 +29,24 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
-      # The paths filter above only says that the push touched manuscript/,
-      # which can be true of a push whose head commit is an infra change, so
-      # check the commit that actually gets posted.
+      # The paths filter above only says that some commit in the push touched
+      # manuscript/, so list the commits that actually do, oldest first.
       - name: Look for manuscript changes
         id: manuscript
+        env:
+          RANGE: ${{ inputs.range || format('{0}..{1}', github.event.before, github.event.after) }}
         run: |
-          FILES=$(git show --name-only --format= HEAD)
-          echo "$FILES"
+          git log --reverse --format=%H "$RANGE" -- manuscript/ > commits.txt
+          cat commits.txt
 
-          if echo "$FILES" | grep -q "^manuscript/"; then
+          if [ -s commits.txt ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Nothing under manuscript/; not posting."
           fi
-
       - name: Refresh X OAuth token
         id: x
         if: steps.manuscript.outputs.changed == 'true'
@@ -78,19 +84,19 @@ jobs:
       - name: Post to X
         if: steps.manuscript.outputs.changed == 'true'
         env:
-          # Never interpolate these into the script: a commit message is
-          # attacker-controlled text, and backticks in one would otherwise run
-          # as shell command substitution.
           ACCESS_TOKEN: ${{ steps.x.outputs.access_token }}
-          MESSAGE: ${{ github.event.head_commit.message }}
-          URL: ${{ github.event.head_commit.url }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          # Subject line only; the body would blow past X's 280 characters.
-          SUBJECT=${MESSAGE%%$'\n'*}
+          # Subject lines only; bodies would blow past X's 280 characters.
+          # A subject is attacker-controlled text, so it only ever goes
+          # through jq --arg, never into the script itself.
+          while read -r SHA; do
+            SUBJECT=$(git log -1 --format=%s "$SHA")
 
-          jq -n --arg text "New commit: $SUBJECT $URL" '{text: $text}' > body.json
+            jq -n --arg text "New commit: $SUBJECT $REPO_URL/commit/$SHA" '{text: $text}' > body.json
 
-          curl -s -f -X POST "https://api.twitter.com/2/tweets" \
-            -H "Authorization: Bearer $ACCESS_TOKEN" \
-            -H "Content-Type: application/json" \
-            -d @body.json | jq .
+            curl -s -f -X POST "https://api.twitter.com/2/tweets" \
+              -H "Authorization: Bearer $ACCESS_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d @body.json | jq .
+          done < commits.txt
