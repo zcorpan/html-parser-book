@@ -2113,11 +2113,13 @@ Some JavaScript is needed to create a definition of custom elements, so that the
 >
 > * 4
 
-`select` is a bit special. It generally ignores unexpected tags.
+Until 2025, `select` was a bit special. It had its own insertion modes, *in select* and *in select in table*, which ignored most unexpected tags.
 
 ```html
 <select><div><b><iframe><style><plaintext></select>X
 ```
+
+...was parsed into the following DOM tree:
 
 ```dom-tree
 #document
@@ -2128,9 +2130,23 @@ Some JavaScript is needed to create a definition of custom elements, so that the
         └── #text: X
 ```
 
-The elements that can be nested in select are: `option`, `optgroup`, `script`, `template`.
+The elements that could be nested in `select` were `option`, `optgroup`, `script`, and `template`, and from 2023 also `hr` ([b9c5dee3](https://github.com/whatwg/html/commit/b9c5dee3f015d7f9276e7e35d4b6022993c93e64): "This is a long-standing WebKit feature that regressed as part of the standardized HTML parser effort."). There were 3 tags that implicitly closed a `select` and were then reprocessed: `input`, `keygen`, and `textarea`. `select` inside `table`s was parsed in the *in select in table* insertion mode, which was the same as *in select*, except that table markup closed the `select` element and was then reprocessed.
 
-There are 3 tags that implicitly close a `select` and then be reprocessed: `input`, `keygen`, and `textarea`.
+In July 2025, [customizable `select`](https://github.com/whatwg/html/pull/10548) removed both insertion modes, so that authors can put other markup in a `select` and style it. The contents of a `select` are now parsed in the *in body* insertion mode, like most other elements. Chrome 135, Firefox 153 and Safari 27 parse `select` this way. The example above is now parsed into this DOM tree:
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── select
+            └── div
+                └── b
+                    └── iframe
+                        └── #text: <style><plaintext></select>X
+```
+
+The `div` and `b` elements stay in the `select`, and the `iframe` start tag switches the tokenizer to the *RAWTEXT state*, so the rest of the input becomes text in the `iframe` element. A `textarea` now stays in the `select`, too, and `keygen` is a void element like any other. Only an `input` start tag still implicitly closes the `select`:
 
 ```html
 <select><input>
@@ -2145,7 +2161,31 @@ There are 3 tags that implicitly close a `select` and then be reprocessed: `inpu
         └── input
 ```
 
-The `select` start tag is treated just like the `select` *end* tag. Therefore, the answer to the quiz is "2".
+What about the quiz? A `select` start tag in the *in body* insertion mode says:
+
+> If the parser's fragment context element is a `select` element (fragment case):
+>
+> 1. Parse error.
+>
+> 2. Ignore the token.
+>
+> Otherwise, if the stack of open elements has a `select` element in scope:
+>
+> 1. Parse error.
+>
+> 2. Ignore the token.
+>
+> 3. Repeatedly pop the current node off the stack of open elements until a `select` element has been popped.
+>
+> Otherwise:
+>
+> 1. Reconstruct the active formatting elements, if any.
+>
+> 2. Insert an HTML element for the token.
+>
+> 3. Set the frameset-ok flag to "not ok".
+
+The first `select` start tag is inserted. The second one doesn't insert an element; it closes the first `select` instead, just like a `select` *end* tag would. The third one is inserted, and the fourth closes it. Therefore, the answer to the quiz is "2", the same as before 2025, when the *in select* insertion mode treated a `select` start tag in the same way.
 
 ```dom-tree
 #document
@@ -2156,7 +2196,7 @@ The `select` start tag is treated just like the `select` *end* tag. Therefore, t
         └── select
 ```
 
-`select` inside `table`s are parsed in a separate insertion mode, "in select in table". This is handled the same as "in select", except that table markup closes the `select` element and is then reprocessed.
+Table markup in a `select` in a `table` cell still closes the `select`, now because the *in cell* insertion mode closes the cell when it sees a `td` start tag, and that pops the `select` too.
 
 ```html
 <table><tr><td><select><td>X
@@ -2175,6 +2215,8 @@ The `select` start tag is treated just like the `select` *end* tag. Therefore, t
                     └── td
                         └── #text: X
 ```
+
+Customizable `select` also added a new element, `selectedcontent`, which goes in a `button` at the start of the `select`. When the parser is done with the children of the selected `option` element, they are copied into the `selectedcontent` element, so the button shows what is selected.
 
 ### Implied tags
 
