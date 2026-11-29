@@ -1,13 +1,10 @@
 # TODO
 
-Open issues and PRs as of 2026-09-09.
+Open issues and PRs as of 2026-11-29.
 
 ## Pull requests
 
-- #95 — Bump brace-expansion 1.1.15 → 1.1.18 (dependabot, mergeable, clean).
-- #94 — Bump js-yaml 3.14.2 → 3.15.2 (dependabot, mergeable, clean).
 - #41 — WIP scripting. Draft, still mergeable. Adds intro prose and `document.write()` description to `scripting.md`, but leaves an empty `![]()` for the HTML standard's parser diagram, a "TODO discuss nested document.write limit", an empty "The scripting flag and the `noscript` element" section, and the existing bare `TODO`s.
-- #24 — Expand on srcset and sizes. **Conflicting**; base predates the current `### Sizes` section in `microsyntaxes.md`, so it needs a rebase. Also has 5 unresolved `TODO`s (CSS value syntax link, media condition vs media query rationale, whether *width* was dropped, `min()`/`max()`/`clamp()` dates and browser support, a min/max example).
 
 ## Security chapter
 
@@ -25,12 +22,6 @@ Open issues and PRs as of 2026-09-09.
 - #84 — Reader wants detail on special tags: what "namespace boundaries" meant in the 2008 whatwg post, why exactly `mi`/`mo`/`mn`/`ms`/`mtext` are MathML text integration points, and the rationale for the element set in "has an element in scope".
 - #45 — Document `document.execCommand` with `insertHTML` under "Other parser APIs" in `scripting.md`. The linked Trusted Types issue is also a case study for the security chapter.
 - #44 — Write something about declarative shadow DOM.
-- #37 — Add a section about XML declaration character encoding, near "Bogus comments".
-- #42 — Clarify SGML vs WebSGML (ENR+WWW) for `/>`. The book's claim that `<link ... />` and `<link ... >>` are equivalent is disputed; the 1998 WebSGML NETENABL / IMMEDNET features are the relevant part. Verify before rewriting.
-
-## Clarity, from reader confusion
-
-- #29 — Nested forms confused a reader over which element *node* and "current node" refer to. Owner's own conclusion: spec quotes in the book should carry links and mark up variables so it's clear what's a variable.
 
 ## Implementations chapter
 
