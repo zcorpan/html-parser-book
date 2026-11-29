@@ -777,6 +777,44 @@ So `<?xml version="1.0"?>` is still the same bogus comment as before, and so is 
 
 A "`>`" always ends a processing instruction, as it does a bogus comment, so exactly the same characters are consumed as before. One thing did change, though: a processing instruction that is not closed before the end of the input, like `<?foo`, is now dropped, where it used to become a bogus comment.
 
+What about `name="country-options"` in `<?marker name="country-options">`? It looks like an attribute, but in XML, a processing instruction only has a target and data, and so does the `ProcessingInstruction` interface in the DOM. The tokenizer doesn't look inside the data, either.
+
+The idea of attributes in a processing instruction comes from the `xml-stylesheet` processing instruction in XML ([Associating Style Sheets with XML documents](https://www.w3.org/TR/xml-stylesheet/)), which uses *pseudo-attributes*:
+
+```xml
+<?xml-stylesheet href="style.css" type="text/css"?>
+```
+
+The xml-stylesheet specification has a grammar for pseudo-attributes, but browsers didn't follow it. WebKit and Chromium build a string from "`<attrs `", the data, and "` />`", parse it with an XML parser, and take the attributes of the `attrs` element. Gecko has its own small tokenizer that scans the data for `name="value"` pairs. So this stylesheet is applied in Firefox, Chrome, and Safari, even though the data doesn't match the grammar:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol?>
+```
+
+The data is `href="style.css" ><lol`. For WebKit and Chromium, that becomes `<attrs href="style.css" ><lol />`. That's not well-formed, since the `attrs` element is never closed, but they take the attributes as soon as the `attrs` start tag has been parsed. Gecko looks up each pseudo-attribute by name, scanning the data from the start, and gives up at the first thing that isn't a `name="value"` pair, here `><lol`, which it reads as a name without an "`=`". `href` comes before that, so it's found.
+
+So whatever comes after the start tag doesn't matter, even markup that breaks XML's rules in other ways, like an end tag that doesn't match. This stylesheet is applied, too:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol></oops>?>
+```
+
+The two approaches don't always agree, though:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol="lol" type="text/plain"?>
+```
+
+Gecko's tokenizer only looks for whitespace or "`=`" to end a name, so it reads `><lol="lol"` as a pair with the name `><lol` and carries on to find `type="text/plain"`. So Firefox doesn't apply the stylesheet, since it's not CSS. For WebKit and Chromium, `type` is after the end of the `attrs` start tag, so they don't see it, and Chrome and Safari apply the stylesheet.
+
+In 2026, the DOM standard [defined attributes](https://github.com/whatwg/dom/pull/1454) for all processing instructions, not just `xml-stylesheet`: a `ProcessingInstruction` node now has an attribute map, which is updated from the data with xml-stylesheet's "rules for parsing pseudo-attributes from a string", and methods like `getAttribute()` and `setAttribute()`. Calling `setAttribute()` rewrites the data. Under these rules, the data in the `<lol` examples is an error, so those processing instructions have no attributes. As of November 2026, no browser follows these rules for such data yet ([tests](https://github.com/web-platform-tests/wpt/pull/65869)). The grammar is XML's, also in HTML documents: values have to be quoted, only XML's five predefined named character references (`&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&apos;`) work, and a colon is just part of the name, with no namespaces. So `<?marker name=country-options>` has no attributes, and neither does `<?marker name="a&nbsp;b">`.
+
+Using HTML's attribute syntax for processing instructions in HTML documents was discussed, but the attributes are parsed in the DOM, where depending on whether the document is an HTML document is not great. Henri Sivonen [wrote](https://github.com/whatwg/dom/pull/1454#issuecomment-4428937982):
+
+> So far, when we've made DOM APIs change behavior based on the HTMLness flag on the `Document`, it has caused issues.
+>
+> I'm well aware that concerns about XML are unfashionable, but I think it's bad to risk creating a browser-XML dialect that would be incompatible with other XML just to be consistent with the rest of HTML parsing on the HTML side.
+
 ### Doctypes
 
 There are 16 tokenizer states dedicated to doctypes, not including the *tag open state* (`<`) or the *markup declaration open state* (`<!`):
