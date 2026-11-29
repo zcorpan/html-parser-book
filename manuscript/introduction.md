@@ -16,22 +16,25 @@ The Document Object Model (DOM) is a representation of a document as a tree of n
 These are the different kinds of nodes that the HTML parser can produce, and which nodes they are allowed to have as children, if any:
 
 `Document`
-: The root node. Allowed children: `Comment`, `DocumentType`, `Element`
+: The root node. Allowed children: `Comment`, `DocumentType`, `Element`, `ProcessingInstruction`.
 
 `DocumentType`
 : The doctype (e.g., `<!doctype html>`). No children.
 
 `Element`
-: An element (e.g., `<p>Hello</p>`). Allowed children: `Element`, `Text`, `Comment`.
+: An element (e.g., `<p>Hello</p>`). Allowed children: `Element`, `Text`, `Comment`, `ProcessingInstruction`.
 
 `DocumentFragment`
-: Used when parsing {% ref "parser", "`template`s" %}. Allowed children: `Element`, `Text`, `Comment`.
+: Used when parsing {% ref "parser", "`template`s" %}. Allowed children: `Element`, `Text`, `Comment`, `ProcessingInstruction`.
 
 `Text`
 : A text node (e.g., `Hello`). No children.
 
 `Comment`
 : A comment (e.g., `<!-- hello -->`). No children.
+
+`ProcessingInstruction`
+: A processing instruction (e.g., `<?marker name="x">`), new in 2026. No children.
 
 Nodes can also have certain properties; for example:
 

@@ -26,6 +26,8 @@ var tree = (function(){
         s += ` ${ns(attr)}${attr.localName}="${attr.value}"`;
       }
       return s;
+    } else if (e.nodeType===7) {
+      return `#processing-instruction ${e.target}: ${e.data}`;
     } else if (e.nodeType===8) {
       return `#comment: ${e.data}`;
     } else if (e.nodeType===9) {
