@@ -97,7 +97,7 @@ However, if the document is not UTF-16 and an encoding declaration is found that
 
 Another rewrite is the `x-user-defined` encoding label, which is changed to `windows-1252`, but only when found in a `meta` element, not anywhere else. The reason for this is that web sites used this encoding label together with a custom font to get visual rendering of their language's non-ASCII characters, instead of using Unicode and a proper font. Meanwhile, x-user-defined is [an actual encoding](https://encoding.spec.whatwg.org/#x-user-defined) that web pages use for [binary data using the XMLHttpRequest API](https://web.dev/articles/xhr2). The solution that Chrome invented and that [Firefox copied](https://bugzilla.mozilla.org/show_bug.cgi?id=213517) was to rewrite this label but just for `meta` in HTML.
 
-If no encoding declaration is found, then the default will usually depend on the user's locale. The most common default is `windows-1252`, but there are 33 other locales with other defaults. For example, Arabic defaults to `windows-1256`, and Japanese defaults to `Shift_JIS`. Having locale-specific default encodings on a global information network is, of course, also absurd.
+If no encoding declaration is found, then the default will usually depend on the user's locale. The most common default is `windows-1252`, but there are 34 other locales with other defaults. For example, Arabic defaults to `windows-1256`, and Japanese defaults to `Shift_JIS`. Having locale-specific default encodings on a global information network is, of course, also absurd.
 
 When the prescan has happened and potentially found a tentative encoding to use, we're ready to preprocess the input stream.
 
@@ -880,7 +880,7 @@ So in HTML content, it ends up as a comment instead.
 
 Where CDATA sections *are* supported, the tokenizer emits normal character tokens for the text. This means that such text ends up being normal `Text` nodes in the DOM, rather than `CDATASection` nodes, which the DOM also has.
 
-As part of writing this book, I found a [bug](https://github.com/whatwg/html/issues/4016) in Safari and Chrome: CDATA sections are not supported in HTML integration points or MathML text integration points (more on this in {% ref "parser", "The foreign lands: SVG and MathML" %}). So avoid using it in, e.g., the SVG `title` element.
+As part of writing this book, I found a [bug](https://github.com/whatwg/html/issues/4016) in Safari and Chrome: CDATA sections were not supported in HTML integration points or MathML text integration points (more on this in {% ref "parser", "The foreign lands: SVG and MathML" %}). This was fixed in 2026, in Chrome 156 and in WebKit (Safari 27.0.1 has the fix). If you need to support older versions, avoid using it in, e.g., the SVG `title` element.
 
 Most likely, the only case you will see CDATA sections in HTML is in the SVG `script` element, where it is supported in all browsers.
 
@@ -1428,9 +1428,9 @@ The following cases trigger limited quirks mode:
 
 * The public identifier starts with: "`-//W3C//DTD XHTML 1.0 Transitional//`"
 
-* The system identifier is not missing and the public identifier starts with: "`-//W3C//DTD HTML 4.01 Frameset//`"
+* The system identifier is neither missing nor the empty string, and the public identifier starts with: "`-//W3C//DTD HTML 4.01 Frameset//`"
 
-* The system identifier is not missing and the public identifier starts with: "`-//W3C//DTD HTML 4.01 Transitional//`"
+* The system identifier is neither missing nor the empty string, and the public identifier starts with: "`-//W3C//DTD HTML 4.01 Transitional//`"
 
 If the document is "an iframe srcdoc document", then the mode is no-quirks mode regardless of the doctype, and the doctype is optional in such a document.
 
@@ -1440,7 +1440,7 @@ Note that most comparisons for the public identifier uses a prefix match instead
 
 Let's go back to the quiz. `<!DOCTYPE YOLO>` triggers quirks mode because the name is not `html`. `<!DOCTYPE HTML SYSTEM>` triggers quirks mode since the *force-quirks flag* is set by the tokenizer. `<!DOCTYPE HTML PUBLIC "HTML" "LOL">` triggers quirks mode because `HTML` is in the list of public identifiers that trigger quirks mode.
 
-What about `<!DOCTYPE HTML PUBLIC "" "" ROFL>`? The empty string is different from absent public and system identifier, and is not in the list of things that trigger quirks mode. Trailing garbage in the doctype does not trigger the *force-quirks flag*. So it does not trigger quirks mode. The reason trailing garbage is ignored is that some web developers (about [0.02% of pages](https://lists.w3.org/Archives/Public/public-html/2008Feb/0403.html)) were overzealous in converting to XHTML that they thought the doctype ought to have a trailing slash as well.
+What about `<!DOCTYPE HTML PUBLIC "" "" ROFL>`? An empty public identifier is not in the list of things that trigger quirks mode. (Since [2026](https://github.com/whatwg/html/commit/e7318c5e79137c3bf344d9bbb8048591ccff3aef), an empty system identifier mostly counts as missing, to match Chromium and WebKit, but that only matters for the HTML 4.01 public identifiers.) Trailing garbage in the doctype does not trigger the *force-quirks flag*. So it does not trigger quirks mode. The reason trailing garbage is ignored is that some web developers (about [0.02% of pages](https://lists.w3.org/Archives/Public/public-html/2008Feb/0403.html)) were overzealous in converting to XHTML that they thought the doctype ought to have a trailing slash as well.
 
 ### Noscript
 
@@ -2187,7 +2187,9 @@ Autonomous custom elements have a custom element name, with these requirements:
 
 * it needs to start with a-z (since otherwise it wouldn't parse as a start tag token by the HTML tokenizer)
 
-* It can only use characters that are legal in XML, minus the colon (since otherwise you can't create it with `document.createElement()`, and can't use it in XML)
+* it can't contain ASCII whitespace, U+0000 NULL, "`/`", or "`>`" (since otherwise you can't create it with `document.createElement()`), or ASCII uppercase letters
+
+  Until 2025, it could only use characters that are legal in XML, minus the colon. That changed when the DOM standard [stopped using XML's name rules](https://github.com/whatwg/dom/pull/1079), which "were overly-restrictive, as it is possible to create nodes with names that don't match those productions using the HTML parser."
 
 * It needs to contain at least one dash. The dash is required to prevent clashes with future additions to HTML.
 
