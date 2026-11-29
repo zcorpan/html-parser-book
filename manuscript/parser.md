@@ -1579,21 +1579,23 @@ Let's see.
 
 > An end tag whose tag name is "form"
 >
-> : If there is no template element on the stack of open elements, then run these substeps:
+> : If the parser is not parsing template contents:
 >
->   1. Let node be the element that the form element pointer is set to, or null if it is not set to an element.
+>   1. Let |node| be the element that the form element pointer is set to, or null if it is not set to an element.
 >
 >   2. Set the form element pointer to null.
 >
->   3. If node is null or if the stack of open elements does not have node in scope, then this is a parse error; return and ignore the token.
+>   3. If |node| is null or if the stack of open elements does not have |node| in scope, then this is a parse error; return and ignore the token.
 >
 >   4. Generate implied end tags.
 >
->   5. If the current node is not node, then this is a parse error.
+>   5. If the current node is not |node|, then this is a parse error.
 >
->   6. Remove node from the stack of open elements.
+>   6. Remove an element from the stack of open elements given |node|.
+>
+>   Otherwise: [...]
 
-We clear the form element pointer, step 3 doesn't apply (|node| is the form), and we don't have any implied end tags to generate. Step 5 applies since the current node is a `div`. The stack of open elements is:
+|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the *current node* (the bottommost element in the stack of open elements) is the `div`, not |node|. The stack of open elements is:
 
 * `html`
 
