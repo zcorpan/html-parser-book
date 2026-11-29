@@ -83,9 +83,15 @@ Before the HTML parser starts, a prescan of the byte stream can take place in an
 
 The prescan supports skipping comments and bogus comments, but doesn't make any effort to skip, e.g., `style` elements. So something that looks like an encoding declaration inside a `style` element will be picked up as an encoding declaration by the prescan.
 
+If the prescan doesn't find an encoding declaration, there is one more place to look: an XML declaration at the very start of the document. So a document that starts with `<?xml version="1.0" encoding="windows-1251"?>` gets the `windows-1251` encoding, even though the tokenizer turns the same bytes into a bogus comment (see {% ref "parser", "Bogus comments" %}). The HTML standard says:
+
+> Looking for syntax resembling an XML declaration, even in `text/html`, is necessary for compatibility with existing content.
+
+WebKit and Chromium already did this when it was [specified in 2021](https://github.com/whatwg/html/pull/1752), and Firefox followed in version 89 ([bug 673087](https://bugzilla.mozilla.org/show_bug.cgi?id=673087)). In 2026, the spec was [changed](https://github.com/whatwg/html/pull/12967) to stop looking for `encoding` at the first "`>`", so that text after the XML declaration can't select the encoding, matching browsers.
+
 The encoding that is picked up by the prescan, if any, is only tentative. The actual HTML parser can find an encoding declaration with a different value (uncommon but possible), and if it does, the parser will change the encoding to the newly found value, either on the fly (if possible), or by reloading the document with the new encoding.
 
-If the document is encoded in a UTF-16 encoding, then any inline encoding declaration is ignored, since UTF-16 will be detected as such by its bit pattern (usually by the initial byte order mark). The prescan assumes an ASCII compatible encoding, so it will not find an encoding declaration in a UTF-16 document (assuming the declaration is encoded in UTF-16). The HTML parser can find an encoding declaration in a UTF-16 document, but if it says anything but the same variant of UTF-16, it must be incorrect and therefore it is ignored.
+If the document is encoded in a UTF-16 encoding, then any inline encoding declaration is ignored, since UTF-16 will be detected as such by its bit pattern (usually by the initial byte order mark). The prescan assumes an ASCII compatible encoding, so it will not find an encoding declaration in a UTF-16 document (assuming the declaration is encoded in UTF-16). The exception is the XML declaration: a document without a byte order mark that starts with "`<?x`" encoded in UTF-16 is detected as UTF-16 by the prescan. The HTML parser can find an encoding declaration in a UTF-16 document, but if it says anything but the same variant of UTF-16, it must be incorrect and therefore it is ignored.
 
 However, if the document is not UTF-16 and an encoding declaration is found that claims UTF-16, it will be interpreted as saying UTF-8. The declaration is incorrect, but assuming UTF-8 is apparently better than ignoring it.
 
