@@ -1196,7 +1196,7 @@ At this point the DOM looks like this:
 
 The "in body" insertion mode is the mode that handles most of the tags in a typical document. Let's see what it does with the `div` start tag token:
 
-> A start tag whose tag name is one of: "address", "article", "aside", "blockquote", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header", "hgroup", "main", "menu", "nav", "ol", "p", "section", "summary", "ul"
+> A start tag whose tag name is one of: "address", "article", "aside", "blockquote", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header", "hgroup", "main", "menu", "nav", "ol", "p", "search", "section", "summary", "ul"
 >
 > : If the stack of open elements has a p element in button scope, then close a p element.
 >
@@ -1233,7 +1233,7 @@ The frameset-ok flag is discussed in the {% ref "parser", "Frameset" %} section.
 
 Finally, the end tag.
 
-> An end tag whose tag name is one of: "address", "article", "aside", "blockquote", "button", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header", "hgroup", "listing", "main", "menu", "nav", "ol", "pre", "section", "summary", "ul"
+> An end tag whose tag name is one of: "address", "article", "aside", "blockquote", "button", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header", "hgroup", "listing", "main", "menu", "nav", "ol", "pre", "search", "section", "select", "summary", "ul"
 >
 > : If the stack of open elements does not have an element in scope that is an HTML element with the same tag name as that of the token, then this is a parse error; ignore the token.
 >
@@ -1243,7 +1243,7 @@ Finally, the end tag.
 >
 >   2. If the current node is not an HTML element with the same tag name as that of the token, then this is a parse error.
 >
->   3. Pop elements from the stack of open elements until an HTML element with the same tag name as the token has been popped from the stack.
+>   3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
 
 The stack of open elements is still: html, body, div. So we run the steps above.
 
@@ -1766,13 +1766,17 @@ OK, so we need to check what "anything else" in "in table" says.
 
 Aha, this says something about foster parenting! The rules in "in body" for a non-U+0000, non-ASCII whitespace character token, is to "[insert the token's character](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character)", which is an algorithm which calls into another algorithm, for finding the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)":
 
-> If foster parenting is enabled and target is a `table`, `tbody`, `tfoot`, `thead`, or `tr` element
+> If foster parenting is enabled and |targetParent| is a `table`, `tbody`, `tfoot`, `thead`, or `tr` element:
 >
-> : [...]
+> 1. Let |lastTemplateOrTable| be the last `template` or `table` element in the stack of open elements if there is one; otherwise null.
 >
->   If last table has a parent node, then let adjusted insertion location be inside last table's parent node, immediately before last table, and abort these substeps.
+> 2. [...]
+>
+> 3. If |lastTemplateOrTable| is a `template` element, then set |targetParent| to |lastTemplateOrTable|.
+>
+> 4. Otherwise, if |lastTemplateOrTable|'s parent is not null, then set |targetParent| to |lastTemplateOrTable|'s parent and set |referenceChild| to |lastTemplateOrTable|.
 
-This is the part that says to insert the node before the table.
+Step 4 is the part that says to insert the node before the table: in the table's parent, with the table as the reference child.
 
 The example in the quiz is thus equivalent to:
 
@@ -2067,7 +2071,13 @@ If you have unexpected content between the table row and the table cell, it woul
 
 The tree builder changes where to insert nodes for template elements in the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)" algorithm.
 
-> If the adjusted insertion location is inside a `template` element, let it instead be inside the `template` element's template contents, after its last child (if any).
+> If |targetParent| is not a `template` element, then return (|targetParent|, |referenceChild|).
+>
+> Let |patchInsertionTarget| be |targetParent|'s insertion target.
+>
+> If |patchInsertionTarget| is null, then return (|targetParent|'s template contents, null).
+
+A `template` element's *insertion target* is null unless it's a `<template for>`, so nodes for an ordinary `template` go at the end of its template contents.
 
 ### Custom elements
 
@@ -2641,17 +2651,15 @@ Support for parsing inline SVG and MathML in HTML was [added](https://lists.w3.o
 
 The last bullet point is specified like this:
 
-> A start tag whose tag name is one of: "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul", "var"; A start tag whose tag name is "font", if the token has any attributes named "color", "face", or "size"
+> A start tag whose tag name is one of: "b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl", "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i", "img", "li", "listing", "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s", "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul", "var"; A start tag whose tag name is "font", if the token has any attributes named "color", "face", or "size"; An end tag whose tag name is "br", "p"
 >
 > : Parse error.
 >
->   If the parser was originally created for the HTML fragment parsing algorithm, then act as described in the "any other start tag" entry below. (fragment case)
+>   While the current node is not a MathML text integration point, an HTML integration point, or an element in the HTML namespace, pop the current node off the stack of open elements.
 >
->   Otherwise:
->
->   Pop an element from the stack of open elements, and then keep popping more elements from the stack of open elements until the current node is a MathML text integration point, an HTML integration point, or an element in the HTML namespace.
->
->   Then, reprocess the token.
+>   Reprocess the token according to the rules given in the section corresponding to the current insertion mode in HTML content.
+
+This changed in 2021: the breakout used to not apply in the fragment case, e.g., for `innerHTML` on an `svg` element, and that exception was removed to match Chromium and WebKit ([f690ad90](https://github.com/whatwg/html/commit/f690ad909ddc97ea3ff50740c270396cbe676261)). The `</br>` and `</p>` end tags were added a few months later ([681c8849](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7)).
 
 Note that `font` is handled differently depending on its attributes. SVG has a font element, but so does HTML. Before SVG and MathML were added to HTML, there were web pages that used "bogus" `<svg>` or `<math>` start tags and then used HTML inside and expected the HTML to be rendered like they did in contemporary browsers. In order to not regress those pages, this breakout list of tags was specified.
 
