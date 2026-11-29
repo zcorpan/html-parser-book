@@ -21,7 +21,6 @@ Open issues and PRs as of 2026-11-29.
 
 - #84 — Reader wants detail on special tags: what "namespace boundaries" meant in the 2008 whatwg post, why exactly `mi`/`mo`/`mn`/`ms`/`mtext` are MathML text integration points, and the rationale for the element set in "has an element in scope".
 - #45 — Document `document.execCommand` with `insertHTML` under "Other parser APIs" in `scripting.md`. The linked Trusted Types issue is also a case study for the security chapter.
-- #44 — Write something about declarative shadow DOM.
 
 ## Implementations chapter
 

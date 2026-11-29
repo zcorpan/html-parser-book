@@ -2069,6 +2069,60 @@ The tree builder changes where to insert nodes for template elements in the "[ap
 
 > If the adjusted insertion location is inside a `template` element, let it instead be inside the `template` element's template contents, after its last child (if any).
 
+### Declarative shadow DOM
+
+A shadow tree is a separate tree of nodes attached to an element (the shadow host), which is rendered instead of the element's children, though it can choose to show them with `slot` elements. For a long time, the only way to create one was with script, using `attachShadow()`. That doesn't work for HTML that is rendered on the server, so in 2023, the HTML standard added *declarative shadow DOM* ([whatwg/html#5465](https://github.com/whatwg/html/pull/5465)): a `template` element with a `shadowrootmode` attribute. It shipped in Chrome 111, Safari 16.4, and Firefox 123.
+
+```html
+<div><template shadowrootmode="open"><p>Hi</p></template><span>light</span></div>
+```
+
+...is parsed into the following DOM tree:
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── div
+            ├── #shadow-root (open)
+            │   └── p
+            │       └── #text: Hi
+            └── span
+                └── #text: light
+```
+
+The `template` element is not in the DOM at all. The tree builder handles the `template` start tag as usual, but instead of inserting the `template` element, it attaches a shadow root to the current node (the `div`) and parses the contents into the shadow root:
+
+> Attach a shadow root with |declarativeShadowHostElement|, |mode|, |delegatesFocus|, |serializable|, |slotAssignment|, |clonable|, and |registry|.
+>
+> [...]
+>
+> Set |template|'s template contents to |shadow|.
+
+So the `template` element's template contents is the shadow root, and the "in template" insertion mode and the rest of the parser work just like for any other `template` element.
+
+The `template` element is instead inserted as a normal `template` element if the `shadowrootmode` attribute has an invalid value, if the host is the `html` element, if the host is already a shadow host, or if attaching a shadow root fails (e.g., because the host is a `head` element, which can't have one). So in this example, only the first `template` element creates a shadow root:
+
+```html
+<div><template shadowrootmode="open">A</template><template shadowrootmode="open">B</template></div>
+```
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── div
+            ├── #shadow-root (open)
+            │   └── #text: A
+            └── template shadowrootmode="open"
+                └── #document-fragment (template contents)
+                    └── #text: B
+```
+
+The same happens if the parser's *allow declarative shadow roots* flag is false, which is the case for `innerHTML` and `DOMParser`. The newer `setHTMLUnsafe()` and `Document.parseHTMLUnsafe()` methods allow them.
+
 ### Custom elements
 
 Custom elements ([added to HTML in April 2016](https://github.com/whatwg/html/pull/1012)) come in two variants:

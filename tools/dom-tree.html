@@ -33,6 +33,9 @@ var tree = (function(){
     } else if (e.nodeType===10) {
       return `DOCTYPE: ${e.name}`;
     } else if (e.nodeType===11) {
+      if (e instanceof ShadowRoot) {
+        return `#shadow-root (${e.mode})`;
+      }
       return `#document-fragment (template contents)`;
     } else if (e.nodeType===3) {
       var data = e.data.replace(/\s+/g, ' ');
@@ -55,6 +58,7 @@ var tree = (function(){
     str += ser(elmt);
     str += '\n';
     var children = [];
+    if (elmt.shadowRoot) children.push(elmt.shadowRoot);
     if (elmt.content) children.push(elmt.content);
     children.push(...elmt.childNodes);
     var res = str + children.map(function(child, idx){
@@ -71,5 +75,5 @@ var tree = (function(){
     return makeTree(elmt, [], true);
   };
 })();
-input.oninput = () => output.textContent = "```dom-tree\n" + tree(new DOMParser().parseFromString(input.value, 'text/html')) + "```";
+input.oninput = () => output.textContent = "```dom-tree\n" + tree(Document.parseHTMLUnsafe ? Document.parseHTMLUnsafe(input.value) : new DOMParser().parseFromString(input.value, 'text/html')) + "```";
 </script>
