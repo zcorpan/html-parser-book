@@ -118,7 +118,7 @@ The processing is as follows:
 
 * Trailing garbage is ignored.
 
-* If there is leading garbage, or if there is no number, then an error is returned. Otherwise the parsed number is returned, converted to a finite IEEE 754 double-precision floating-point value. (TODO link)
+* If there is leading garbage, or if there is no number, then an error is returned. Otherwise the parsed number is returned, converted to a finite [IEEE 754 double-precision floating-point](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) value.
 
 ## Image map coordinates
 
@@ -162,9 +162,9 @@ Before the change, only integers were allowed, and using a fraction in a number 
 
 In May 2012, Ian Hickson added a `srcset` attribute to the `img` element, to address the needs of being able to use images of different resolution depending on the resolution of the screen, and images of different size depending on the viewport size.
 
-Separately, a group of web developers were advocating for an element-based solution instead (`picture`), similar to the markup for the `audio` and `video` elements, citing that the proposed `srcset` syntax was hard to grasp. The Responsive Images Community Group (RICG) was started. TODO link
+Separately, a group of web developers were advocating for an element-based solution instead (`picture`), similar to the markup for the `audio` and `video` elements, citing that the proposed `srcset` syntax was hard to grasp. The [Responsive Images Community Group](https://www.w3.org/community/respimg/) (RICG) was started.
 
-In the end (2014), both the `picture` element and the `srcset` attribute were specified, since they could complement each other. A `sizes` attribute was also added, to be used together with "width" descriptors in the `srcset` attribute. For an introduction to responsive images, see the relevant section in the HTML standard TODO link, or TODO other link.
+In the end (2014), both the `picture` element and the `srcset` attribute were specified, since they could complement each other. A `sizes` attribute was also added, to be used together with "width" descriptors in the `srcset` attribute. For an introduction to responsive images, see the [relevant section in the HTML standard](https://html.spec.whatwg.org/multipage/images.html#introduction-3), or MDN's [Responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images) guide.
 
 ### Srcset
 
@@ -194,7 +194,7 @@ The `srcset` microsyntax doesn't have legacy baggage (other than URLs) to attrib
 
 * compatibility with URLs: URLs can contain basically any character and should still work. A naïve processing would be to split the string on commas and then split on whitespace, to get a list of URLs and their descriptors. However, this would fail to correctly parse URLs that contain commas (for example, `data:` URLs).
 
-* support future extensions: it should be possible to add new descriptors in the future without causing unexpected behavior in legacy user agents that don't support the new descriptor. One such anticipated descriptor is a descriptor analogous to the `integrity` attribute on `script` and `link` -- integrity checks would need to be per URL, so for images, each URL in `srcset` would need to be annotated individually.
+* support future extensions: it should be possible to add new descriptors in the future without causing unexpected behavior in legacy user agents that don't support the new descriptor. One such anticipated descriptor is a descriptor analogous to the `integrity` attribute on `script` and `link`: integrity checks would need to be per URL, so for images, each URL in `srcset` would need to be annotated individually.
 
 The processing is as follows:
 
@@ -214,7 +214,7 @@ The processing is as follows:
 
 ### Sizes
 
-The `sizes` attribute is used in conjuction with the `srcset` attribute when *width* descriptors are used. The *width* descriptor tells the browser the width of the image resource, and the `sizes` attribute tells the browser what the *intended* layout size is for the image.
+The `sizes` attribute is used in conjunction with the `srcset` attribute when *width* descriptors are used. The *width* descriptor tells the browser the width of the image resource, and the `sizes` attribute tells the browser what the *intended* layout size is for the image.
 
 You may wonder why this attribute is needed in the first place. Can't the browser just use the layout information that is provided in the CSS to decide which image to load?
 
@@ -226,51 +226,35 @@ To answer this question, we first need to know a bit about how browsers load web
 <img src=image.png alt="wow">
 ```
 
-This means that the browser can't wait for `style.css` to be available before starting to load the image, as that would regress page load performance.
+The image load starts when the parser creates the `img` element, which is typically while `style.css` is still loading. Browsers don't render the page until the stylesheet has loaded anyway, so if the choice of image had to wait for layout, no image could start loading until about the time of the first paint, and images would show up late. The speculative parser, which fetches subresources past a `script` element that blocks the parser, makes the browser want to start image loads even earlier. When Ian Hickson [added `srcset` in May 2012](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2012-May/035855.html), he wrote:
 
-There are other scenarios to consider as well, but the above is the simplest one and is enough to justify the `sizes` attribute.
+> The problem with this proposal is that user agents want to prefetch the images before they start layout. This means they don't know what the available dimensions _are_.
+>
+> In practice, the only information regarding dimensions that can be usefully leveraged here is the viewport dimensions.
 
-A more complicated scenario involves `script` elements that block the HTML parser and an optimization that browsers have, the speculative tokenizer or speculative parser, that speculatively continues to process HTML past a blocking `script` element and speculatively fetch further subresources found, such as scripts, stylesheets, and images. A `script` element blocks the HTML parser if it is external (has a `src` attribute) and is a classic script (not `type="module"`) and does not use `async` or `defer` attributes.
-
-```html
-<!doctype html>
-<script src=script.js></script>
-<link rel=stylesheet href=style.css>
-<img src=image.png alt="wow">
-```
-
-The reason scripts can block the HTML parser is that scripts can call `document.write()`, which can change the state of the HTML parser and thus change the meaning of all markup after the `</script>` end tag. Consider `script.js` being the script `document.write('<!--');`. This would cause the rest of the page to be commented out, and thus not reference any subresources. Any speculative fetches would be invalidated and discarded.
-
-In this scenario, the impact for image fetches is the same as before: stylesheets may not be available at the time the browser wants to start an image fetch (speculatively or not). However, browsers wanted to not regress page load performance even for speculative image fetches. This was a requirement that a solution for responsive images needed to address somehow. We ended up with the `sizes` attribute to encode intended layout size for each image.
-
-In the simplest case, the `sizes` attribute has a single value, which is a CSS `<length>`. In the following example, `50vw` means half the width of the viewport.
+So the `sizes` attribute has the author state the intended layout size, in terms of the viewport. In the simplest case, it has a single value, which is a CSS `<length>`. In the following example, `50vw` means half the width of the viewport.
 
 ```html
-<img srcset="small.jpg 640w, large.jpg 1280w" sizes="50vw">
+<img srcset="small.jpg 640w, large.jpg 1280w" sizes="50vw" alt="wow">
 ```
 
-The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using *breakpoints*: using media queries, the page can switch to a single column layout for narrow viewports and a multiple column layout for wider viewports.
+The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using *breakpoints*: using media queries, the page can switch to a single column layout for narrow viewports and a multiple column layout for wider viewports. To support this, the `sizes` attribute can provide several widths for different breakpoints:
 
-To support this, the `sizes` attribute can provide several widths for different breakpoints.
+```html
+<img srcset="small.jpg 640w, large.jpg 1280w" sizes="(min-width: 900px) 50vw, 100vw" alt="wow">
+```
 
-The syntax is a `<source-size-list>`, defined as follows:
+The syntax is a `<source-size-list>`, defined using the [CSS value definition syntax](https://drafts.csswg.org/css-values-4/#value-defs):
 
 ```css-value-syntax-definition
-<source-size-list> = [ <source-size># , ]? <source-size-value>
+<source-size-list> = auto | [ auto , ]? [ <source-size># , ]? <source-size-value>
 <source-size> = <media-condition> <source-size-value>
 <source-size-value> = <length>
 ```
 
-This uses CSS value syntax definition (TODO link). CSS syntax features work in this attribute, e.g., character escapes and CSS comments.
+In English: optionally `auto`, then optionally a comma-separated list of `<source-size>`s, each being a media condition followed by a length, and finally a length on its own. Since it's CSS, CSS syntax features work in this attribute, e.g., character escapes and CSS comments. `auto` (added in 2023) is only used for lazy-loaded images, which wait for layout anyway, so the browser can use the actual layout width. Curiously, an `img` element's `sizes` attribute has to be exactly "`auto`" or start with "`auto,`" for this to work, while a `source` element's `sizes` attribute is parsed as CSS, so whitespace and comments are allowed around `auto` there.
 
-In English, the syntax is:
-
-* optionally, a comma-separated list of one or more `<source-size>`, followed by a comma
-* a `<source-size-value>` (a CSS length)
-
-A `<source-size>` is a media condition, a space, and then a `<source-size-value>` (a CSS length).
-
-However, the parsing doesn't use the normal CSS property value rules. For a CSS property, a syntax error causes the entire declaration to be ignored. This wouldn't allow for graceful degradation in legacy browsers when new features are added to `sizes`, which wouldn't be ideal. Instead, `sizes` uses an approach similar to how CSS parses media query lists: an error in one media query causes only that media query to be ignored, not the entire list of media queries.
+However, the parsing doesn't use the normal CSS property value rules. For a CSS property, a syntax error causes the entire declaration to be ignored. This wouldn't allow for graceful degradation in legacy browsers when new features are added to `sizes`. Instead, `sizes` uses an approach similar to how CSS parses media query lists: an error in one media query causes only that media query to be ignored, not the entire list of media queries.
 
 ```css
 @media (min-width: 500px), (unknown-feature: 123), print { ... }
@@ -278,45 +262,17 @@ However, the parsing doesn't use the normal CSS property value rules. For a CSS 
 
 `(unknown-feature: 123)` is invalid, so it is dropped, but the `(min-width: 500px)` and `print` media queries can still apply.
 
-Side note: *media condition* (used in `sizes`) is different from *media query* (used in `@media` and HTML `media` attributes). The difference is that media conditions do not include media types such as `screen` and `print`. TODO rationale
+For `sizes`, each comma-separated entry is handled on its own: the last component value has to be a valid length, and whatever comes before it is parsed as a media condition. The first entry whose media condition matches, or that has no media condition, gives the size. An invalid entry is skipped. If no entry gives a size, the size is `100vw`. A length without a media condition is accepted anywhere in the list, not just at the end. The spec says:
 
-So the `sizes` attribute has its own algorithm to gracefully parse its value:
+> This is to enable future extensions, and protect against simple author errors such as a final trailing comma.
 
-> When asked to parse a sizes attribute from an element, with a fallback width *width*, [parse a comma-separated list of component values](https://drafts.csswg.org/css-syntax/#parse-a-comma-separated-list-of-component-values) from the value of the element's sizes attribute (or the empty string, if the attribute is absent), and let unparsed sizes list be the result. [CSSSYNTAX]
->
-> For each *unparsed size* in *unparsed sizes list*:
->
-> 1. Remove all consecutive `<whitespace-token>`s from the end of *unparsed size*. If *unparsed size* is now empty, that is a parse error; continue to the next iteration of this algorithm.
+From 2015 to 2020, the fallback was the `width` attribute's value, if there was one, before `100vw`. No browser implemented that, so it was [removed](https://github.com/whatwg/html/pull/5900).
 
-This just trims trailing whitespace, and skips over empty *unparsed size*s.
+Note that `sizes` uses a *media condition*, which is different from a *media query* (used in `@media` and in the `media` attribute in HTML): media conditions don't include media types such as `screen` and `print`. In 2014, I [suggested](https://github.com/ResponsiveImagesCG/picture-element/issues/226) changing it to a media query, since web developers know what a media query is, but not what a media condition is. Tab Atkins replied:
 
-> 2. If the last [component value](https://drafts.csswg.org/css-syntax/#component-value) in *unparsed size* is a valid non-negative `<source-size-value>`, let size be its value and remove the component value from unparsed size. Any CSS function other than the [math functions](https://drafts.csswg.org/css-values/#math-function) is invalid. Otherwise, there is a parse error; continue to the next iteration of this algorithm.
+> Yes, print stylesheets exist today, but they shouldn't, and we should support the new media features that allow people to replace them [...] It's just that the media types are mostly deprecated, with the remaining ones in the process of getting replaced. Spreading them around to more places isn't great.
 
-This takes the last component value and checks if it's a valid `<source-size-value>`, and removes it from *unparsed size*. If it isn't valid, it skips to the next *unparsed size*.
-
-> 3. Remove all consecutive `<whitespace-token>`s from the end of *unparsed size*. If *unparsed size* is now empty, return *size* and exit this algorithm. If this was not the last item in *unparsed sizes list*, that is a parse error.
-
-Trim trailing whitespace again. At this point, there are two valid possibilities: *unparsed size* is not the last item and matches `<source-size>`, or it *is* the last item and matches `<source-size-value>`. *unparsed size* being empty at this point means it matches `<source-size-value>`, so that is returned. If it wasn't the last value, it means there is further stuff afterwards which will be ignored.
-
-> 4. Parse the remaining component values in *unparsed size* as a `<media-condition>`. If it does not parse correctly, or it does parse correctly but the `<media-condition>` evaluates to false, continue to the next iteration of this algorithm. [MQ]
-
-Reaching this step means we expect *unparsed size* (mutated to remove the trailing `<source-size-value>` and whitespace) to be a media condition. If it is and it matches the current environment, we carry on with the next step (which returns *size*). If not, we skip to the next *unparsed size*.
-
-> 5. Return *size* and exit this algorithm.
->
-> If the above algorithm exhausts *unparsed sizes list* without returning a *size* value, follow these steps:
->
-> 1. If *width* is not null, return a `<length>` with the value *width* and the unit 'px'.
->
-> 2. Return `100vw`.
-
-This happens if there is no `sizes` attribute at all, or if all items are invalid, or don't match and there's no trailing `<source-size-value>` item.
-
-TODO was *width* dropped?
-
-The math functions aspect is interesting, since it allows using `calc()`, and as of recently (TODO date), `min()`, `max()`, `clamp()`, etc. Technically they should work both in the media condition and the `<source-size-value>`, but TODO browser support.
-
-TODO example with min/max.
+The length can use CSS math functions. `calc()` was allowed from the start, and `min()`, `max()`, and `clamp()` [since 2018](https://github.com/whatwg/html/pull/3084). For example, `sizes="min(100vw, 600px)"` is the same as `sizes="(max-width: 600px) 100vw, 600px"`, without a breakpoint. Safari only added support for `min()`, `max()`, and `clamp()` in `sizes` in version 26.4, in 2026.
 
 ## Colors
 
