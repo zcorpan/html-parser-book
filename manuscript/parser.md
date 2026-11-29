@@ -2547,7 +2547,35 @@ It is exactly the same as the `<em><p></em>` case above, that is, it also trigge
 
 In July 2013, there was [a change to the AAA](https://github.com/whatwg/html/commit/22ce3c31d8054c154042fd07150318a99ecc3e1b). Before the change, content could sometimes end up in the "wrong" order (not matching source order). The change removed the cap of three on the inner loop, and added a step that removes |node| from the *list of active formatting elements* once the inner loop has run more than three times. Bugs were filed on all three engines. Gecko [fixed it in 2014](https://bugzilla.mozilla.org/show_bug.cgi?id=901319), WebKit [took until 2022](https://bugs.webkit.org/show_bug.cgi?id=119478), and Chromium finally [fixed it in 2026](https://chromium-review.googlesource.com/c/chromium/src/+/7535115).
 
-TODO loop limits, marker.
+The AAA also has a limit on the outer loop: it runs at most eight times, and then the algorithm returns, leaving the tree as it is. The limits (eight for the outer loop, and originally three for the inner loop) were [added in 2010](https://github.com/whatwg/html/commit/78a2a0ef16e1ea12d8f58123515909698ea5d84b), after Henri Sivonen [asked for them](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10801), since WebKit already had limits and Gecko was about to add them. Ian Hickson had considered them to be up to browsers, but Maciej Stachowiak explained why they need to be in the spec:
+
+> I think defining limits is a good idea. It's true that hardware gets faster over time. However, if neither loop of the AAA is limited, there is content that will take quadratic time to parse proportional to its size and may hang the parser.
+
+The AAA also doesn't look past *markers* in the list of active formatting elements. The HTML standard says:
+
+> The markers are inserted when entering applet, object, marquee, template, td, th, and caption elements, and are used to prevent formatting from "leaking" into applet, object, marquee, template, td, th, and caption elements.
+
+So a `b` end tag in a table cell can't close a `b` element that was opened outside the table:
+
+```html
+<b><table><td>X</b>Y</table>Z
+```
+
+The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is in the special category. Y ends up in the `td`, and Z, after the table, is still in the `b`:
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── b
+            ├── table
+            │   └── tbody
+            │       └── tr
+            │           └── td
+            │               └── #text: XY
+            └── #text: Z
+```
 
 ### Hoisting attributes
 
