@@ -52,7 +52,7 @@ One of my first [contributions](https://lists.w3.org/Archives/Public/public-what
 
 HTML defines the following kinds of elements:
 
-* **Void elements.** The list of conforming elements is: `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `param`, `source`, `track`, `wbr`. Non-conforming elements that parse and serialize like void elements are: `basefont`, `bgsound`, `frame`, `keygen`.
+* **Void elements.** The list of conforming elements is: `area`, `base`, `br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `source`, `track`, `wbr`. Non-conforming elements that parse and serialize like void elements are: `basefont`, `bgsound`, `frame`, `keygen`, `param` (obsolete since [2022](https://github.com/whatwg/html/pull/7816)).
 
 * **The `template` element.** This element has a category of its own.
 
