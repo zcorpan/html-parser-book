@@ -1,10 +1,6 @@
 # TODO
 
-Open issues and PRs as of 2026-11-29.
-
-## Pull requests
-
-- #41 — WIP scripting. Draft, still mergeable. Adds intro prose and `document.write()` description to `scripting.md`, but leaves an empty `![]()` for the HTML standard's parser diagram, a "TODO discuss nested document.write limit", an empty "The scripting flag and the `noscript` element" section, and the existing bare `TODO`s.
+Open issues as of 2026-11-30. No open PRs.
 
 ## Security chapter
 
