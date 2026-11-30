@@ -61,7 +61,7 @@ var tree = (function(){
     str += '\n';
     var children = [];
     if (elmt.shadowRoot) children.push(elmt.shadowRoot);
-    if (elmt.content) children.push(elmt.content);
+    if (elmt.localName === 'template' && elmt.namespaceURI === 'http://www.w3.org/1999/xhtml') children.push(elmt.content);
     children.push(...elmt.childNodes);
     var res = str + children.map(function(child, idx){
       return makeTree(
