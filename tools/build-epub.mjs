@@ -180,7 +180,13 @@ function collectImages(xhtml) {
     }
 
     const assetPath = src.replace(/^\/_assets\//, "");
-    const sourcePath = path.join(siteDir, "_assets", assetPath);
+    let sourcePath = path.join(siteDir, "_assets", assetPath);
+    // An SVG that relies on CSS (e.g. dark mode) can have a flattened copy
+    // with hardcoded colors next to it, for EPUB readers.
+    const flatPath = sourcePath.replace(/\.svg$/, "-flat.svg");
+    if (flatPath !== sourcePath && fs.existsSync(flatPath)) {
+      sourcePath = flatPath;
+    }
     const alt = stripTags(extractAttribute(tag, "alt"));
 
     if (!fs.existsSync(sourcePath)) {

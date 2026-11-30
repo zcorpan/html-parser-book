@@ -71,7 +71,7 @@ The font used on the front cover is [Archistico](https://www.fontsquirrel.com/fo
 
 > You can use the font for commercial purposes, but not sell it! Every once in a comment on the page would be nice.
 
-This book contains quotes from the [WHATWG HTML Standard](https://html.spec.whatwg.org/multipage/) which has the following copyright and license:
+This book contains quotes from the [WHATWG HTML Standard](https://html.spec.whatwg.org/multipage/), and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which has the following copyright and license:
 
 > Copyright © 2018 WHATWG (Apple, Google, Mozilla, Microsoft). This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).
 
