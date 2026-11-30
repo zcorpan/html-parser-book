@@ -13,10 +13,6 @@ Open issues as of 2026-11-30. No open PRs.
 - #56 — Sanitizer API.
 - #74 — CWE over time (NVD visualization; owner later added a 2025 MITRE/CISA "XSS ranked #1" link in the thread).
 
-## Parser and spec content
-
-- #45 — Document `document.execCommand` with `insertHTML` under "Other parser APIs" in `scripting.md`. The linked Trusted Types issue is also a case study for the security chapter.
-
 ## Implementations chapter
 
 `implementations.md` is a bare `TODO`.
