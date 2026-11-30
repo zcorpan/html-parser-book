@@ -1,0 +1,138 @@
+{
+  "generated": "2026-12-04",
+  "years": [
+    {
+      "year": 2008,
+      "total": 5632,
+      "tagged": 5155,
+      "xss": 791,
+      "memorySafety": 595
+    },
+    {
+      "year": 2009,
+      "total": 5732,
+      "tagged": 4931,
+      "xss": 822,
+      "memorySafety": 601
+    },
+    {
+      "year": 2010,
+      "total": 4639,
+      "tagged": 3773,
+      "xss": 594,
+      "memorySafety": 622
+    },
+    {
+      "year": 2011,
+      "total": 4150,
+      "tagged": 3379,
+      "xss": 459,
+      "memorySafety": 762
+    },
+    {
+      "year": 2012,
+      "total": 5288,
+      "tagged": 4162,
+      "xss": 729,
+      "memorySafety": 844
+    },
+    {
+      "year": 2013,
+      "total": 5187,
+      "tagged": 4135,
+      "xss": 616,
+      "memorySafety": 825
+    },
+    {
+      "year": 2014,
+      "total": 7928,
+      "tagged": 6823,
+      "xss": 1027,
+      "memorySafety": 837
+    },
+    {
+      "year": 2015,
+      "total": 6494,
+      "tagged": 5202,
+      "xss": 726,
+      "memorySafety": 1068
+    },
+    {
+      "year": 2016,
+      "total": 6449,
+      "tagged": 5373,
+      "xss": 472,
+      "memorySafety": 1628
+    },
+    {
+      "year": 2017,
+      "total": 14642,
+      "tagged": 12979,
+      "xss": 1477,
+      "memorySafety": 4049
+    },
+    {
+      "year": 2018,
+      "total": 16510,
+      "tagged": 14644,
+      "xss": 2021,
+      "memorySafety": 4263
+    },
+    {
+      "year": 2019,
+      "total": 17305,
+      "tagged": 15045,
+      "xss": 2342,
+      "memorySafety": 3927
+    },
+    {
+      "year": 2020,
+      "total": 18322,
+      "tagged": 14667,
+      "xss": 2167,
+      "memorySafety": 3461
+    },
+    {
+      "year": 2021,
+      "total": 20149,
+      "tagged": 17097,
+      "xss": 2683,
+      "memorySafety": 4457
+    },
+    {
+      "year": 2022,
+      "total": 25073,
+      "tagged": 22149,
+      "xss": 3235,
+      "memorySafety": 5472
+    },
+    {
+      "year": 2023,
+      "total": 28816,
+      "tagged": 26507,
+      "xss": 4728,
+      "memorySafety": 5333
+    },
+    {
+      "year": 2024,
+      "total": 39953,
+      "tagged": 37921,
+      "xss": 7371,
+      "memorySafety": 8121
+    },
+    {
+      "year": 2025,
+      "total": 48150,
+      "tagged": 44989,
+      "xss": 8295,
+      "memorySafety": 7817
+    },
+    {
+      "year": 2026,
+      "total": 108781,
+      "tagged": 100801,
+      "xss": 9662,
+      "memorySafety": 18196
+    }
+  ]
+}
