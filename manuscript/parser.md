@@ -135,11 +135,13 @@ This will alert "2" (the "`x`" and the carriage return converted to line feed). 
 
 The tokenizer processes each character in the input stream with a state machine. The output is a series of tokens that are used by the tree construction stage.
 
-The possible tokens are: doctype, start tag, end tag, comment, character, and end-of-file. The tokens have various properties:
+The possible tokens are: doctype, start tag, end tag, comment, processing instruction, character, and end-of-file. The tokens have various properties:
 
 * Doctype tokens: name, public identifier, system identifier, force-quirks flag.
 
 * Start and end tag tokens: tag name, self-closing flag, attributes.
+
+* Processing instruction tokens: target, data.
 
 * Comment and character tokens: data.
 
@@ -195,7 +197,7 @@ The next input character is the "`<`", which switches the tokenizer to the *tag 
 >
 > U+003F QUESTION MARK (?)
 >
-> : This is an unexpected-question-mark-instead-of-tag-name parse error. Create a comment token whose data is the empty string. Reconsume in the bogus comment state.
+> : Set the temporary buffer to the empty string. Switch to the processing instruction open state.
 >
 > EOF
 >
@@ -717,7 +719,101 @@ If so, then you have stumbled across a "bogus comment". In HTML, some things cau
 <!DOCTYPE html>
 ```
 
-Apart from `<?`, the sequence `</` followed by something that is not `a-zA-Z`, or `<!` that is not followed by `doctype` (case-insensitive) or `--` or, in foreign content, `[CDATA[` (case-sensitive), starts a bogus comment.
+Apart from `<?xml`, `<?xml-stylesheet`, and `<?` not followed by a valid target (see the next section), the sequence `</` followed by something that is not `a-zA-Z`, or `<!` that is not followed by `doctype` (case-insensitive) or `--` or, in foreign content, `[CDATA[` (case-sensitive), starts a bogus comment.
+
+### Processing instructions
+
+Until 2026, every `<?` started a bogus comment. Then the HTML standard added processing instructions ([whatwg/html#12118](https://github.com/whatwg/html/pull/12118)), which by and large match XML's. `<template for>` uses them to mark where content should be inserted, e.g., `<?marker name="country-options">`. Chrome 150 shipped them; Firefox and Safari have them behind preferences that are off by default.
+
+Let's see how this is tokenized:
+
+```html
+<?php echo 1 ?>
+```
+
+1. Consume "`<`": Switch to the *tag open state*.
+
+2. Consume "`?`": Set the temporary buffer to the empty string. Switch to the *processing instruction open state*.
+
+3. Consume "`p`": ASCII alpha: Reconsume in the *processing instruction target state*.
+
+4. Consume "`p`", "`h`", "`p`": Append each to the temporary buffer.
+
+5. Consume " ": The target is "php", which is not "xml" or "xml-stylesheet", so create a processing instruction token whose target is "php" and data is the empty string. Reconsume in the *after processing instruction target state*.
+
+6. Consume " ": Ignore the character.
+
+7. Consume "`e`": Reconsume in the *processing instruction data state*.
+
+8. Consume "`e`", "`c`", "`h`", "`o`", " ", "`1`", " ": Append each to the token's data.
+
+9. Consume "`?`": Switch to the *processing instruction questionable state*.
+
+10. Consume "`>`": Switch to the *data state*. Emit the current processing instruction token.
+
+The result is a processing instruction with the target "php" and the data "echo 1 ", with a trailing space. It is inserted wherever a comment would be, here as a child of the `Document`:
+
+```dom-tree
+#document
+├── #processing-instruction php: echo 1 
+└── html
+    ├── head
+    └── body
+```
+
+The target is case-sensitive, as in XML, so `<?PHP echo 1?>` has the target "PHP".
+
+What about the XML declaration from the previous section? In the *processing instruction target state*, when the target is done:
+
+> If target is an ASCII case-insensitive match for "`xml`" or "`xml-stylesheet`":
+>
+> 1. This is a disallowed-processing-instruction-target parse error.
+>
+> 2. Convert the temporary buffer to a comment.
+>
+> 3. Reconsume in the bogus comment state.
+
+So `<?xml version="1.0"?>` is still the same bogus comment as before, and so is `<?xml-stylesheet href="style.css"?>`, which, as the pull request put it, "would otherwise start loading stylesheets in HTML documents, which we don't want." The same goes for a target with other characters in it, like `<?xml:namespace prefix = o ns = "urn:schemas-microsoft-com:office:office" />`, which shows up in HTML saved from Microsoft Office: the "`:`" is an invalid-processing-instruction-target parse error, so it becomes a bogus comment, too.
+
+A "`>`" always ends a processing instruction, as it does a bogus comment, so exactly the same characters are consumed as before. One thing did change, though: a processing instruction that is not closed before the end of the input, like `<?foo`, is now dropped, where it used to become a bogus comment.
+
+What about `name="country-options"` in `<?marker name="country-options">`? It looks like an attribute, but in XML, a processing instruction only has a target and data, and so does the `ProcessingInstruction` interface in the DOM. The tokenizer doesn't look inside the data, either.
+
+The idea of attributes in a processing instruction comes from the `xml-stylesheet` processing instruction in XML ([Associating Style Sheets with XML documents](https://www.w3.org/TR/xml-stylesheet/)), which uses *pseudo-attributes*:
+
+```xml
+<?xml-stylesheet href="style.css" type="text/css"?>
+```
+
+The xml-stylesheet specification has a grammar for pseudo-attributes, but browsers didn't follow it. WebKit and Chromium build a string from "`<attrs `", the data, and "` />`", parse it with an XML parser, and take the attributes of the `attrs` element. Gecko has its own small tokenizer that scans the data for `name="value"` pairs. So this stylesheet is applied in Firefox, Chrome, and Safari, even though the data doesn't match the grammar:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol?>
+```
+
+The data is `href="style.css" ><lol`. For WebKit and Chromium, that becomes `<attrs href="style.css" ><lol />`. That's not well-formed, since the `attrs` element is never closed, but they take the attributes as soon as the `attrs` start tag has been parsed. Gecko looks up each pseudo-attribute by name, scanning the data from the start, and gives up at the first thing that isn't a `name="value"` pair, here `><lol`, which it reads as a name without an "`=`". `href` comes before that, so it's found.
+
+So whatever comes after the start tag doesn't matter, even markup that breaks XML's rules in other ways, like an end tag that doesn't match. This stylesheet is applied, too:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol></oops>?>
+```
+
+The two approaches don't always agree, though:
+
+```xml
+<?xml-stylesheet href="style.css" ><lol="lol" type="text/plain"?>
+```
+
+Gecko's tokenizer only looks for whitespace or "`=`" to end a name, so it reads `><lol="lol"` as a pair with the name `><lol` and carries on to find `type="text/plain"`. So Firefox doesn't apply the stylesheet, since it's not CSS. For WebKit and Chromium, `type` is after the end of the `attrs` start tag, so they don't see it, and Chrome and Safari apply the stylesheet.
+
+In 2026, the DOM standard [defined attributes](https://github.com/whatwg/dom/pull/1454) for all processing instructions, not just `xml-stylesheet`: a `ProcessingInstruction` node now has an attribute map, which is updated from the data with xml-stylesheet's "rules for parsing pseudo-attributes from a string", and methods like `getAttribute()` and `setAttribute()`. Calling `setAttribute()` rewrites the data. Under these rules, the data in the `<lol` examples is an error, so those processing instructions have no attributes. As of November 2026, no browser follows these rules for such data yet ([tests](https://github.com/web-platform-tests/wpt/pull/65869)). The grammar is XML's, also in HTML documents: values have to be quoted, only XML's five predefined named character references (`&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&apos;`) work, and a colon is just part of the name, with no namespaces. So `<?marker name=country-options>` has no attributes, and neither does `<?marker name="a&nbsp;b">`.
+
+Using HTML's attribute syntax for processing instructions in HTML documents was discussed, but the attributes are parsed in the DOM, where depending on whether the document is an HTML document is not great. Henri Sivonen [wrote](https://github.com/whatwg/dom/pull/1454#issuecomment-4428937982):
+
+> So far, when we've made DOM APIs change behavior based on the HTMLness flag on the `Document`, it has caused issues.
+>
+> I'm well aware that concerns about XML are unfashionable, but I think it's bad to risk creating a browser-XML dialect that would be incompatible with other XML just to be consistent with the rest of HTML parsing on the HTML side.
 
 ### Doctypes
 

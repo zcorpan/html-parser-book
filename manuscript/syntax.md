@@ -344,3 +344,17 @@ The text is not allowed to contain `<!--` since that is an indicator of a nested
 ```
 
 The text is not allowed to start with `>` or `->` or contain `--!>` because the HTML parser will end the comment at that point.
+
+## Processing instructions
+
+Since 2026, HTML also has processing instructions, with this format:
+
+`<?`, a target, optionally whitespace followed by data, optionally `?`, then `>`.
+
+```html
+<?marker name="country-options">
+```
+
+The target consists of ASCII alphanumerics, `-`, and `_`, and has to start with an ASCII letter or `_`. The data can't contain `>`, since that ends the processing instruction, and can't end with `?`, since that would be taken as part of the `?>` ending.
+
+They look like processing instructions in XML, with some differences. In HTML, a processing instruction can end with just `>`. The target can't be `xml` or `xml-stylesheet` (case-insensitive), because those are parsed as bogus comments for compatibility with existing content (see {% ref "parser", "Processing instructions" %}).
