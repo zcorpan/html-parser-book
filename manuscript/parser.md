@@ -2859,6 +2859,116 @@ Note that `font` is handled differently depending on its attributes. SVG has a f
 
 The answer to the quiz is therefore: 1 child, 1 sibling. The first `<font/>` is parsed as an SVG element, and the `<font face/>` breaks out of foreign content and creates a sibling HTML `font` element.
 
+What did the 2008 email mean by "namespace boundaries"? It said:
+
+> Namespace boundaries exist on the following elements: `<math>` `<mo>` `<mi>` `<ms>` `<mn>` `<mtext>`. A `<math>` element in an HTML context automatically starts a MathML subtree; the other elements in a MathML context allow HTML elements to be embedded at those points (and indeed all elements that are children of those elements, other than `<mglyph>` and `<malignmark>`, will automatically be put in the HTML namespace).
+
+...and, for SVG:
+
+> For SVG, `<desc>`, `<title>`, and `<foreignObject>` are the namespace boundary points -- anything inside those is treated as HTML (except `<math>` and `<svg>`, of course, which start new namespaced subtrees).
+
+So a namespace boundary is a place where the parser switches from one namespace to another. Today, `math` and `svg` are just the elements that start foreign content, and the other boundaries are called *integration points*: *MathML text integration points* (`mi`, `mo`, `mn`, `ms`, `mtext`) and *HTML integration points* (`annotation-xml` with an HTML `encoding`, and SVG `foreignObject`, `desc` and `title`). Both names came with a [rewrite](https://github.com/whatwg/html/commit/965728b784e9e21826a585dc50dad70488f9ff2a) of how foreign content is defined, in September 2010.
+
+Why exactly those five MathML elements? They are MathML's token elements that contain text. In the [MathML 2 DTD](https://www.w3.org/Math/DTD/mathml2/mathml2.dtd), they make up the `ptoken` group, and they share a content model:
+
+```
+<!ELEMENT %mi.qname; (%MathMLCharacters; | %malignmark.qname;)* >
+```
+
+...where `%MathMLCharacters;` is `#PCDATA | %mglyph.qname;`. So in MathML, these elements contain text, `mglyph` and `malignmark`, and nothing else. (The other token elements, `mspace` and `mglyph`, are empty.) Text is where HTML fits in, so that's where HTML elements are allowed, and `mglyph` and `malignmark` are the exceptions that stay MathML. The tree construction dispatcher uses the rules for HTML content in this case:
+
+> If the adjusted current node is a MathML text integration point and the token is a start tag whose tag name is neither "mglyph" nor "malignmark"
+
+```html
+<math><mi><b>x</b><mglyph/></mi></math>
+```
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── (MathML) math
+            └── (MathML) mi
+                ├── b
+                │   └── #text: x
+                └── (MathML) mglyph
+```
+
+The integration points also show up in the list of elements for "has an element in scope":
+
+> The stack of open elements is said to have a particular element in scope when it has that element in the specific scope consisting of the following element types:
+>
+> * `applet`
+>
+> * `caption`
+>
+> * `html`
+>
+> * `table`
+>
+> * `td`
+>
+> * `th`
+>
+> * `marquee`
+>
+> * `object`
+>
+> * `select`
+>
+> * `template`
+>
+> * MathML `mi`
+>
+> * MathML `mo`
+>
+> * MathML `mn`
+>
+> * MathML `ms`
+>
+> * MathML `mtext`
+>
+> * MathML `annotation-xml`
+>
+> * SVG `foreignObject`
+>
+> * SVG `desc`
+>
+> * SVG `title`
+
+When the parser looks for an element to close, it doesn't look past these. The HTML ones go back to the [June 2006 draft](https://web.archive.org/web/20060613062534/http://www.whatwg.org/specs/web-apps/current-work/) of the parsing algorithm, which said:
+
+> Scoping
+>
+> : The following HTML elements introduce new scopes for various parts of the parsing: button, caption, html, marquee, object, table, td and th.
+
+Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from "leaking" into tables, buttons, object elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
+
+The SVG and MathML elements were [added](https://github.com/whatwg/html/commit/8693e8ec6dc805d397ef54ec3a9004cd3bb95559) in September 2010, when HTML content in foreign content started to always use the "in body" rules. The commit message says it would "scope HTML in foreign lands so that we won't try to close elements cross-namespace (e.g. `<svg><p><desc><form>` won't imply a `</p>` that closes the `<p>`...; `<td>` won't close all the SVG if the SVG is in a cell)". In W3C [bug 10314](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10314), which prompted it, Ian Hickson noted that `foreignObject` already was in the list:
+
+> Hm, `<foreignObject>` is already scoping. Maybe I should make all the other exits scoping as well, rather than make the entrances scoping.
+
+So in this example, the `div` start tag doesn't close the `p` element, since the `desc` element is in the way:
+
+```html
+<p><svg><desc><div>X
+```
+
+```dom-tree
+#document
+└── html
+    ├── head
+    └── body
+        └── p
+            └── (SVG) svg
+                └── (SVG) desc
+                    └── div
+                        └── #text: X
+```
+
+Compare with `<p><div>X`, where the `div` start tag closes the `p` element, and the `div` element becomes its sibling.
+
 ### The `image` parser macro
 
 A parser macro in HTML is like a macro in a text editor: a shorthand that expands to something else. The HTML standard has a single parser macro (but used to have another, see {% ref "parser", "the `isindex` parser macro" %}): an `image` start tag token is treated as an `img` start tag token by the tree builder.
