@@ -723,7 +723,7 @@ Apart from `<?xml`, `<?xml-stylesheet`, and `<?` not followed by a valid target 
 
 ### Processing instructions
 
-Until 2026, every `<?` started a bogus comment. Then the HTML standard added processing instructions ([whatwg/html#12118](https://github.com/whatwg/html/pull/12118)), which by and large match XML's. `<template for>` uses them to mark where content should be inserted, e.g., `<?marker name="country-options">`. Chrome 150 shipped them; Firefox and Safari have them behind preferences that are off by default.
+Until 2026, every `<?` started a bogus comment. Then the HTML standard [added processing instructions](https://github.com/whatwg/html/pull/12118), which by and large match XML's. `<template for>` uses them to mark where content should be inserted, e.g., `<?marker name="country-options">`. Chrome 150 shipped them; Firefox and Safari have them behind preferences that are off by default.
 
 Let's see how this is tokenized:
 
@@ -807,7 +807,7 @@ The two approaches don't always agree, though:
 
 Gecko's tokenizer only looks for whitespace or "`=`" to end a name, so it reads `><lol="lol"` as a pair with the name `><lol` and carries on to find `type="text/plain"`. So Firefox doesn't apply the stylesheet, since it's not CSS. For WebKit and Chromium, `type` is after the end of the `attrs` start tag, so they don't see it, and Chrome and Safari apply the stylesheet.
 
-In 2026, the DOM standard [defined attributes](https://github.com/whatwg/dom/pull/1454) for all processing instructions, not just `xml-stylesheet`: a `ProcessingInstruction` node now has an attribute map, which is updated from the data with xml-stylesheet's "rules for parsing pseudo-attributes from a string", and methods like `getAttribute()` and `setAttribute()`. Calling `setAttribute()` rewrites the data. Under these rules, the data in the `<lol` examples is an error, so those processing instructions have no attributes. As of November 2026, no browser follows these rules for such data yet ([tests](https://github.com/web-platform-tests/wpt/pull/65869)). The grammar is XML's, also in HTML documents: values have to be quoted, only XML's five predefined named character references (`&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&apos;`) work, and a colon is just part of the name, with no namespaces. So `<?marker name=country-options>` has no attributes, and neither does `<?marker name="a&nbsp;b">`.
+In 2026, the DOM standard [defined attributes](https://github.com/whatwg/dom/pull/1454) for all processing instructions, not just `xml-stylesheet`: a `ProcessingInstruction` node now has an attribute map, which is updated from the data with xml-stylesheet's "rules for parsing pseudo-attributes from a string", and methods like `getAttribute()` and `setAttribute()`. Calling `setAttribute()` rewrites the data. Under these rules, the data in the `<lol` examples is an error, so those processing instructions have no attributes. As of November 2026, no browser passes the [tests](https://github.com/web-platform-tests/wpt/pull/65869) for such data yet. The grammar is XML's, also in HTML documents: values have to be quoted, only XML's five predefined named character references (`&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&apos;`) work, and a colon is just part of the name, with no namespaces. So `<?marker name=country-options>` has no attributes, and neither does `<?marker name="a&nbsp;b">`.
 
 Using HTML's attribute syntax for processing instructions in HTML documents was discussed, but the attributes are parsed in the DOM, where depending on whether the document is an HTML document is not great. Henri Sivonen [wrote](https://github.com/whatwg/dom/pull/1454#issuecomment-4428937982):
 
@@ -2177,7 +2177,7 @@ A `template` element's *insertion target* is null unless it's a `<template for>`
 
 ### Declarative shadow DOM
 
-A shadow tree is a separate tree of nodes attached to an element (the shadow host), which is rendered instead of the element's children, though it can choose to show them with `slot` elements. For a long time, the only way to create one was with script, using `attachShadow()`. That doesn't work for HTML that is rendered on the server, so in 2023, the HTML standard added *declarative shadow DOM* ([whatwg/html#5465](https://github.com/whatwg/html/pull/5465)): a `template` element with a `shadowrootmode` attribute. It shipped in Chrome 111, Safari 16.4, and Firefox 123.
+A shadow tree is a separate tree of nodes attached to an element (the shadow host), which is rendered instead of the element's children, though it can choose to show them with `slot` elements. For a long time, the only way to create one was with script, using `attachShadow()`. That doesn't work for HTML that is rendered on the server, so in 2023, the HTML standard [added *declarative shadow DOM*](https://github.com/whatwg/html/pull/5465): a `template` element with a `shadowrootmode` attribute. It shipped in Chrome 111, Safari 16.4, and Firefox 123.
 
 ```html
 <div><template shadowrootmode="open"><p>Hi</p></template><span>light</span></div>
@@ -2292,7 +2292,7 @@ Until 2025, `select` was a bit special. It had its own insertion modes, *in sele
         └── #text: X
 ```
 
-The elements that could be nested in `select` were `option`, `optgroup`, `script`, and `template`, and from 2023 also `hr` ([b9c5dee3](https://github.com/whatwg/html/commit/b9c5dee3f015d7f9276e7e35d4b6022993c93e64): "This is a long-standing WebKit feature that regressed as part of the standardized HTML parser effort."). There were 3 tags that implicitly closed a `select` and were then reprocessed: `input`, `keygen`, and `textarea`. `select` inside `table`s was parsed in the *in select in table* insertion mode, which was the same as *in select*, except that table markup closed the `select` element and was then reprocessed.
+The elements that could be nested in `select` were `option`, `optgroup`, `script`, and `template`, and from 2023 also `hr`. The [commit that added `hr`](https://github.com/whatwg/html/commit/b9c5dee3f015d7f9276e7e35d4b6022993c93e64) says: "This is a long-standing WebKit feature that regressed as part of the standardized HTML parser effort." There were 3 tags that implicitly closed a `select` and were then reprocessed: `input`, `keygen`, and `textarea`. `select` inside `table`s was parsed in the *in select in table* insertion mode, which was the same as *in select*, except that table markup closed the `select` element and was then reprocessed.
 
 In July 2025, [customizable `select`](https://github.com/whatwg/html/pull/10548) removed both insertion modes, so that authors can put other markup in a `select` and style it. The contents of a `select` are now parsed in the *in body* insertion mode, like most other elements. Chrome 135, Firefox 153 and Safari 27 parse `select` this way. The example above is now parsed into this DOM tree:
 
@@ -2853,7 +2853,7 @@ The last bullet point is specified like this:
 >
 >   Reprocess the token according to the rules given in the section corresponding to the current insertion mode in HTML content.
 
-This changed in 2021: the breakout used to not apply in the fragment case, e.g., for `innerHTML` on an `svg` element, and that exception was removed to match Chromium and WebKit ([f690ad90](https://github.com/whatwg/html/commit/f690ad909ddc97ea3ff50740c270396cbe676261)). The `</br>` and `</p>` end tags were added a few months later ([681c8849](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7)).
+This changed in 2021: the breakout used to not apply in the fragment case, e.g., for `innerHTML` on an `svg` element, and that exception was [removed to match Chromium and WebKit](https://github.com/whatwg/html/commit/f690ad909ddc97ea3ff50740c270396cbe676261). The `</br>` and `</p>` end tags were [added a few months later](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7).
 
 Note that `font` is handled differently depending on its attributes. SVG has a font element, but so does HTML. Before SVG and MathML were added to HTML, there were web pages that used "bogus" `<svg>` or `<math>` start tags and then used HTML inside and expected the HTML to be rendered like they did in contemporary browsers. In order to not regress those pages, this breakout list of tags was specified.
 

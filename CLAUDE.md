@@ -51,6 +51,7 @@ Mechanics:
 - One paragraph per line, no hard wrapping — lines run past 700 characters.
 - Spec algorithm and state names in *italics*: *data state*, *before attribute name state*. Variables use `|foo|`, which renders as `<var>foo</var>`; the older prose still italicizes variables too, so converting those is fair game when touching a passage.
 - Code spans distinguish tag from element on purpose: `<img>` and `</script>` for the tag, `p` element and `template` for the element. Single characters get both quotes and a code span: "`<`", "`/>`".
+- Link a source inline, on the words it backs up: "in 2026, [the serializer was changed](…)", "`button` [moved](…) to its own *button scope*". Don't add a parenthesized commit hash or `whatwg/html#123` after the claim. Book prose is not a GitHub comment, so this overrides any general preference for `#123` shorthand.
 - Spec quotes are block quotes. A spec switch clause is quoted as a definition list — term line, `>`, then `> : consequence` — which `markdown-it-deflist` renders. Nested quotes use `> >`. Mark errors in quoted material with `[sic]` rather than fixing them silently.
 - DOM trees go in `dom-tree` code fences with `#document`, `├──`, `│`, `└──`, `DOCTYPE: html`, `#text: `, and `elem attr="value"`. Generate them with `tools/dom-tree.html`. A whitespace-only text node shows as `#text: ` with the trailing space.
 - Prose that continues a sentence across a code fence resumes with a leading `...` or `…`: "...is parsed into the following DOM tree:".

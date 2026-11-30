@@ -51,7 +51,7 @@ Shadow roots are left out, unless you ask for them with `getHTML()` (see below) 
 <div><template shadowrootmode="open" shadowrootserializable=""><b>shadow</b></template>light</div>
 ```
 
-Processing instructions used to end with just "`>`". In 2026, the serializer was changed to end them with "`?>`", as in XML ([2e477cf1](https://github.com/whatwg/html/commit/2e477cf1f42933bd118eea2cab4e01e1ba1601b4)): "This prevents question marks from disappearing when re-parsing." A processing instruction with the target "pi" and the data "?" serializes as `<?pi ??>`. With just "`>`", that would be `<?pi ?>`, which the parser reads as a processing instruction with empty data (see {% ref "parser", "Processing instructions" %}).
+Processing instructions used to end with just "`>`". In 2026, [the serializer was changed](https://github.com/whatwg/html/commit/2e477cf1f42933bd118eea2cab4e01e1ba1601b4) to end them with "`?>`", as in XML: "This prevents question marks from disappearing when re-parsing." A processing instruction with the target "pi" and the data "?" serializes as `<?pi ??>`. With just "`>`", that would be `<?pi ?>`, which the parser reads as a processing instruction with empty data (see {% ref "parser", "Processing instructions" %}).
 
 ## Escaping
 
@@ -67,19 +67,19 @@ Processing instructions used to end with just "`>`". In 2026, the serializer was
 >
 > 5. If the algorithm was invoked in the *attribute mode*, then replace any occurrences of the "`"`" character by "`&quot;`".
 
-Attribute values are escaped in *attribute mode*, and text is not, so a `"` in text stays as it is. A `'` is never escaped, since attribute values are always in double quotes.
+Attribute values are escaped in *attribute mode*, and text is not, so a `"` in text stays as it is. An `'` is never escaped, since attribute values are always in double quotes.
 
-Why is the no-break space the only character that gets a named character reference? The first draft of the serializer, in 2006, escaped `&`, `<`, `>` and `"` everywhere. In 2007, I compared the spec with what browsers did, and reported the differences to the public-html mailing list. One was that [IE7 and Firefox serialized U+00A0 as `&nbsp;`](https://lists.w3.org/Archives/Public/public-html/2007Aug/1074.html), and Safari and Opera didn't. Alexey Proskuryakov from WebKit [replied](https://lists.w3.org/Archives/Public/public-html/2007Aug/1087.html) that "This has caused a compatibility issue for WebKit at least once" (the issue was [WebKit bug 11947](https://bugs.webkit.org/show_bug.cgi?id=11947), from the developer of the FCKeditor rich text editor). Hixie added it in February 2008, with this commit message ([c00e5451](https://github.com/whatwg/html/commit/c00e5451e51f5744fd3279b10a3d538d905ec9a7)):
+Why is the no-break space the only character that gets a named character reference? The first draft of the serializer, in 2006, escaped `&`, `<`, `>` and `"` everywhere. In 2007, I compared the spec with what browsers did, and reported the differences to the public-html mailing list. One was that [IE7 and Firefox serialized U+00A0 as `&nbsp;`](https://lists.w3.org/Archives/Public/public-html/2007Aug/1074.html), and Safari and Opera didn't. Alexey Proskuryakov from WebKit [replied](https://lists.w3.org/Archives/Public/public-html/2007Aug/1087.html) that "This has caused a compatibility issue for WebKit at least once" (the issue was [WebKit bug 11947](https://bugs.webkit.org/show_bug.cgi?id=11947), from the developer of the FCKeditor rich text editor). Hixie [added it in February 2008](https://github.com/whatwg/html/commit/c00e5451e51f5744fd3279b10a3d538d905ec9a7), with this commit message:
 
 > Sigh. Apparently U+00A0, out of the million Unicode characters out there, is the only one who needs special treatment. Talk about a drama queen.
 
-Another was that [no browser escaped `"` in text](https://lists.w3.org/Archives/Public/public-html/2007Jul/1030.html), which is how the spec got its *attribute mode*, in May 2008 ([4505f126](https://github.com/whatwg/html/commit/4505f1261db931efbd747bac5918fa525a2ce45c)).
+Another was that [no browser escaped `"` in text](https://lists.w3.org/Archives/Public/public-html/2007Jul/1030.html), which is how the spec [got its *attribute mode*](https://github.com/whatwg/html/commit/4505f1261db931efbd747bac5918fa525a2ce45c), in May 2008.
 
 ### `<` and `>` in attribute values
 
 Steps 3 and 4 apply in attribute mode too, so `<a title="<b>">` serializes as `<a title="&lt;b&gt;">`. That's the case today, but from 2008 to 2025, it wasn't.
 
-In 2008, all browsers except IE escaped `<` and `>` in attribute values. A bug report for Opera had a page that broke in Opera but worked in IE, because of this, so I asked for the spec to stop escaping them. It did, in October 2008 ([4eeb8a17](https://github.com/whatwg/html/commit/4eeb8a1706c9545d5aedb5d569d7f55778da9782)), and browsers followed. The kind of code that breaks is something like this, which I [reconstructed](https://github.com/whatwg/html/issues/6235#issuecomment-766916695) later:
+In 2008, all browsers except IE escaped `<` and `>` in attribute values. A bug report for Opera had a page that broke in Opera but worked in IE, because of this, so I asked for the spec to stop escaping them. It did, [in October 2008](https://github.com/whatwg/html/commit/4eeb8a1706c9545d5aedb5d569d7f55778da9782), and browsers followed. The kind of code that breaks is something like this, which I [reconstructed](https://github.com/whatwg/html/issues/6235#issuecomment-766916695) later:
 
 ```html
 <a href="javascript: if (foo < 10) doSomething()" id="theLink">link</a>
@@ -100,7 +100,7 @@ Not escaping `<` and `>` turned out to be bad for security. In 2020, Michał Ben
 
 The getters that serialize are `innerHTML`, `outerHTML` and `getHTML()`, on elements and shadow roots.
 
-`getHTML()` was added in 2024 ([whatwg/html#10139](https://github.com/whatwg/html/pull/10139)), as the serializing counterpart to `setHTMLUnsafe()`. It takes an options dictionary: `serializableShadowRoots` (include shadow roots that are serializable) and `shadowRoots` (include these shadow roots). Without options, it gives the same result as `innerHTML`, except in XML documents, where `innerHTML` uses the XML serializer and `getHTML()` always uses the HTML serializer.
+`getHTML()` was [added in 2024](https://github.com/whatwg/html/pull/10139), as the serializing counterpart to `setHTMLUnsafe()`. It takes an options dictionary: `serializableShadowRoots` (include shadow roots that are serializable) and `shadowRoots` (include these shadow roots). Without options, it gives the same result as `innerHTML`, except in XML documents, where `innerHTML` uses the XML serializer and `getHTML()` always uses the HTML serializer.
 
 There is no `document.innerHTML`, and no method that gives you the HTML serialization of a whole document including the doctype. Usually, people concatenate `"<!DOCTYPE html>"` and `document.documentElement.outerHTML`.
 
