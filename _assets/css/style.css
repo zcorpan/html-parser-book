@@ -15,6 +15,7 @@ h2, h3, th, strong { font-weight: 600; color: #222; }
 h2 code, h3 code, th code, strong code { color: black; font-size: inherit; }
 pre, code { font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; font-size: 0.875em; white-space: pre-wrap; }
 pre code { display: block; font-size: inherit; }
+:any-link code { color: inherit; }
 pre { margin: 1em; }
 code.language-html { background: #444; color: white; padding: 0.5em 1em; margin-left: -1em; margin-right: -1em; border-radius: 5px; }
 
@@ -90,6 +91,8 @@ ol.toc > li > a { text-decoration: none; }
 
 nav.toc li { list-style-type: none; }
 nav.toc > ol { margin-left: 0; padding-left: 0; }
+.toc-level-3 { margin-left: 2em; }
+.toc-level-4 { margin-left: 4em; }
 summary { color: #578057; font-size: small; font-weight: bold; cursor: default; text-align: center; border-bottom: 0.25em solid darkseagreen; user-select: none; }
 
 details[open] > summary ~ * {
