@@ -67,7 +67,7 @@ Processing instructions used to end with just "`>`". In 2026, [the serializer wa
 >
 > 5. If the algorithm was invoked in the *attribute mode*, then replace any occurrences of the "`"`" character by "`&quot;`".
 
-Attribute values are escaped in *attribute mode*, and text is not, so a `"` in text stays as it is. A `'` is never escaped, since attribute values are always in double quotes.
+Attribute values are escaped in *attribute mode*, and text is not, so a `"` in text stays as it is. An `'` is never escaped, since attribute values are always in double quotes.
 
 Why is the no-break space the only character that gets a named character reference? The first draft of the serializer, in 2006, escaped `&`, `<`, `>` and `"` everywhere. In 2007, I compared the spec with what browsers did, and reported the differences to the public-html mailing list. One was that [IE7 and Firefox serialized U+00A0 as `&nbsp;`](https://lists.w3.org/Archives/Public/public-html/2007Aug/1074.html), and Safari and Opera didn't. Alexey Proskuryakov from WebKit [replied](https://lists.w3.org/Archives/Public/public-html/2007Aug/1087.html) that "This has caused a compatibility issue for WebKit at least once" (the issue was [WebKit bug 11947](https://bugs.webkit.org/show_bug.cgi?id=11947), from the developer of the FCKeditor rich text editor). Hixie [added it in February 2008](https://github.com/whatwg/html/commit/c00e5451e51f5744fd3279b10a3d538d905ec9a7), with this commit message:
 
