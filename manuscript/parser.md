@@ -754,7 +754,7 @@ Let's see how this is tokenized:
 The result is a processing instruction with the target "php" and the data "echo 1 ", with a trailing space. It is inserted wherever a comment would be, here as a child of the `Document`:
 
 ```dom-tree
-#document
+#document (quirks mode)
 ├── #processing-instruction php: echo 1 
 └── html
     ├── head
@@ -1214,7 +1214,7 @@ It then stays in the *script data escaped state* until the end-of-file. The toke
 The resulting DOM is:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1524,7 +1524,7 @@ It's ignored. The final tag, the `base` start tag, is handled under the anything
 It closes the `noscript` element, and the token is reprocessed. So the correct answer is "`</noscript>` before `<base>`".
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     │   ├── noscript
@@ -1572,7 +1572,7 @@ If the tree builder finds a `frameset` start tag token in the "after head" inser
 └── html
     ├── head
     └── frameset
-        └── #text:
+        └── #text: ␣␣
 ```
 
 How does the parser decide if the page is a "frameset" page or a "body" page?
@@ -1622,7 +1622,7 @@ It turns out that it can't. The association needs to happen even if the form ele
     └── body
         ├── div
         │   └── form
-        ├── #text:
+        ├── #text: ⏎
         └── input
 ```
 
@@ -1647,7 +1647,7 @@ The parser ignores a `form` start tag token if the *form element pointer* is not
 This results in this DOM:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1721,7 +1721,7 @@ Huh, it didn't remove the `div`! Usually, when the parser closes an element, it 
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1760,12 +1760,12 @@ Did you notice that the handling of the `form` end tag had a check for a `templa
 The document's DOM, and the `template` element's *template contents* (more on this in the {% ref "parser", "Templates" %} section), are as follows:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     │   └── template
     │       └── #document-fragment (template contents)
-    │           ├── #text:
+    │           ├── #text: ⏎␣
     │           ├── form
     │           │   ├── #text:  A
     │           │   ├── div
@@ -1773,7 +1773,7 @@ The document's DOM, and the `template` element's *template contents* (more on th
     │           │   │   ├── form
     │           │   │   └── #text:  C
     │           │   └── #text:  D
-    │           └── #text:
+    │           └── #text: ⏎
     └── body
 ```
 
@@ -1806,7 +1806,7 @@ A simple example:
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1819,7 +1819,7 @@ So how does this happen? Let's step through the spec.
 First, we parse the table start tag. We insert it as normal and switch to "in table".
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1887,7 +1887,7 @@ Notice that the `tbody` tags were not in the quiz, yet the above is equivalent. 
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -1914,7 +1914,7 @@ Table-related tags (except for `table` itself) are ignored outside tables (excep
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2102,7 +2102,7 @@ Apart from HTML parser-level syntax requirements, the *template contents* has no
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2118,7 +2118,7 @@ Generally, table markup outside a `table` is ignored:
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2133,7 +2133,7 @@ However, in `template`s, it just works:
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     │   └── template
@@ -2153,7 +2153,7 @@ If you have unexpected content between the table row and the table cell, it woul
 ...results in the following *template contents*:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     │   └── template
@@ -2186,7 +2186,7 @@ A shadow tree is a separate tree of nodes attached to an element (the shadow hos
 ...is parsed into the following DOM tree:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2215,7 +2215,7 @@ The `template` element is instead inserted as a normal `template` element if the
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2284,7 +2284,7 @@ Until 2025, `select` was a bit special. It had its own insertion modes, *in sele
 ...was parsed into the following DOM tree:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2297,7 +2297,7 @@ The elements that could be nested in `select` were `option`, `optgroup`, `script
 In July 2025, [customizable `select`](https://github.com/whatwg/html/pull/10548) removed both insertion modes, so that authors can put other markup in a `select` and style it. The contents of a `select` are now parsed in the *in body* insertion mode, like most other elements. Chrome 135, Firefox 153 and Safari 27 parse `select` this way. The example above is now parsed into this DOM tree:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2315,7 +2315,7 @@ The `div` and `b` elements stay in the `select`, and the `iframe` start tag swit
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2350,7 +2350,7 @@ What about the quiz? A `select` start tag in the *in body* insertion mode says:
 The first `select` start tag is inserted. The second one doesn't insert an element; it closes the first `select` instead, just like a `select` *end* tag would. The third one is inserted, and the fourth closes it. Therefore, the answer to the quiz is "2", the same as before 2025, when the *in select* insertion mode treated a `select` start tag in the same way.
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2365,7 +2365,7 @@ Table markup in a `select` in a `table` cell still closes the `select`, now beca
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2405,7 +2405,7 @@ The `br` end tag is treated as a `br` start tag. This is handled from the "befor
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2427,7 +2427,7 @@ For example, one can omit tags in a `ruby` element (this is the Japanese text �
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2469,9 +2469,9 @@ If you have something between the head end tag and the body start tag (where onl
 ├── DOCTYPE: html
 └── html
     ├── head
-    │   ├── #text:
+    │   ├── #text: ⏎
     │   └── script
-    ├── #text:
+    ├── #text: ⏎⏎
     └── body
         └── noscript
 ```
@@ -2483,7 +2483,7 @@ When seeing an `a` start tag if there's an `a` element in the *list of active fo
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2502,7 +2502,7 @@ Similarly, a `table` start tag in a `table` (not in a table cell) implies a `tab
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2536,13 +2536,13 @@ Some cases are easy, for example, the `h1`-`h6` elements can be closed by any ot
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
         ├── h1
         │   └── #text: Syntax for Headlines
-        ├── #text:
+        ├── #text: ⏎
         └── h2
             └── #text: WikiMatrix - Compare them all
 ```
@@ -2554,7 +2554,7 @@ The "default" handling of misnested markup, which is used for unknown elements, 
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2596,7 +2596,7 @@ A formatting element gets reopened across other elements until it is explicitly 
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2621,7 +2621,7 @@ OK, but what is Noah doing in an HTML parser? Well, in case of a flood, he saves
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2664,7 +2664,7 @@ The Noah's Ark clause also checks the attributes, not just the tag name.
 The DOM will be:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2673,7 +2673,7 @@ The DOM will be:
         │       └── i
         │           └── i
         │               └── i
-        │                   └── #text:
+        │                   └── #text: ⏎
         ├── p
         │   └── i
         │       └── i
@@ -2682,7 +2682,7 @@ The DOM will be:
         │                   └── i class=""
         │                       └── i class=""
         │                           └── i class=""
-        │                               └── #text:
+        │                               └── #text: ⏎
         └── p
             └── i
                 └── i
@@ -2740,7 +2740,7 @@ So what happens with the markup in the quiz?
 It is exactly the same as the `<em><p></em>` case above, that is, it also triggers AAA, and is thus a parse error and is invalid.
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2768,7 +2768,7 @@ So a `b` end tag in a table cell can't close a `b` element that was opened outsi
 The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is in the special category. Y ends up in the `td`, and Z, after the table, is still in the `b`:
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2884,7 +2884,7 @@ Why exactly those five MathML elements? They are MathML's token elements that co
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body
@@ -2956,7 +2956,7 @@ So in this example, the `div` start tag doesn't close the `p` element, since the
 ```
 
 ```dom-tree
-#document
+#document (quirks mode)
 └── html
     ├── head
     └── body

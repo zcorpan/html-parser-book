@@ -66,16 +66,16 @@ For example, the following document:
 ├── DOCTYPE: html
 └── html lang="en"
     ├── head
-    │   ├── #text:
+    │   ├── #text: ⏎␣␣
     │   ├── title
     │   │   └── #text: Hello
-    │   └── #text:
-    ├── #text:
+    │   └── #text: ⏎␣
+    ├── #text: ⏎␣
     └── body
-        ├── #text:
+        ├── #text: ⏎␣␣
         ├── p
         │   └── #text: Test.
-        └── #text:
+        └── #text: ⏎␣⏎
 ```
 
 How this works is discussed in {% ref "parser", "Chapter 3. The HTML parser" %}.
