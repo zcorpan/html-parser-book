@@ -360,6 +360,23 @@ export default function (eleventyConfig) {
     return defaultHeadingOpen(tokens, idx, options, env, self);
   };
 
+  // "Chapter 2." or "Appendix B." goes on its own line above the title. The
+  // space becomes a newline that `h1 { white-space: pre-line }` renders as a
+  // break, so text extracted from the heading (e.g., the EPUB nav) still reads
+  // as one line.
+  md.core.ruler.push("heading-number-break", (state) => {
+    state.tokens.forEach((token, i) => {
+      const inline = state.tokens[i + 1];
+      if (token.type !== "heading_open" || token.tag !== "h1" || !inline?.children?.length) {
+        return;
+      }
+      const first = inline.children[0];
+      if (first.type === "text") {
+        first.content = first.content.replace(/^((?:Chapter \d+|Appendix [A-Z])\.) /, "$1\n");
+      }
+    });
+  });
+
   // `|foo|` is a variable, rendered as <var>foo</var>, the way Bikeshed spells
   // one. This has to run as a core rule over the parsed text tokens, because
   // markdown-it's inline text rule does not stop at "|", so an inline rule
