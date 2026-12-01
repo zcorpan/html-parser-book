@@ -57,6 +57,7 @@ Mechanics:
 - Prose that continues a sentence across a code fence resumes with a leading `...` or `…`: "...is parsed into the following DOM tree:".
 - ASCII `'` and `"` throughout; the `curly-quote` linter flags a curly one, except in a block quote (quoted material is verbatim) or in a row of the windows-1252 code point table, where the character is the specimen for its code point. Em dashes are rare (7 in the whole book).
 - `e.g.,` and `i.e.,` with the comma. "Note that ..." is used freely.
+- Not "HTML5" outside quoted material and titles: say "the HTML standard" (or "the WHATWG HTML standard" where older HTML specs make that ambiguous), or name the draft or what the WHATWG did.
 - en-US spelling. `-ise` endings are mistakes to fix, except inside quoted material, which is reproduced verbatim (Hixie's "realise", Wikipedia's "analysing", and so on stay as written).
 - `*` bullets with a blank line between items. Definition-style bullets take a bold lead-in: "**Void elements.** The list of conforming elements is: ...".
 - `# Chapter N. Title` or `# Appendix X. Title`, then the chapter image (chapters only; appendices have none), then `##` sections and `###` subsections. `####` is used twice in the whole book — avoid going deeper.
