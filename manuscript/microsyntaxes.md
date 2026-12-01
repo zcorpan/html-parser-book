@@ -129,7 +129,7 @@ In May 2012, Ian Hickson added a `srcset` attribute to the `img` element, to add
 
 Separately, a group of web developers were advocating for an element-based solution instead (`picture`), similar to the markup for the `audio` and `video` elements, citing that the proposed `srcset` syntax was hard to grasp. The [Responsive Images Community Group](https://www.w3.org/community/respimg/) (RICG) was started.
 
-In the end (2014), both the `picture` element and the `srcset` attribute were specified, since they could complement each other. A `sizes` attribute was also added, to be used together with "width" descriptors in the `srcset` attribute. For an introduction to responsive images, see the [relevant section in the HTML standard](https://html.spec.whatwg.org/multipage/images.html#introduction-3), or MDN's [Responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images) guide.
+In the end (2014), both the `picture` element and the `srcset` attribute were specified, since they could complement each other. A `sizes` attribute was also added, to be used together with "width" descriptors in the `srcset` attribute. For an introduction to responsive images, see the [relevant section in the HTML standard](https://html.spec.whatwg.org/multipage/images.html#introduction-3), or MDN's [Responsive images](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Responsive_images) guide. For the rationale behind "width" descriptors and `sizes`, see Eric Portis's 2014 article [*Srcset and sizes*](https://ericportis.com/posts/2014/srcset-sizes/).
 
 ### Srcset
 
