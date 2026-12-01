@@ -137,6 +137,173 @@ function imageSize(filePath) {
   return null;
 }
 
+const escapeHTML = (string) =>
+  string
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+// The book's namespace labels, as the DOM viewer shows them.
+const domTreeNamespaces = {
+  SVG: "svg",
+  MathML: "math",
+  XLink: "xlink",
+  XML: "xml",
+  XMLNS: "xmlns"
+};
+
+function domTreeNamespace(label) {
+  return `<span class="ns">${escapeHTML(domTreeNamespaces[label] ?? label)}</span> `;
+}
+
+const domTreeAttributeRegexp =
+  / (?:\(([A-Za-z]+)\) )?([^\s="]+)="(.*?)"(?= (?:\([A-Za-z]+\) )?[^\s="]+="|$)/g;
+
+// Returns [nodeType, inner HTML] for one tree line's label.
+function domTreeItem(label, warn) {
+  let match;
+
+  if ((match = /^#text:(?: (.*))?$/.exec(label))) {
+    return [3, `<code>#text</code>: <span>${escapeHTML(match[1] ?? "")}</span>`];
+  }
+
+  if ((match = /^#cdata-section:(?: (.*))?$/.exec(label))) {
+    return [4, `<code>#cdata-section</code>: <span>${escapeHTML(match[1] ?? "")}</span>`];
+  }
+
+  if ((match = /^#comment:(?: (.*))?$/.exec(label))) {
+    return [8, `<code>#comment</code>: <span>${escapeHTML(match[1] ?? "")}</span>`];
+  }
+
+  if ((match = /^#processing-instruction (\S+):(?: (.*))?$/.exec(label))) {
+    return [7, `<code>#processing-instruction</code>: <span>${escapeHTML(`${match[1]} ${match[2] ?? ""}`)}</span>`];
+  }
+
+  if ((match = /^DOCTYPE: (.*)$/.exec(label))) {
+    return [10, `DOCTYPE: <code>${escapeHTML(match[1])}</code>`];
+  }
+
+  if ((match = /^(#document-fragment|#shadow-root)(?: (\(.*\)))?$/.exec(label))) {
+    return [11, `<code>${match[1]}</code>${match[2] ? ` ${escapeHTML(match[2])}` : ""}`];
+  }
+
+  if ((match = /^(?:\(([A-Za-z]+)\) )?([^\s#"=()]+)(.*)$/.exec(label))) {
+    let html = (match[1] ? domTreeNamespace(match[1]) : "") + `<code>${escapeHTML(match[2])}</code>`;
+    const rest = match[3];
+    let consumed = 0;
+
+    for (const attribute of rest.matchAll(domTreeAttributeRegexp)) {
+      if (attribute.index !== consumed) {
+        break;
+      }
+
+      consumed = attribute.index + attribute[0].length;
+      html +=
+        ` <span class="t2">${attribute[1] ? domTreeNamespace(attribute[1]) : ""}` +
+        `<code class="attribute name">${escapeHTML(attribute[2])}</code>="` +
+        `<code class="attribute value">${escapeHTML(attribute[3])}</code>"</span>`;
+    }
+
+    if (consumed !== rest.length) {
+      warn(`can't parse the attributes in "${label}"`);
+      html += escapeHTML(rest.slice(consumed));
+    }
+
+    return [1, html];
+  }
+
+  warn(`can't parse "${label}"`);
+  return [1, escapeHTML(label)];
+}
+
+const frontMatterCache = new Map();
+
+function frontMatterLineCount(inputPath) {
+  if (!frontMatterCache.has(inputPath)) {
+    let count = 0;
+
+    try {
+      const lines = fs.readFileSync(inputPath, "utf8").split("\n");
+
+      if (lines[0] === "---") {
+        count = lines.indexOf("---", 1) + 1;
+      }
+    } catch {
+      // Unknown file: report the line within the content.
+    }
+
+    frontMatterCache.set(inputPath, count);
+  }
+
+  return frontMatterCache.get(inputPath);
+}
+
+function renderDomTree(content, warn, { snippet }) {
+  const [rootLine, ...lines] = content.replace(/\n$/, "").split("\n");
+  const root = { children: [] };
+  const stack = [root];
+
+  for (const line of lines) {
+    const match = /^((?:│   | {4})*)(?:├── |└── )(.*)$/.exec(line);
+
+    if (!match) {
+      warn(`can't parse the line "${line}"`);
+      continue;
+    }
+
+    const depth = match[1].length / 4 + 1;
+
+    if (depth > stack.length) {
+      warn(`unexpected indentation in "${line}"`);
+      continue;
+    }
+
+    const [type, html] = domTreeItem(match[2], warn);
+    const node = { type, html, children: [] };
+    stack.length = depth;
+    stack[depth - 1].children.push(node);
+    stack.push(node);
+  }
+
+  const rootMatch = /^(#document(?:-fragment)?)(?: (\(.*\)))?$/.exec(rootLine);
+
+  if (!rootMatch) {
+    warn(`unexpected root "${rootLine}"`);
+  } else if (rootMatch[1] === "#document") {
+    // Quirks mode has to match the markup: a snippet without a doctype, or,
+    // when there is no snippet right above, a tree without a DOCTYPE node.
+    // (A tree can still be in quirks mode when its snippet has a doctype, e.g.
+    // after `document.write()` replaced the document.)
+    const hasDoctype = root.children.some((child) => child.type === 10);
+    const quirks = rootMatch[2] === "(quirks mode)";
+    const snippetHasDoctype = snippet === null ? null : /^\s*<!doctype\b/i.test(snippet);
+
+    if (quirks && hasDoctype) {
+      warn(`"#document (quirks mode)" has a DOCTYPE`);
+    } else if (!quirks && !hasDoctype && snippetHasDoctype !== true) {
+      warn(`"#document" for markup without a doctype should be "#document (quirks mode)"`);
+    } else if (!quirks && snippetHasDoctype === false) {
+      warn(`"#document" for markup without a doctype should be "#document (quirks mode)"`);
+    }
+  }
+
+  const list = (nodes) =>
+    `<ul>${nodes
+      .map((node) => `<li class="t${node.type}">${node.html}${node.children.length ? list(node.children) : ""}</li>`)
+      .join("")}</ul>`;
+
+  const rootHTML = rootMatch
+    ? `<code>${rootMatch[1]}</code>${rootMatch[2] ? ` ${escapeHTML(rootMatch[2])}` : ""}`
+    : escapeHTML(rootLine);
+
+  return (
+    `<div class="dom-tree"><p class="domTreeRoot">${rootHTML}</p>` +
+    list(root.children).replace(/^<ul>/, '<ul class="domTree">') +
+    "</div>\n"
+  );
+}
+
 export default function (eleventyConfig) {
   const md = new MarkdownIt({ html: true })
     .use(markdownItAnchor, {
@@ -251,6 +418,42 @@ export default function (eleventyConfig) {
     }
   });
 
+  // A `dom-tree` fence is written as box-drawing lines (readable in the source
+  // and in diffs) and rendered as the HTML standard's `ul.domTree` markup, as
+  // in the DOM viewer (https://zcorpan.github.io/domviewer/), with the root
+  // (`#document`, `#document (quirks mode)`, `#document-fragment`) in a `p`.
+  const defaultFence =
+    md.renderer.rules.fence ||
+    ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
+
+  md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+    const token = tokens[idx];
+
+    if (token.info.trim() !== "dom-tree") {
+      return defaultFence(tokens, idx, options, env, self);
+    }
+
+    // The markup the tree is for: the nearest `html` fence before it in the
+    // same section.
+    let snippet = null;
+
+    for (let i = idx - 1; i >= 0 && tokens[i].type !== "heading_open"; i--) {
+      if (tokens[i].type === "fence" && tokens[i].info.trim() === "html") {
+        snippet = tokens[i].content;
+        break;
+      }
+    }
+
+    // Eleventy strips the front matter before markdown-it sees the file, so
+    // add its lines back to get the line number in the source.
+    const inputPath = env?.page?.inputPath ?? "";
+    const frontMatterLines = frontMatterLineCount(inputPath);
+    const where = `${inputPath}:${(token.map?.[0] ?? 0) + 1 + frontMatterLines}`;
+    const warn = (message) => console.warn(`DOM Tree (${where}): ${message}`);
+
+    return renderDomTree(token.content, warn, { snippet });
+  };
+
   eleventyConfig.setLibrary("md", md);
   eleventyConfig.addPassthroughCopy("_assets");
 
@@ -320,6 +523,7 @@ export default function (eleventyConfig) {
     // URLs nested in a URL, like the ones on web.archive.org).
     const text = content
       .replace(/<pre\b[\s\S]*?<\/pre>/gi, "")
+      .replace(/<div class="dom-tree">[\s\S]*?<\/div>/gi, "")
       .replace(/<code\b[\s\S]*?<\/code>/gi, "")
       .replace(/<a\b[\s\S]*?<\/a>/gi, "")
       .replace(/<[^>]*>/g, "");
