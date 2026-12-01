@@ -453,7 +453,7 @@ XML has [5 predefined named entities](https://www.w3.org/TR/xml/#sec-predefined-
 
 HTML 4.01 had [252 named entities](https://www.w3.org/TR/html4/sgml/entities.html), but `&apos;` was not one of them.
 
-HTML5 added `&apos;`, which already worked in browsers except for IE, plus a few all-uppercase variations, like `&LT;` and a bunch of non-conforming without the semicolon, like `&nbsp`.
+The WHATWG HTML standard added `&apos;`, which already worked in browsers except for IE, plus a few all-uppercase variations, like `&LT;` and a bunch of non-conforming without the semicolon, like `&nbsp`.
 
 Then, as part of adding MathML to HTML in 2008, all of the MathML named entities were added to HTML. In total, the number is now 2231.
 
