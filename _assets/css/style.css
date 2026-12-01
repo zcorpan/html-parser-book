@@ -16,8 +16,61 @@ h2 code, h3 code, th code, strong code { color: black; font-size: inherit; }
 pre, code { font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; font-size: 0.875em; white-space: pre-wrap; }
 pre code { display: block; font-size: inherit; }
 pre { margin: 1em; }
-code.language-dom-tree { line-height: normal; }
 code.language-html { background: #444; color: white; padding: 0.5em 1em; margin-left: -1em; margin-right: -1em; border-radius: 5px; }
+
+/* DOM trees (`dom-tree` fences), styled like the HTML standard's ul.domTree.
+   The ul.domTree rules are from https://resources.whatwg.org/standard.css and
+   standard-shared-with-dev.css. Copyright © WHATWG (Apple, Google, Mozilla,
+   Microsoft). Licensed under the BSD 3-Clause License:
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions are met:
+   1. Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+   2. Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+   3. Neither the name of the copyright holder nor the names of its
+      contributors may be used to endorse or promote products derived from
+      this software without specific prior written permission.
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+   LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   POSSIBILITY OF SUCH DAMAGE. */
+:root {
+  --domtree-t1: purple;
+  --domtree-t2-name: black;
+  --domtree-t2-value: blue;
+  --domtree-t3: gray;
+  --domtree-t7: green;
+  --domtree-t8: green;
+  --domtree-t10: teal;
+  --domtree-ns: #a0522d;
+}
+.dom-tree { margin: 1em; font-size: 0.875em; }
+.dom-tree code { font-size: inherit; }
+p.domTreeRoot { margin: 0; }
+ul.domTree, ul.domTree ul { padding: 0 0 0 1em; margin: 0; }
+ul.domTree li { padding: 0; margin: 0; list-style: none; position: relative; white-space: pre-wrap; overflow-wrap: anywhere; }
+ul.domTree li:first-child::before { position: absolute; top: 0; height: 0.6em; left: -0.75em; width: 0.5em; border-style: none none solid solid; content: ''; border-width: 0.1em; }
+ul.domTree li:not(:last-child)::after { position: absolute; top: 0; bottom: -0.6em; left: -0.75em; width: 0.5em; border-style: none none solid solid; content: ''; border-width: 0.1em; }
+ul.domTree span { font-style: italic; font-family: serif; }
+ul.domTree .t1 > code { color: var(--domtree-t1); font-weight: bold; }
+ul.domTree .t2 { font-style: normal; font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; }
+ul.domTree .t2 .name { color: var(--domtree-t2-name); font-weight: bold; }
+ul.domTree .t2 .value { color: var(--domtree-t2-value); font-weight: normal; }
+ul.domTree .t3 > code, ul.domTree .t4 > code, ul.domTree .t11 > code { color: var(--domtree-t3); }
+ul.domTree .t7 > code { color: var(--domtree-t7); }
+ul.domTree .t8 > code { color: var(--domtree-t8); }
+ul.domTree .t10 > code { color: var(--domtree-t10); }
+ul.domTree span.ns { color: var(--domtree-ns); font-style: normal; font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; }
 
 table { border-collapse: collapse; border: hidden; }
 th, td { border: 1px solid gray; padding: 0 0.5em; vertical-align: baseline; text-align: left; }
@@ -70,6 +123,7 @@ blockquote blockquote { margin-left: 0; margin-right: 0; }
 h2, h3, h4, h5, h6 { break-after: avoid; }
 
 @media (prefers-color-scheme: dark) {
+  :root { --domtree-t1: #d6d; --domtree-t2-name: #eee; --domtree-t2-value: cornflowerblue; --domtree-t3: silver; --domtree-t7: #690; --domtree-t8: #690; --domtree-t10: #03caca; --domtree-ns: #e0a070; }
   html, html.home { background: #333; color: white; }
   h1, h2, h3, th, strong, html code { color: #eee; }
   h1 + p > img { filter:opacity(0.75); }

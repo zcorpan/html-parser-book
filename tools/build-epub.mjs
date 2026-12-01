@@ -266,6 +266,30 @@ ${imageItems}
 `;
 }
 
+// The DOM tree styles from the site's style sheet, with the light colors
+// filled in, since EPUB readers may not support custom properties.
+function domTreeCss() {
+  const css = fs.readFileSync(path.join("_assets", "css", "style.css"), "utf8");
+  const start = css.indexOf("/* DOM trees");
+  const end = css.indexOf("\ntable {", start);
+
+  if (start === -1 || end === -1) {
+    die("can't find the DOM tree styles in _assets/css/style.css");
+  }
+
+  const section = css.slice(start, end);
+  const values = Object.fromEntries(
+    [...section.matchAll(/(--domtree-[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]])
+  );
+
+  return (
+    "\n" +
+    section
+      .replace(/:root \{[^}]*\}\n/, "")
+      .replace(/var\((--domtree-[\w-]+)\)/g, (_, name) => values[name])
+  );
+}
+
 const epubCss = `body {
   line-height: 1.5;
   margin: 5%;
@@ -450,7 +474,7 @@ const files = [
   { name: "EPUB/package.opf", data: createPackageOpf(collected.images) },
   { name: "EPUB/nav.xhtml", data: createNav(tocItems) },
   { name: "EPUB/book.xhtml", data: xhtml },
-  { name: "EPUB/style.css", data: epubCss },
+  { name: "EPUB/style.css", data: epubCss + domTreeCss() },
   ...collected.images.map((image) => ({
     name: `EPUB/${image.href}`,
     data: fs.readFileSync(image.sourcePath)
