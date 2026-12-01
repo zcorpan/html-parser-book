@@ -59,7 +59,7 @@ Mechanics:
 - `e.g.,` and `i.e.,` with the comma. "Note that ..." is used freely.
 - en-US spelling. `-ise` endings are mistakes to fix, except inside quoted material, which is reproduced verbatim (Hixie's "realise", Wikipedia's "analysing", and so on stay as written).
 - `*` bullets with a blank line between items. Definition-style bullets take a bold lead-in: "**Void elements.** The list of conforming elements is: ...".
-- `# Chapter N. Title` or `# Appendix X. Title`, then the chapter image, then `##` sections and `###` subsections. `####` is used twice in the whole book — avoid going deeper.
+- `# Chapter N. Title` or `# Appendix X. Title`, then the chapter image (chapters only; appendices have none), then `##` sections and `###` subsections. `####` is used twice in the whole book — avoid going deeper.
 - Chapter images: one right after the `h1`, alt text a sentence-case sentence ending in a period ("A drawing of an upside-down tree."). Images are ChatGPT-generated, credited in the preface.
 - Long quotes from people's private email are used with permission and thanked in the preface's acknowledgements. New ones need the same.
 
