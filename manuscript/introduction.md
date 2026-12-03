@@ -203,6 +203,8 @@ XHTML 1.0 is a reformulation of HTML 4.01 in XML. It has all the same features a
 
 Indeed, the HTML standard now specifies that `</br>` is to be parsed as `<br>`. The space before the slash was for compatibility with Netscape 4, which would parse `<br/>` as an element `br/` which is not a known HTML element.
 
+Mark Pilgrim tells the longer story of XHTML, MIME types and how the WHATWG came about in [How Did We Get Here?](https://web.archive.org/web/20240303191209/https://diveintohtml5.info/past.html), a chapter of *Dive Into HTML5* (2010).
+
 ### Internet Explorer, Firefox, Safari and Opera
 
 When the HTML parser was first specified [in 2006](https://ln.hixie.ch/?start=1137740632&count=1), Internet Explorer was at version 6.
