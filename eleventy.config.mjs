@@ -92,8 +92,9 @@ function tableOfContents(html) {
     .map((match) => {
       const level = Number(match[1]);
       const id = match[2];
+      // Already HTML: stripping the tags leaves escaped text.
       const text = stripTags(match[3]);
-      return `<li class="toc-level-${level}"><a href="#${escapeHtml(id)}">${escapeHtml(text)}</a></li>`;
+      return `<li class="toc-level-${level}"><a href="#${escapeHtml(id)}">${text}</a></li>`;
     })
     .join("\n");
 
