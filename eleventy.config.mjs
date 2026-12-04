@@ -514,14 +514,13 @@ export default function (eleventyConfig) {
     return book;
   });
 
+  // The link text is left to markdown-it, which escapes it (and renders `code`).
   eleventyConfig.addShortcode("ref", function (page, title) {
-    const escapedTitle = escapeHtml(title);
-
     if (chapterLinkTitlesBySlug.get(page)?.has(title)) {
-      return `<a href="/${page}/">${escapedTitle}</a>`;
+      return `<a href="/${page}/">${title}</a>`;
     }
 
-    return `<a href="/${page}/#${slugify(title)}">${escapedTitle}</a>`;
+    return `<a href="/${page}/#${slugify(title)}">${title}</a>`;
   });
 
   eleventyConfig.addTransform("ellipsis", function (content) {
