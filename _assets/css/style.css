@@ -73,8 +73,13 @@ ul.domTree .t8 > code { color: var(--domtree-t8); }
 ul.domTree .t10 > code { color: var(--domtree-t10); }
 ul.domTree span.ns { color: var(--domtree-ns); font-style: normal; font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; }
 
-table { border-collapse: collapse; border: hidden; }
-th, td { border: 1px solid gray; padding: 0 0.5em; vertical-align: baseline; text-align: left; }
+table { border-collapse: collapse; border: hidden; margin-block: 1em; }
+th, td { border: 1px solid gray; padding: 0.25em 0.5em; vertical-align: baseline; text-align: left; }
+
+figure.chart { margin-inline: 0; margin-block-start: 4em; margin-block-end: 1em; container-type: inline-size; }
+.chart + details { margin-block-end: 4em; }
+figure.chart svg { display: block; width: 100%; height: auto; font-size: clamp(12px, calc(16px - (100cqi - 375px) * 4 / 191), 16px); }
+figure.chart .chart-y0 { transform: translateY(clamp(-8px, calc((100cqi - 566px) * 8 / 191), 0px)); }
 
 .book-cover { text-align: center; min-height: 100vh; display: grid; align-items: center; }
 .book-cover h1 { font: inherit; margin: 0; }
@@ -140,6 +145,8 @@ h2, h3, h4, h5, h6 { break-after: avoid; }
   :visited { color: #dfa920; }
   :any-link { text-decoration-color: gray; }
   :any-link:active { color: pink; }
+  .chart-xss { stroke: #338ced; fill: #338ced; }
+  .chart-mem { stroke: #e76624; fill: #e76624; }
   .selected-text-file-an-issue { background: #333; box-shadow: 0 0 8px #000;}
   #book-cover-shadow feDropShadow { flood-opacity: 1; }
   .book-cover-small { box-shadow: 0 0 8px #000; }

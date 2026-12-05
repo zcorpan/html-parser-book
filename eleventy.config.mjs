@@ -4,6 +4,7 @@ import path from "node:path";
 import MarkdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 import markdownItDeflist from "markdown-it-deflist";
+import { nvdChart } from "./tools/nvd-chart.mjs";
 
 const bookTitle = "Idiosyncrasies of the HTML parser";
 const bookFile = path.join("manuscript", "Book.txt");
@@ -522,6 +523,8 @@ export default function (eleventyConfig) {
 
     return `<a href="/${page}/#${slugify(title)}">${title}</a>`;
   });
+
+  eleventyConfig.addShortcode("nvdChart", nvdChart);
 
   eleventyConfig.addTransform("ellipsis", function (content) {
     return content.replace(/\.\.\./g, "\u2026");
