@@ -19,7 +19,7 @@ npm run debug        # Eleventy with DEBUG=*
 
 Node >= 22 (`.nvmrc` pins 24). There is no test suite and no lint script; the automated checks are the `naked-url` and `curly-quote` linters inside `eleventy.config.mjs`, which print warnings during the build but never fail it. `build:epub` reads `_site/book/index.html`, so `build:html` must run first.
 
-Netlify runs `npm run build` and publishes `_site` (`netlify.toml`).
+Cloudflare Workers Builds runs `npm run build`, then `npx wrangler deploy` publishes `_site` as static assets (`wrangler.jsonc`).
 
 ## Writing style
 

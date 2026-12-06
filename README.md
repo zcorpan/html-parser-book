@@ -30,8 +30,4 @@ npm run serve
 
 ## Deployment
 
-Netlify uses `netlify.toml` and runs `npm run build`, publishing `_site`.
-
-## Deploy status
-
-[![Netlify Status](https://api.netlify.com/api/v1/badges/cd9e0945-a45e-4645-9736-0d098b2fe9f2/deploy-status)](https://app.netlify.com/sites/htmlparser-info/deploys)
+Cloudflare Workers Builds runs `npm run build` and deploys `_site` as static assets (`wrangler.jsonc`).
