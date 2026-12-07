@@ -135,10 +135,6 @@ function makeXhtml(body) {
     .replace(/href="\/"/g, 'href="https://htmlparser.info/"')
     .replace(/href='\/'/g, "href='https://htmlparser.info/'");
 
-  // Fragments are percent-decoded before matching, so an id that contains
-  // `%` (e.g., from `slugify` encoding non-ASCII) needs its `%` escaped in links.
-  body = body.replace(/href="#([^"]*%[^"]*)"/g, (_, fragment) => `href="#${fragment.replace(/%/g, "%25")}"`);
-
   body = closeVoidElements(body);
   body = rewriteAttributeEntities(body);
   body = removeHeadingoffset(body);
