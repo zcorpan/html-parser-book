@@ -9,13 +9,25 @@ toc: true
 
 ![A drawing of a wasp crawling out of a hole in a chrysalis on a thorny twig.](/_assets/img/trogus.jpg)
 
-In September 2024, CISA and the FBI published a "Secure by Design" alert about cross-site scripting. It [says](https://www.cisa.gov/resources-tools/resources/secure-design-alert-eliminating-cross-site-scripting-vulnerabilities):
+In September 2024, CISA (the US Cybersecurity and Infrastructure Security Agency) and the FBI published a "Secure by Design" alert about cross-site scripting. It [says](https://www.cisa.gov/resources-tools/resources/secure-design-alert-eliminating-cross-site-scripting-vulnerabilities):
 
 > Vulnerabilities like cross-site scripting (XSS) continue to appear in software, enabling threat actors to exploit them. However, cross-site scripting vulnerabilities are preventable and should not be present in software products.
 
-Two months later, MITRE ranked cross-site scripting as the most dangerous software weakness of 2024, and it did so again in 2025. Why is a bug class that has been known for more than 25 years still at the top? And what does it have to do with the HTML parser?
+Two months later, MITRE, the US nonprofit behind the CVE and CWE lists of vulnerabilities and weaknesses, ranked cross-site scripting as the most dangerous software weakness of 2024, and it did so again in 2025. Why is a bug class that has been known for more than 25 years still at the top? And what does it have to do with the HTML parser?
 
 Quite a lot, as it turns out. Cross-site scripting happens when someone else's bytes end up being read by the HTML parser as markup. Preventing it means knowing exactly how the parser will read them, and the previous chapters have shown that this is not always obvious. This chapter looks at the HTML parser from an attacker's point of view: how markup is generated and sanitized, how the parser and the serializer can be made to disagree with each other, what happens when the parser changes, and what the web platform now offers to defend against all of this.
+
+## A crash course in web security
+
+If you're not well-versed in security, here's what you need to know to follow the rest of this chapter.
+
+Browsers keep web sites apart: script on one site can't read what another site shows the user. This is the _same-origin policy_. But a page's own script can do anything the page can, e.g., read the user's messages, or send requests to the site as the logged-in user to change their password. Cross-site scripting gets around the same-origin policy by getting someone else's script into the site's own page, where it runs with the same access as the site's own script.
+
+It's one kind of _injection_: data ends up being read as code. SQL injection does the same to database queries, and OS command injection to shell commands. The _attacker_ is whoever controls the injected data, and the data itself is the _payload_. A payload that gets past a defense, such as a sanitizer, is a _bypass_, and a trick for getting script to run is often called a _vector_. The payloads in write-ups, and in this chapter, usually run `alert(1)`, which only shows a dialog: it's a harmless way to prove that script runs, and if `alert(1)` can run, so can anything else.
+
+Most of the bugs in this chapter were found by security researchers, independent ones or ones at companies like Cure53, PortSwigger and Sonar. They usually report a bug to whoever maintains the software, and publish a write-up once it's fixed. Many companies pay for such reports, in _bug bounty_ programs of their own, like Google's Vulnerability Reward Program (VRP), or through platforms like HackerOne.
+
+A _vulnerability_ is a specific bug in a specific product, e.g., in a version of DOMPurify, and it usually gets a _CVE_ identifier (for Common Vulnerabilities and Exposures), like CVE-2020-26870. A _weakness_ is the kind of mistake behind a vulnerability, i.e., the bug class, and MITRE's _CWE_ list (Common Weakness Enumeration) gives each one a number: cross-site scripting is CWE-79. A CVE record can say which weaknesses it's an instance of, and so can the US _National Vulnerability Database_ (NVD), which adds its own analysis to CVE records.
 
 ## HTML injection
 
@@ -27,7 +39,7 @@ There is a whole family of bugs that follow from this:
 
 * **Cross-site scripting (XSS).** The injected markup runs script, e.g., `<img src onerror=alert(1)>`. It's _reflected_ when the server includes data from the request in the response, _stored_ when the data is saved and shown to other users later, and _DOM-based_ when the page's own script takes data from, e.g., the URL and passes it to something like `innerHTML`. Amit Klein [named](http://www.webappsec.org/projects/articles/071105.shtml) the third kind in 2005: "the ones that do not rely on sending the malicious data to the server in the first place!"
 
-* **Markup injection without script.** If script is blocked (by a Content Security Policy or a sanitizer), injected markup can still do damage. Zalewski's 2011 article "Postcards from the post-XSS world" catalogs the techniques: _dangling markup_ (an unterminated attribute value that swallows the rest of the page, including any secret tokens, into a URL), injected forms that capture passwords, and a `<base>` element that hijacks relative URLs.
+* **Markup injection without script.** If script is blocked, e.g., by a sanitizer or a {% ref "security", "Content Security Policy" %} (both described later in this chapter), injected markup can still do damage. Zalewski's 2011 article "Postcards from the post-XSS world" catalogs the techniques: _dangling markup_ (an unterminated attribute value that swallows the rest of the page, including any secret tokens, into a URL), injected forms that capture passwords, and a `<base>` element that hijacks relative URLs.
 
 * **CSS injection.** Injected style sheets can leak attribute values and text, e.g., with attribute selectors and background images ([Heiderich et al., 2012](https://doi.org/10.1145/2382196.2382276)).
 
@@ -53,9 +65,9 @@ MITRE's [CWE Top 25](https://cwe.mitre.org/top25/) ranks software weaknesses by 
 
 In 2025, its score was 60.38, more than double that of the next weakness on the list, SQL injection, at 28.72.
 
-The OWASP Top 10 had XSS as its own category in 2017 ("found in around two thirds of all applications"), and merged it into "Injection" in 2021. On the bug bounty platforms, it has been the most commonly reported vulnerability type for years, but a cheap one: in 2020, HackerOne's average bounty for XSS was $501.
+The OWASP Top 10, a list of the most critical security risks to web applications from the nonprofit Open Worldwide Application Security Project (OWASP), had XSS as its own category in 2017 ("found in around two thirds of all applications"), and merged it into "Injection" in 2021. On the bug bounty platforms, it has been the most commonly reported vulnerability type for years, but a cheap one: in 2020, HackerOne's average bounty for XSS was $501.
 
-To see the trend over a longer time, I computed the share of XSS among the CVEs in NVD's data feeds, by the year they were published, and compared it with a set of memory-safety weaknesses (use after free, out-of-bounds read and write, and so on). This is computed with the script in [`tools/nvd-cwe-by-year.py`](https://github.com/zcorpan/html-parser-book/blob/main/tools/nvd-cwe-by-year.py). A CVE counts for a weakness if any weakness entry, NVD's or the reporter's, lists it.
+To see the trend over a longer time, I computed the share of XSS among the CVEs in NVD's data feeds, by the year they were published, and compared it with a set of memory-safety weaknesses, where a program in a language like C or C++ reads or writes memory that it shouldn't (use after free, out-of-bounds read and write, and so on). This is computed with the script in [`tools/nvd-cwe-by-year.py`](https://github.com/zcorpan/html-parser-book/blob/main/tools/nvd-cwe-by-year.py). A CVE counts for a weakness if any weakness entry, NVD's or the reporter's, lists it.
 
 {% nvdChart nvdCwe, "share" %}
 
@@ -65,7 +77,7 @@ The total number of CVEs more than doubled in 2026. The published explanations a
 
 {% nvdChart nvdCwe, "count" %}
 
-Counts like these measure what gets reported, not how much damage is done. Many XSS CVEs are for open source software like WordPress plugins, which is easy to test and gets CVE identifiers, while XSS in a big web application usually never gets one. And XSS is reported a lot more than it's exploited in the wild: in the 2025 CWE Top 25, CWE-79 had 7 CVEs in CISA's catalog of known exploited vulnerabilities, against 20 for OS command injection.
+Counts like these measure what gets reported, not how much damage is done. Many XSS CVEs are for open source software like WordPress plugins, which is easy to test and gets CVE identifiers, while XSS in a big web application usually never gets one. And XSS is reported a lot more than it's exploited in actual attacks ("in the wild"): in the 2025 CWE Top 25, CWE-79 had 7 CVEs in CISA's Known Exploited Vulnerabilities catalog, against 20 for OS command injection.
 
 For browsers themselves, the picture is different. The Chromium project [finds](https://www.chromium.org/Home/chromium-security/memory-safety/) that "around 70% of our serious security bugs are memory safety problems", and Microsoft [says](https://www.microsoft.com/en-us/msrc/blog/2019/07/a-proactive-approach-to-more-secure-code) the same about its CVEs. So XSS is a problem in web applications, not so much in the browser. But the browser's HTML parser decides what an application's output means, which makes the parser the place where the two meet.
 
@@ -461,7 +473,7 @@ Changes to what is text and what is markup are the dangerous kind: raw text elem
 
 * **`selectedcontent` (2025).** The parser copies the selected `option` element's contents into the `selectedcontent` element when the `option` element's children have been parsed, and the browser copies them again when the selection changes. So the browser can create nodes after a sanitizer has walked the tree: DOMPurify [fixed](https://github.com/cure53/DOMPurify/releases) a bypass that used this in 2026 (CVE-2026-47423). The copy is filtered, though: in 2026, the spec started [leaving out](https://github.com/whatwg/html/commit/7a1d2b8107ef368c4951f15f091d82fb62e59dde) `script`, SVG `script`, `frame`, `iframe`, `embed` and `object` elements, and then [not cloning them at all](https://github.com/whatwg/html/pull/13320) rather than removing them after cloning, much like SVG makes `script` elements in a [`use` element's shadow tree](https://svgwg.org/svg2-draft/struct.html#UseElement) inert. Event handler attributes are still copied. `<template for>` similarly moves content into a different place in the tree, possibly into SVG. The DOM tree a sanitizer checks is not necessarily the DOM tree that ends up in the page.
 
-A recent near miss: in 2026, it was proposed to let an `input` element nest inside a `select` element only if the `select` element has a `filterable` attribute (or another element in between). At TPAC, I gave feedback that this introduces mXSS issues, as Joey Arhar [summarized](https://github.com/whatwg/html/issues/12050#issuecomment-6643455668). Here is why. Suppose that `<select filterable><input>` kept the `input` element inside the `select` element, while `<select><input>` keeps today's behavior, where the `input` start tag closes the `select` element. Then take this markup:
+A recent near miss: in 2026, it was proposed to let an `input` element nest inside a `select` element only if the `select` element has a `filterable` attribute (or another element in between). At TPAC, the W3C's yearly meeting, I gave feedback that this introduces mXSS issues, as Joey Arhar [summarized](https://github.com/whatwg/html/issues/12050#issuecomment-6643455668). Here is why. Suppose that `<select filterable><input>` kept the `input` element inside the `select` element, while `<select><input>` keeps today's behavior, where the `input` start tag closes the `select` element. Then take this markup:
 
 ```html
 <math><mtext><select filterable><input><mglyph><style><img src onerror=alert(1)>
@@ -523,7 +535,7 @@ IE8 introduced the XSS Filter in 2009, which looked for script in the request th
 
 ### Content Security Policy
 
-[Content Security Policy](https://w3c.github.io/webappsec-csp/) (CSP) was introduced by Mozilla in 2009 and shipped in Firefox 4. A policy like `script-src 'nonce-abc123' 'strict-dynamic'` only allows scripts that have the right `nonce` attribute, and scripts that those scripts load. Since the attacker doesn't know the nonce, injected `script` elements and event handler attributes don't run. Early policies used allowlists of hosts instead, which turned out to be mostly useless: a 2016 study [found](https://research.google.com/pubs/archive/45542.pdf) bypasses "in 94.72% of all distinct policies".
+[Content Security Policy](https://w3c.github.io/webappsec-csp/) (CSP) was introduced by Mozilla in 2009 and shipped in Firefox 4. A policy, usually sent in a `Content-Security-Policy` HTTP header, tells the browser what the page is allowed to load and run. A policy like `script-src 'nonce-abc123' 'strict-dynamic'` only allows scripts whose `nonce` attribute has the right value, a random string that the server generates anew for every response, and scripts that those scripts load. Since the attacker doesn't know the nonce, injected `script` elements and event handler attributes don't run. Early policies used allowlists of hosts instead, which turned out to be mostly useless: a 2016 study [found](https://research.google.com/pubs/archive/45542.pdf) bypasses "in 94.72% of all distinct policies".
 
 CSP has some interesting interactions with the HTML parser. With `'strict-dynamic'`, a script element that was inserted by the parser needs its own nonce, and since `document.write()` creates parser-inserted script elements, scripts written that way are blocked (see {% ref "scripting", "Chapter 4. Scripting complications" %}).
 
@@ -568,7 +580,7 @@ Trusted Types was proposed by Google in 2017, and shipped in Chrome 83 in 2020. 
 
 > But this seems incredibly hairy and complicated as a way of achieving the goal. A TrustedType is created by a TrustedTypePolicy, which is made by a TrustedTypePolicyFactory that uses a TrustedTypePolicyOptions. This seems overly complex, perhaps unnecessarily so for the use case.
 
-What changed their minds was evidence. Daniel Vogelheim of Google [reported](https://github.com/mozilla/standards-positions/issues/20#issuecomment-1783279722) in 2023:
+What changed their minds was evidence. Daniel Vogelheim of Google [reported](https://github.com/mozilla/standards-positions/issues/20#issuecomment-1783279722) in 2023, about the bug reports to Google's bug bounty program:
 
 > XSS used to be a significant problem at Google, making up 30% of overall VRP rewards in 2018. In 2023, they account for only 4.1%, all for bugs reported against properties that have not migrated to Trusted Types yet. In the past three years, we have not received a single XSS (in VRP; in the wild; or through own research) for a Trusted Types-enabled Google property.
 
@@ -669,7 +681,7 @@ From the parser's point of view, this is what to do:
 
 7. Use Trusted Types (`require-trusted-types-for 'script'`) to make sure that no string reaches an HTML-parsing sink without going through a policy.
 
-8. Use a strict Content Security Policy, with nonces or hashes and `'strict-dynamic'`, as defense in depth, not as the primary defense.
+8. Use a strict Content Security Policy, with nonces or hashes and `'strict-dynamic'`, as defense in depth, a second layer that limits the damage if the others fail, not as the primary defense.
 
 9. Test the DOM after insertion, not just the string that the sanitizer returned.
 
