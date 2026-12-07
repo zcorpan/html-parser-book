@@ -286,8 +286,9 @@ ${imageItems}
 `;
 }
 
-// The DOM tree styles from the site's style sheet, with the light colors
-// filled in, since EPUB readers may not support custom properties.
+// The DOM tree styles from the site's style sheet, with custom properties
+// filled in and `light-dark()` resolved to the light color, since EPUB readers
+// may not support either.
 function domTreeCss() {
   const css = fs.readFileSync(path.join("_assets", "css", "style.css"), "utf8");
   const start = css.indexOf("/* DOM trees");
@@ -301,23 +302,24 @@ function domTreeCss() {
   const blankLine = css.indexOf("\n\n", commentEnd);
   const end = blankLine === -1 ? css.length : blankLine;
 
-  // Drop the dark-mode overrides; only the first `:root` has the light colors.
-  const section = css
-    .slice(start, end)
-    .replace(/@media \(prefers-color-scheme: dark\) \{\s*:root \{[^}]*\}\s*\}\n?/g, "");
-  const lightRoot = section.match(/:root \{[^}]*\}\n/);
-  if (!lightRoot) {
-    die("can't find the DOM tree colors in _assets/css/style.css");
+  const values = {};
+  for (const [, block] of css.matchAll(/^:root \{([^}]*)\}/gm)) {
+    for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
+      values[name] = value.trim().replace(/^light-dark\(\s*([^,]+?)\s*,[^)]*\)$/, "$1");
+    }
   }
-  const values = Object.fromEntries(
-    [...lightRoot[0].matchAll(/(--domtree-[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]])
-  );
 
   return (
     "\n" +
-    section
-      .replace(lightRoot[0], "")
-      .replace(/var\((--domtree-[\w-]+)\)/g, (_, name) => values[name])
+    css
+      .slice(start, end)
+      .replace(/^:root \{[^}]*\}\n/gm, "")
+      .replace(/var\((--[\w-]+)\)/g, (_, name) => {
+        if (!(name in values)) {
+          die(`the DOM tree styles use ${name}, which no \`:root\` in _assets/css/style.css sets`);
+        }
+        return values[name];
+      })
   );
 }
 
