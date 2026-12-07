@@ -13,18 +13,13 @@
   fileLink.accessKey = '1';
   fileLink.className = 'selected-text-file-an-issue';
   // https://octicons.github.com/icon/issue-opened/
-  fileLink.innerHTML = '<svg height="32" class="octicon octicon-issue-opened" viewBox="0 0 14 16" width="28" aria-label="Feedback" role="img"><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg>';
+  fileLink.innerHTML = '<svg height="28" viewBox="-1 0 16 16" width="28" aria-label="Feedback" role="img"><circle r="6.4" cx="7" cy="8"/><path fill-rule="evenodd" d="M7 2.3c3.14 0 5.7 2.56 5.7 5.7s-2.56 5.7-5.7 5.7A5.71 5.71 0 0 1 1.3 8c0-3.14 2.56-5.7 5.7-5.7zM7 1C3.14 1 0 4.14 0 8s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm1 3H6v5h2V4zm0 6H6v2h2v-2z"></path></svg>';
   fileLink.title = 'Send feedback about the selected text'
   fileLink.onclick = e => {
     fileLink.href = getFilingURL(originalFilingURL, window.getSelection());
   };
 
   document.body.append(fileLink);
-
-  document.onselectionchange = e => {
-    const selection = window.getSelection();
-    fileLink.classList.toggle('user-selection-exists', !selection.isCollapsed);
-  };
 
   function getOriginalFilingURL() {
     const dataAttr = document.currentScript.getAttribute("data-file-issue-url");

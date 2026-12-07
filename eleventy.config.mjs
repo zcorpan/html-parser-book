@@ -9,14 +9,33 @@ import { nvdChart } from "./tools/nvd-chart.mjs";
 const bookTitle = "Idiosyncrasies of the HTML parser";
 const bookFile = path.join("manuscript", "Book.txt");
 
+// Ids never need escaping in a URL: no "%", "?", "#", and nothing that could
+// look like ":~:" or the end of a URL in prose. Latin letters lose their
+// accents ("é" -> "e"), "<" and ">" are spelled out, letters and digits in
+// other scripts are kept as is, and everything else is removed.
+const LATIN_LETTERS = { ß: "ss", æ: "ae", œ: "oe", ø: "o", đ: "d", ð: "d", ł: "l", þ: "th", ı: "i" };
+
 function slugify(value) {
   const slug = String(value)
+    .normalize("NFKD")
+    // Only after Latin letters: in other scripts, marks are part of the letter.
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
     .trim()
     .toLowerCase()
+    .replace(/[ßæœøđðłþı]/g, (c) => LATIN_LETTERS[c])
     .replace(/\s+/g, "-")
-    .replace(/[():.,&'`]/g, "");
+    .replace(/[^\p{L}\p{M}\p{N}_<>/-]/gu, "")
+    // "`<svg></p>`" -> "lt-svg-gt-lt-p-gt". The \0 marks where "<", ">" and
+    // "/" were, so that only the dashes around them are collapsed or trimmed.
+    .replace(/[<>/]/g, (c) => ({ "<": "\0lt\0", ">": "\0gt\0", "/": "\0" })[c])
+    .replace(/^[-\0]*\0[-\0]*|[-\0]*\0[-\0]*$/g, "")
+    .replace(/[-\0]*\0[-\0]*/g, "-");
 
-  return encodeURIComponent(slug);
+  if (!/[\p{L}\p{N}]/u.test(slug)) {
+    throw new Error(`slugify: ${JSON.stringify(value)} has no letters or digits to make an id from`);
+  }
+  return slug;
 }
 
 function escapeHtml(value) {

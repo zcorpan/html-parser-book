@@ -114,8 +114,17 @@ function removeHeadingoffset(html) {
   return html.replace(/ headingoffset="1"/g, "");
 }
 
+// A collapsed `details` holding just a table (e.g., a chart's data) becomes
+// the table, with the summary as its caption.
+function detailsTableToCaption(html) {
+  return html.replace(
+    /<details>\s*<summary>([\s\S]*?)<\/summary>\s*<table>([\s\S]*?)<\/table>\s*<\/details>/g,
+    "<table>\n<caption>$1</caption>$2</table>",
+  );
+}
+
 function makeXhtml(body) {
-  body = body
+  body = detailsTableToCaption(body)
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/href="\/([^"\/?#]+)\/#([^"]+)"/g, 'href="#$2"')
     .replace(/href='\/([^'\/?#]+)\/#([^']+)'/g, "href='#$2'")
@@ -238,7 +247,8 @@ ${items}
 `;
 }
 
-function createPackageOpf(images) {
+function createPackageOpf(images, xhtml) {
+  const bookProperties = /<svg\b/.test(xhtml) ? ' properties="svg"' : "";
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const imageItems = images
     .map((image, index) => {
@@ -261,7 +271,7 @@ function createPackageOpf(images) {
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-    <item id="book" href="book.xhtml" media-type="application/xhtml+xml"/>
+    <item id="book" href="book.xhtml" media-type="application/xhtml+xml"${bookProperties}/>
     <item id="style" href="style.css" media-type="text/css"/>
 ${imageItems}
   </manifest>
@@ -272,27 +282,40 @@ ${imageItems}
 `;
 }
 
-// The DOM tree styles from the site's style sheet, with the light colors
-// filled in, since EPUB readers may not support custom properties.
+// The DOM tree styles from the site's style sheet, with custom properties
+// filled in and `light-dark()` resolved to the light color, since EPUB readers
+// may not support either.
 function domTreeCss() {
   const css = fs.readFileSync(path.join("_assets", "css", "style.css"), "utf8");
   const start = css.indexOf("/* DOM trees");
-  const end = css.indexOf("\ntable {", start);
+  const commentEnd = start === -1 ? -1 : css.indexOf("*/", start);
 
-  if (start === -1 || end === -1) {
+  if (commentEnd === -1) {
     die("can't find the DOM tree styles in _assets/css/style.css");
   }
 
-  const section = css.slice(start, end);
-  const values = Object.fromEntries(
-    [...section.matchAll(/(--domtree-[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]])
-  );
+  // The section runs to the next blank line, or to the end of the file.
+  const blankLine = css.indexOf("\n\n", commentEnd);
+  const end = blankLine === -1 ? css.length : blankLine;
+
+  const values = {};
+  for (const [, block] of css.matchAll(/^:root \{([^}]*)\}/gm)) {
+    for (const [, name, value] of block.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
+      values[name] = value.trim().replace(/^light-dark\(\s*([^,]+?)\s*,[^)]*\)$/, "$1");
+    }
+  }
 
   return (
     "\n" +
-    section
-      .replace(/:root \{[^}]*\}\n/, "")
-      .replace(/var\((--domtree-[\w-]+)\)/g, (_, name) => values[name])
+    css
+      .slice(start, end)
+      .replace(/^:root \{[^}]*\}\n/gm, "")
+      .replace(/var\((--[\w-]+)\)/g, (_, name) => {
+        if (!(name in values)) {
+          die(`the DOM tree styles use ${name}, which no \`:root\` in _assets/css/style.css sets`);
+        }
+        return values[name];
+      })
   );
 }
 
@@ -477,7 +500,7 @@ const files = [
 </container>
 `
   },
-  { name: "EPUB/package.opf", data: createPackageOpf(collected.images) },
+  { name: "EPUB/package.opf", data: createPackageOpf(collected.images, xhtml) },
   { name: "EPUB/nav.xhtml", data: createNav(tocItems) },
   { name: "EPUB/book.xhtml", data: xhtml },
   { name: "EPUB/style.css", data: epubCss + domTreeCss() },
