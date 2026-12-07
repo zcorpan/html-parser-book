@@ -1,23 +1,106 @@
-html { font-family: system-ui, sans-serif; line-height: 1.5; font-weight: 300; margin: 0 5%; }
+html { font-family: system-ui, sans-serif; line-height: 1.5; font-weight: 300; margin: 0 5%; scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
 html.home { background: linear-gradient(to bottom, #eee, #fff) repeat-x; background-size: auto 100vh }
 body { max-width: 50em; margin: 0 auto; padding: 2em 0 4em; }
 html.home body { padding-top: 0; }
 img { max-width: 100%; height: auto; }
-h1 + p > img { border-radius: 10px; }
-h1 { white-space: pre-line; margin-top: 1.5em; scroll-margin-top: 1.5em; margin-bottom: 1.5em; font-size: 3em; line-height: 1.1; color: #333; font-weight: 800; }
+h1 + p > img { border-radius: 10px; filter: sepia(0.2); }
+h1 + p:has(img) { margin-bottom: 4.5em; }
+h1 { white-space: pre-line; margin-top: 1.5em; scroll-margin-top: 1.5em; margin-bottom: 1.5em; font-size: 3em; line-height: 1.1; color: #33312f; font-weight: 800; }
 h2 { font-size: 1.5em; margin-block: 3em 0.83em; scroll-margin-top: 1em; }
 h3 { font-size: 1.17em; margin-block: 3em 1em; scroll-margin-top: 1em; }
 h4 { font-size: 1em; margin-block: 1.33em; scroll-margin-top: 1.33em; }
 h5 { font-size: 0.83em; margin-block: 1.67em; scroll-margin-top: 1.67em; }
 h6 { font-size: 0.67em; margin-block: 2.33em; scroll-margin-top: 2.33em; }
 .book-cover + h2 { margin-top: 1.5em; }
-h2, h3, th, strong { font-weight: 600; color: #222; }
-h2 code, h3 code, th code, strong code { color: black; font-size: inherit; }
+h2, h3, th, strong, summary { font-weight: 600; color: #33312f; }
+h2 code, h3 code, th code, strong code { font-size: inherit; }
 pre, code { font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; font-size: 0.875em; white-space: pre-wrap; }
 pre code { display: block; font-size: inherit; }
-:any-link code { color: inherit; }
 pre { margin: 1em; }
-code.language-html { background: #444; color: white; padding: 0.5em 1em; margin-left: -1em; margin-right: -1em; border-radius: 5px; }
+code.language-html { background: #484643; color: white; padding: 0.5em 1em; margin-left: -1em; margin-right: -1em; border-radius: 5px; }
+
+table { border-collapse: collapse; border: hidden; margin-block: 1em; }
+th, td { border: 1px solid gray; padding: 0.25em 0.5em; vertical-align: baseline; text-align: left; }
+
+figure.chart { margin-inline: 0; margin-block-start: 4em; margin-block-end: 1em; container-type: inline-size; }
+figure.chart figcaption { font-style: italic; }
+.chart + details { margin-block-end: 4em; }
+figure.chart svg { display: block; width: 100%; height: auto; font-size: clamp(12px, calc(16px - (100cqi - 375px) * 4 / 191), 16px); }
+figure.chart .chart-y0 { transform: translateY(clamp(-8px, calc((100cqi - 566px) * 8 / 191), 0px)); }
+
+.book-cover { text-align: center; min-height: 100vh; display: grid; align-items: center; }
+.book-cover h1 { font: inherit; margin: 0; scroll-margin-top: 0; white-space: normal; }
+.book-cover svg { display: block; margin: 0 auto; max-height: 100vh; }
+
+.book-cover-small { box-shadow: 0 0 8px gray; vertical-align: middle }
+
+a[role=button], button { background-color: #244fd3; color: white; text-decoration: none; font-weight: bold; border: none; border-radius: 0.25em; padding: 1em 1.5em; line-height: 3; outline-offset: 2px; }
+
+ol.toc { padding: 0; }
+ol.toc > li { list-style-type: none; display: flex; margin-bottom: 1em; border-bottom: 2px silver solid; }
+ol.toc > li span { flex-grow: 1; text-align: right; font-variant-numeric: tabular-nums; }
+ol.toc > li > a { text-decoration: none; }
+
+details.toc li { list-style-type: none; }
+details.toc ol { margin-left: 0; padding-left: 0; }
+.toc-level-3 { margin-left: 2em; }
+.toc-level-4 { margin-left: 4em; }
+details.toc summary { color: #578057; font-size: small; text-align: center; border-bottom: 0.25em solid darkseagreen; user-select: none; }
+summary { font-weight: bold; cursor: default; }
+
+details[open] > summary ~ * {
+  animation: fade-in .25s ease-in;
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+nav { border-bottom: 0.25em solid darkseagreen; }
+nav.next { margin-top: 3em; border-top: 0.25em solid darkseagreen; text-align: right; }
+footer { text-align: center; }
+
+blockquote { border-left: 0.25em solid darkseagreen; padding: 0.25em 1.25em 0.25em 1em; margin-left: 1em; margin-right: 1em; background-color: whitesmoke; }
+blockquote blockquote { margin-left: 0; margin-right: 0; }
+
+:link { color: #244fd3; }
+:visited { color: #714d8f; }
+:any-link { text-decoration-color: silver; }
+:any-link:hover { text-decoration-thickness: 2px; text-decoration-skip-ink: none; }
+:any-link:not([role=button]):active { color: darkred; }
+
+.selected-text-file-an-issue { position: fixed; bottom: 6px; right: 6px; padding: 0; background: transparent; color: inherit !important; line-height: 0; }
+.selected-text-file-an-issue svg { vertical-align: middle; }
+.selected-text-file-an-issue circle { fill: white; }
+.selected-text-file-an-issue path { fill: currentColor; }
+
+.book-single #table-of-contents { margin-block: 2rem; border-bottom: none; }
+.book-chapter h1 { break-before: page; break-after: avoid; }
+h2, h3, h4, h5, h6 { break-after: avoid; }
+
+@media (prefers-color-scheme: dark) {
+  html, html.home { background: #222; color: #dadada; }
+  h1, h2, h3, th, strong, summary { color: #e2e2df; }
+  h1 + p > img { filter: sepia(0.2) brightness(0.75); }
+  code.language-html { background-color: #111; color: #ddd; }
+  blockquote { background-color: #323232; }
+  ol.toc > li { border-bottom-color: gray; }
+  details.toc summary { color: darkseagreen; }
+  details.toc summary, nav, nav.next, blockquote { border-color: #578057; }
+  :link { color: gold; }
+  a[role=button], button { background-color: #dfa920; color: black; }
+  :visited { color: #dfa920; }
+  :any-link { text-decoration-color: gray; }
+  :any-link:not([role=button]):active { color: pink; }
+  .chart-xss { stroke: #338ced; fill: #338ced; }
+  .chart-mem { stroke: #e76624; fill: #e76624; }
+  .selected-text-file-an-issue circle { fill: #222; }
+  #book-cover-shadow feDropShadow { flood-opacity: 1; }
+  .book-cover-small { box-shadow: 0 0 8px #000; }
+  #book-cover-svg, .book-cover-small { filter: brightness(0.875); }
+  img[src$="/sample-ruby-ja.png"] { mix-blend-mode: color-dodge; filter: invert(); }
+}
 
 /* DOM trees (`dom-tree` fences), styled like the HTML standard's ul.domTree.
    The ul.domTree rules are from https://resources.whatwg.org/standard.css and
@@ -47,7 +130,7 @@ code.language-html { background: #444; color: white; padding: 0.5em 1em; margin-
    POSSIBILITY OF SUCH DAMAGE. */
 :root {
   --domtree-t1: purple;
-  --domtree-t2-name: black;
+  --domtree-t2-name: #484643; /* original: black */
   --domtree-t2-value: blue;
   --domtree-t3: gray;
   --domtree-t7: green;
@@ -72,83 +155,15 @@ ul.domTree .t7 > code { color: var(--domtree-t7); }
 ul.domTree .t8 > code { color: var(--domtree-t8); }
 ul.domTree .t10 > code { color: var(--domtree-t10); }
 ul.domTree span.ns { color: var(--domtree-ns); font-style: normal; font-family: Andale Mono, Monaco, Consolas, Lucida Console, monospace; }
-
-table { border-collapse: collapse; border: hidden; margin-block: 1em; }
-th, td { border: 1px solid gray; padding: 0.25em 0.5em; vertical-align: baseline; text-align: left; }
-
-figure.chart { margin-inline: 0; margin-block-start: 4em; margin-block-end: 1em; container-type: inline-size; }
-.chart + details { margin-block-end: 4em; }
-figure.chart svg { display: block; width: 100%; height: auto; font-size: clamp(12px, calc(16px - (100cqi - 375px) * 4 / 191), 16px); }
-figure.chart .chart-y0 { transform: translateY(clamp(-8px, calc((100cqi - 566px) * 8 / 191), 0px)); }
-
-.book-cover { text-align: center; min-height: 100vh; display: grid; align-items: center; }
-.book-cover h1 { font: inherit; margin: 0; }
-.book-cover svg { display: block; margin: 0 auto; max-height: 100vh; }
-
-.book-cover-small { box-shadow: 0 0 8px gray; vertical-align: middle }
-
-a[role=button], button { background-color: #244fd3; color: white; text-decoration: none; font-weight: bold; border: none; border-radius: 0.25em; padding: 1em 1.5em; line-height: 3; outline-offset: 2px; }
-
-ol.toc { padding: 0; }
-ol.toc > li { list-style-type: none; display: flex; margin-bottom: 1em; border-bottom: 2px silver solid; }
-ol.toc > li span { flex-grow: 1; text-align: right; font-variant-numeric: tabular-nums; }
-ol.toc > li > a { text-decoration: none; }
-
-nav.toc li { list-style-type: none; }
-nav.toc > ol { margin-left: 0; padding-left: 0; }
-.toc-level-3 { margin-left: 2em; }
-.toc-level-4 { margin-left: 4em; }
-summary { color: #578057; font-size: small; font-weight: bold; cursor: default; text-align: center; border-bottom: 0.25em solid darkseagreen; user-select: none; }
-
-details[open] > summary ~ * {
-  animation: fade-in .25s ease-in;
-}
-
-@keyframes fade-in {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
-}
-
-nav { border-bottom: 0.25em solid darkseagreen; }
-nav.next { margin-top: 3em; border-top: 0.25em solid darkseagreen; text-align: right; }
-footer { text-align: center; }
-
-blockquote { border-left: 0.25em solid darkseagreen; padding: 0.25em 1.25em 0.25em 1em; margin-left: 1em; margin-right: 1em; background-color: whitesmoke; }
-blockquote blockquote { margin-left: 0; margin-right: 0; }
-
-:link { color: #244fd3; }
-:visited { color: #714d8f; }
-:any-link { text-decoration-color: silver; }
-:any-link:hover { text-decoration-thickness: 2px; text-decoration-skip-ink: none; }
-:any-link:active { color: darkred; }
-
-.selected-text-file-an-issue { position: fixed; bottom: 0; right: 0; padding: 0.25em; border-radius: 20px; background: #fff; color: inherit !important; box-shadow: 0 0 8px gray; }
-.selected-text-file-an-issue.user-selection-exists::before { content: attr(title); margin: 0 0.5em; }
-.octicon-issue-opened { fill: currentColor; vertical-align: middle; }
-
-.book-single #table-of-contents { margin-block: 2rem; border-bottom: none; }
-.book-chapter h1 { break-before: page; break-after: avoid; }
-h2, h3, h4, h5, h6 { break-after: avoid; }
-
 @media (prefers-color-scheme: dark) {
-  :root { --domtree-t1: #d6d; --domtree-t2-name: #eee; --domtree-t2-value: cornflowerblue; --domtree-t3: silver; --domtree-t7: #690; --domtree-t8: #690; --domtree-t10: #03caca; --domtree-ns: #e0a070; }
-  html, html.home { background: #333; color: white; }
-  h1, h2, h3, th, strong, html code { color: #eee; }
-  h1 + p > img { filter:opacity(0.75); }
-  code.language-html { background-color: #222; color: #ddd; }
-  blockquote { background-color: #3e3e3e; }
-  ol.toc > li { border-bottom-color: gray; }
-  summary { color: darkseagreen; }
-  summary, nav, nav.next, blockquote { border-color: #578057; }
-  :link { color: gold; }
-  a[role=button], button { background-color: gold; color: black; }
-  :visited { color: #dfa920; }
-  :any-link { text-decoration-color: gray; }
-  :any-link:active { color: pink; }
-  .chart-xss { stroke: #338ced; fill: #338ced; }
-  .chart-mem { stroke: #e76624; fill: #e76624; }
-  .selected-text-file-an-issue { background: #333; box-shadow: 0 0 8px #000;}
-  #book-cover-shadow feDropShadow { flood-opacity: 1; }
-  .book-cover-small { box-shadow: 0 0 8px #000; }
-  img[src$="/sample-ruby-ja.png"] { mix-blend-mode: color-dodge; filter: invert(); }
+  :root {
+    --domtree-t1: #d6d;
+    --domtree-t2-name: #eee;
+    --domtree-t2-value: cornflowerblue;
+    --domtree-t3: silver;
+    --domtree-t7: #690;
+    --domtree-t8: #690;
+    --domtree-t10: #03caca;
+    --domtree-ns: #e0a070;
+  }
 }
