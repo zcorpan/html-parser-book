@@ -26,6 +26,12 @@ jobs:
   post:
     runs-on: ubuntu-latest
 
+    # An explicit `bash` adds `-o pipefail`, so a failed `curl -f ... | jq .`
+    # fails the run instead of passing silently.
+    defaults:
+      run:
+        shell: bash
+
     steps:
       - uses: actions/checkout@v5
         with:
