@@ -456,6 +456,18 @@ export default function (eleventyConfig) {
     }
   });
 
+  // `_term_` is the defining instance of a term, rendered as <dfn>term</dfn>;
+  // `*word*` stays <em>. markdown-it records the delimiter in `markup`.
+  md.core.ruler.push("dfn", (state) => {
+    for (const blockToken of state.tokens) {
+      for (const token of blockToken.children || []) {
+        if ((token.type === "em_open" || token.type === "em_close") && token.markup === "_") {
+          token.tag = "dfn";
+        }
+      }
+    }
+  });
+
   // A `dom-tree` fence is written as box-drawing lines (readable in the source
   // and in diffs) and rendered as the HTML standard's `ul.domTree` markup, as
   // in the DOM viewer (https://zcorpan.github.io/domviewer/), with the root

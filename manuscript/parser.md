@@ -779,7 +779,7 @@ A "`>`" always ends a processing instruction, as it does a bogus comment, so exa
 
 What about `name="country-options"` in `<?marker name="country-options">`? It looks like an attribute, but in XML, a processing instruction only has a target and data, and so does the `ProcessingInstruction` interface in the DOM. The tokenizer doesn't look inside the data, either.
 
-The idea of attributes in a processing instruction comes from the `xml-stylesheet` processing instruction in XML ([Associating Style Sheets with XML documents](https://www.w3.org/TR/xml-stylesheet/)), which uses *pseudo-attributes*:
+The idea of attributes in a processing instruction comes from the `xml-stylesheet` processing instruction in XML ([Associating Style Sheets with XML documents](https://www.w3.org/TR/xml-stylesheet/)), which uses _pseudo-attributes_:
 
 ```xml
 <?xml-stylesheet href="style.css" type="text/css"?>
@@ -1250,9 +1250,9 @@ The tokenizer will produce these tokens:
 
 * End-of-file
 
-The tree construction stage (or the *tree builder*) will then take the stream of tokens as its input, and mutate a `Document` object as its result.
+The tree construction stage (or the _tree builder_) will then take the stream of tokens as its input, and mutate a `Document` object as its result.
 
-There are a number of *insertion modes*, which govern how the tokens are handled. Initially, the insertion mode is the "initial" insertion mode (unsurprisingly). This insertion mode is the one that does something with doctype tokens (more on this in the next section, {% ref "parser", "Determining rendering mode" %}).
+There are a number of _insertion modes_, which govern how the tokens are handled. Initially, the insertion mode is the "initial" insertion mode (unsurprisingly). This insertion mode is the one that does something with doctype tokens (more on this in the next section, {% ref "parser", "Determining rendering mode" %}).
 
 In this case, a `DocumentType` node is appended to the `Document`, and then the insertion mode is changed to "before html".
 
@@ -1274,7 +1274,7 @@ The `div` start tag token is handled by the "before html" insertion mode as foll
 >
 > : Switch the insertion mode to "before head", then reprocess the token.
 
-Notice the reference to the *stack of open elements*. This stack is used throughout the tree builder, for example when handling an end tag token. When an element is inserted, it is also added to the stack of open elements.
+Notice the reference to the _stack of open elements_. This stack is used throughout the tree builder, for example when handling an end tag token. When an element is inserted, it is also added to the stack of open elements.
 
 We'll gloss over the application cache stuff, as it's not significant to parsing and the application cache feature is in the process of being removed anyway.
 
@@ -1628,7 +1628,7 @@ It turns out that it can't. The association needs to happen even if the form ele
 
 The `input` is not a descendant of the `form`, but it is still associated with it. How?
 
-The parser has a *form element pointer*, which is set to the `form` element when handling a `form` start tag token (if it creates an element). This pointer is only reset to null when seeing an explicit `form` end tag, even if it is in the "wrong" place.
+The parser has a _form element pointer_, which is set to the `form` element when handling a `form` start tag token (if it creates an element). This pointer is only reset to null when seeing an explicit `form` end tag, even if it is in the "wrong" place.
 
 The parser ignores a `form` start tag token if the *form element pointer* is not null. That is, nesting forms doesn't work.
 
@@ -1691,7 +1691,7 @@ Let's see.
 >
 >   Otherwise: [...]
 
-|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the *current node* (the bottommost element in the stack of open elements) is the `div`, not |node|. The stack of open elements is:
+|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the _current node_ (the bottommost element in the stack of open elements) is the `div`, not |node|. The stack of open elements is:
 
 * `html`
 
@@ -1797,7 +1797,7 @@ In `template`s, `form`s are parsed more like `div`s, and aren't using the form e
 >
 > * 2; 1; 3
 
-Unexpected text or tags in tables (outside table cells) are, for historical reasons, placed *before* the table. This is called foster parenting.
+Unexpected text or tags in tables (outside table cells) are, for historical reasons, placed *before* the table. This is called _foster parenting_.
 
 A simple example:
 
@@ -2080,7 +2080,7 @@ The `template` element ([added to HTML in June 2013](https://www.w3.org/Bugs/Pub
 >
 > The `p` element in the `template` is *not* a child of the `template` in the DOM; it is a child of the `DocumentFragment` returned by the `template` element's `content` IDL attribute.
 
-The content of the `template` do not end up as children of the `template` element. Instead they are inserted into a separate `DocumentFragment`, called the *template contents*. In the *template contents*, elements are inert (scripts do not run, images are not loaded, etc.). Each `template` element has its own *template contents*.
+The content of the `template` do not end up as children of the `template` element. Instead they are inserted into a separate `DocumentFragment`, called the _template contents_. In the *template contents*, elements are inert (scripts do not run, images are not loaded, etc.). Each `template` element has its own *template contents*.
 
 Apart from HTML parser-level syntax requirements, the *template contents* has no conformance requirements. An attribute that is normally required is optional in the *template contents*. Microsyntax requirements for attribute values do not apply in the *template contents*. Content model restrictions (how elements are allowed to be nested) can be violated. And so on. The reason for this is that templates usually need to have placeholders that are replaced with other content upon processing the template. For example:
 
@@ -2177,7 +2177,7 @@ A `template` element's *insertion target* is null unless it's a `<template for>`
 
 ### Declarative shadow DOM
 
-A shadow tree is a separate tree of nodes attached to an element (the shadow host), which is rendered instead of the element's children, though it can choose to show them with `slot` elements. For a long time, the only way to create one was with script, using `attachShadow()`. That doesn't work for HTML that is rendered on the server, so in 2023, the HTML standard [added *declarative shadow DOM*](https://github.com/whatwg/html/pull/5465): a `template` element with a `shadowrootmode` attribute. It shipped in Chrome 111, Safari 16.4, and Firefox 123.
+A shadow tree is a separate tree of nodes attached to an element (the shadow host), which is rendered instead of the element's children, though it can choose to show them with `slot` elements. For a long time, the only way to create one was with script, using `attachShadow()`. That doesn't work for HTML that is rendered on the server, so in 2023, the HTML standard [added _declarative shadow DOM_](https://github.com/whatwg/html/pull/5465): a `template` element with a `shadowrootmode` attribute. It shipped in Chrome 111, Safari 16.4, and Firefox 123.
 
 ```html
 <div><template shadowrootmode="open"><p>Hi</p></template><span>light</span></div>
@@ -2416,7 +2416,7 @@ A `p` end tag, when there's no `p` element "in button scope", it implies a `p` s
 
 This means that, for the markup in the quiz, the first `p` end tag is ignored. The first `br` start tag steps through the insertion modes to "in body", and inserts a `br` element. Then the `br` end tag inserts another `br` element. Finally, the `p` end tag inserts an empty `p` element. So the correct answer is: `br`, `br`, `p`.
 
-Certain end tags are optional, and are implied by some other start tag or by an ancestor's end tag. The HTML standard has an algorithm to *generate implied end tags*:
+Certain end tags are optional, and are implied by some other start tag or by an ancestor's end tag. The HTML standard has an algorithm to _generate implied end tags_:
 
 When the steps below require the UA to generate implied end tags, then, while the current node is a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, or an `rtc` element, the UA must pop the current node off the stack of open elements.
 
@@ -2565,7 +2565,7 @@ The "default" handling of misnested markup, which is used for unknown elements, 
         └── #text:  to work.
 ```
 
-Other elements are slightly more complicated, such as the `b`, `i`, and `a` elements, which are so-called *formatting elements*.
+Other elements are slightly more complicated, such as the `b`, `i`, and `a` elements, which are so-called _formatting elements_.
 
 #### Active formatting elements and Noah's Ark
 
@@ -2701,7 +2701,7 @@ Do you recall the misnested blocks in inlines case in the {% ref "introduction",
 <!DOCTYPE html><em><p>X</em>Y</p>
 ```
 
-The *Adoption Agency Algorithm* (AAA) governs how to deal with this.
+The _Adoption Agency Algorithm_ (AAA) governs how to deal with this.
 
 Up to and including the "`X`", nothing surprising happens. The `p` element is inserted into the `em` element.
 
@@ -2755,7 +2755,7 @@ The AAA also has a limit on the outer loop: it runs at most eight times, and the
 
 > I think defining limits is a good idea. It's true that hardware gets faster over time. However, if neither loop of the AAA is limited, there is content that will take quadratic time to parse proportional to its size and may hang the parser.
 
-The AAA also doesn't look past *markers* in the list of active formatting elements. The HTML standard says:
+The AAA also doesn't look past _markers_ in the list of active formatting elements. The HTML standard says:
 
 > The markers are inserted when entering applet, object, marquee, template, td, th, and caption elements, and are used to prevent formatting from "leaking" into applet, object, marquee, template, td, th, and caption elements.
 
@@ -2867,7 +2867,7 @@ What did the 2008 email mean by "namespace boundaries"? It said:
 
 > For SVG, `<desc>`, `<title>`, and `<foreignObject>` are the namespace boundary points -- anything inside those is treated as HTML (except `<math>` and `<svg>`, of course, which start new namespaced subtrees).
 
-So a namespace boundary is a place where the parser switches from one namespace to another. Today, `math` and `svg` are just the elements that start foreign content, and the other boundaries are called *integration points*: *MathML text integration points* (`mi`, `mo`, `mn`, `ms`, `mtext`) and *HTML integration points* (`annotation-xml` with an HTML `encoding`, and SVG `foreignObject`, `desc` and `title`). Both names came with a [rewrite](https://github.com/whatwg/html/commit/965728b784e9e21826a585dc50dad70488f9ff2a) of how foreign content is defined, in September 2010.
+So a namespace boundary is a place where the parser switches from one namespace to another. Today, `math` and `svg` are just the elements that start foreign content, and the other boundaries are called _integration points_: _MathML text integration points_ (`mi`, `mo`, `mn`, `ms`, `mtext`) and _HTML integration points_ (`annotation-xml` with an HTML `encoding`, and SVG `foreignObject`, `desc` and `title`). Both names came with a [rewrite](https://github.com/whatwg/html/commit/965728b784e9e21826a585dc50dad70488f9ff2a) of how foreign content is defined, in September 2010.
 
 Why exactly those five MathML elements? They are MathML's token elements that contain text. In the [MathML 2 DTD](https://www.w3.org/Math/DTD/mathml2/mathml2.dtd), they make up the `ptoken` group, and they share a content model:
 
@@ -2897,7 +2897,7 @@ Why exactly those five MathML elements? They are MathML's token elements that co
 
 The integration points also show up in the list of elements for "has an element in scope":
 
-> The stack of open elements is said to have a particular element in scope when it has that element in the specific scope consisting of the following element types:
+> The stack of open elements is said to _have a particular element in scope_ when it has that element in the specific scope consisting of the following element types:
 >
 > * `applet`
 >
@@ -3070,7 +3070,7 @@ Firefox, which supported context menus with `menuitem`, never parsed it as a voi
 
 So, in 2016, `menuitem` was [changed](https://github.com/whatwg/html/pull/907) to not be void and to parse more like `option`, so that it could contain its label as text: a `menuitem`, `hr`, or `menu` start tag closes an open `menuitem` element. No browser implemented this. By then, Henri Sivonen had a more general concern about changing the parser at all, in a [comment](https://github.com/whatwg/html/issues/2253#issuecomment-272100126) on another issue:
 
-> On a general level, I'm worried _on security grounds_ about keeping changing the HTML parsing algorithm. If the server and the browser implement a different spec snapshot (libraries deployed in server-side software don't update every six weeks even if their upstream repos did), the server can parse something and decide it's OK and the browser may parse it into something different.
+> On a general level, I'm worried *on security grounds* about keeping changing the HTML parsing algorithm. If the server and the browser implement a different spec snapshot (libraries deployed in server-side software don't update every six weeks even if their upstream repos did), the server can parse something and decide it's OK and the browser may parse it into something different.
 >
 > [...]
 >

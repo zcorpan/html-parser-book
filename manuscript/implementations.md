@@ -67,9 +67,9 @@ The timeline:
 
 * March 2011: Firefox 4 shipped with it.
 
-Parsing off the main thread works because the tree builder doesn't touch the DOM directly. It produces *tree operations*, which the main thread then executes. That also lets the parser speculate past a script that is still loading, and replay or discard the operations afterwards (see {% ref "scripting", "Speculative parsing a.k.a. preload scanner" %} in {% ref "scripting", "Chapter 4. Scripting complications" %}).
+Parsing off the main thread works because the tree builder doesn't touch the DOM directly. It produces _tree operations_, which the main thread then executes. That also lets the parser speculate past a script that is still loading, and replay or discard the operations afterwards (see {% ref "scripting", "Speculative parsing a.k.a. preload scanner" %} in {% ref "scripting", "Chapter 4. Scripting complications" %}).
 
-In November 2026, Gecko [added](https://github.com/mozilla-firefox/firefox/commit/7c96f4edc464c90f0709bad0fa2ace8e2c4e9eb6) a *fast path* for `innerHTML` and `DOMParser`: a separate, simpler parser that handles a small subset of HTML directly, and falls back to the full parser for anything else. So far, it's only enabled in Nightly.
+In November 2026, Gecko [added](https://github.com/mozilla-firefox/firefox/commit/7c96f4edc464c90f0709bad0fa2ace8e2c4e9eb6) a _fast path_ for `innerHTML` and `DOMParser`: a separate, simpler parser that handles a small subset of HTML directly, and falls back to the full parser for anything else. So far, it's only enabled in Nightly.
 
 ### WebKit and Chromium
 
