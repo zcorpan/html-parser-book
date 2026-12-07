@@ -35,9 +35,9 @@ A script in an inline `<script>` is executed by the tree builder, while handling
 
 What if those characters are `<script>...</script>`? Then you have to execute that script before the `document.write()` can return. What if that script `document.write()`s another script? You get the picture.
 
-To keep track of where the written characters go, the parser has an *insertion point*: a position in the input stream, or "undefined". It also has two more pieces of state:
+To keep track of where the written characters go, the parser has an _insertion point_: a position in the input stream, or "undefined". It also has two more pieces of state:
 
-> To handle these cases, parsers have a script nesting level, which must be initially set to zero, and a parser pause flag, which must be initially set to false.
+> To handle these cases, parsers have a _script nesting level_, which must be initially set to zero, and a _parser pause flag_, which must be initially set to false.
 
 Let's see how these are used with this document:
 
@@ -163,7 +163,7 @@ After the timeout, the DOM is:
         └── #text: Replaced
 ```
 
-The doctype is gone, too. The new parser that `document.open()` set up is a *script-created parser*, which keeps waiting for more input until `document.close()` is called, so the page will look like it's still loading.
+The doctype is gone, too. The new parser that `document.open()` set up is a _script-created parser_, which keeps waiting for more input until `document.close()` is called, so the page will look like it's still loading.
 
 Calling `document.open()` (or `document.write()` with no insertion point) from an inline script during parsing would also blow away the document, which would be quite surprising. The document open steps have a guard for that:
 
@@ -173,7 +173,7 @@ Calling `document.open()` (or `document.write()` with no insertion point) from a
 
 What about external scripts? A parser-blocking external script runs from the `script` end tag handling, so the insertion point is defined and `document.write()` inserts in place, just like for an inline script. But an `async` or `defer` script runs at some other time, when the insertion point is undefined. In 2010, the HTML standard [got the *ignore-destructive-writes counter*](https://github.com/whatwg/html/commit/9c2a807be3ab0630255aad3f29d766025d7d346d), which replaced a narrower flag:
 
-> `Document` objects have an ignore-destructive-writes counter, which is used in conjunction with the processing of `script` elements to prevent external scripts from being able to use `document.write()` to blow away the document by implicitly calling `document.open()`. Initially, the counter must be set to zero.
+> `Document` objects have an _ignore-destructive-writes counter_, which is used in conjunction with the processing of `script` elements to prevent external scripts from being able to use `document.write()` to blow away the document by implicitly calling `document.open()`. Initially, the counter must be set to zero.
 
 The counter is incremented while an external script or a module script runs. A module script is always deferred or async, so it never runs from the `script` end tag handling, which means that `document.write()` in a module script normally does nothing at all:
 
@@ -246,9 +246,9 @@ When the parser reaches the end tag of a classic external script without `async`
 
 A script that doesn't run at its end tag has no meaningful place to write to, so the parser doesn't need to wait for it, and as we saw in the previous section, `document.write()` from it is ignored.
 
-A script that was inserted by another script (e.g., with `document.createElement('script')` and `appendChild()`) doesn't block the parser either. Such scripts are "async" by default, even without the `async` attribute: a `script` element has a *force async* flag, which is initially true, but the HTML parser sets it to false on the `script` elements it creates.
+A script that was inserted by another script (e.g., with `document.createElement('script')` and `appendChild()`) doesn't block the parser either. Such scripts are "async" by default, even without the `async` attribute: a `script` element has a _force async_ flag, which is initially true, but the HTML parser sets it to false on the `script` elements it creates.
 
-Scripts can also be blocked by style sheets. A script might want to check the computed style of an element, so it would be bad if it ran before the style sheets were loaded. A `style` element or a `<link rel=stylesheet>` that the parser inserted, whose `media` matches, is a *script-blocking style sheet* until it has loaded (or until the browser gives up on it). While a document has a script-blocking style sheet, the parser waits before running a parser-inserted script, even an inline one. So this inline script can't run until `slow.css` has loaded:
+Scripts can also be blocked by style sheets. A script might want to check the computed style of an element, so it would be bad if it ran before the style sheets were loaded. A `style` element or a `<link rel=stylesheet>` that the parser inserted, whose `media` matches, is a _script-blocking style sheet_ until it has loaded (or until the browser gives up on it). While a document has a script-blocking style sheet, the parser waits before running a parser-inserted script, even an inline one. So this inline script can't run until `slow.css` has loaded:
 
 ```html
 <!DOCTYPE html>
@@ -262,7 +262,7 @@ Loading the style sheet doesn't block the parser by itself: the parser can go on
 
 ### Speculative parsing a.k.a. preload scanner
 
-While the parser is blocked on a script, it doesn't see the rest of the document, so it doesn't discover the images, style sheets and other scripts that the document uses. With a few parser-blocking scripts in a row, each one waiting for the network, page loads get slow. So browsers keep looking ahead in the markup while the parser is blocked, and start fetching resources that are likely to be needed. This is called speculative parsing, or the preload scanner.
+While the parser is blocked on a script, it doesn't see the rest of the document, so it doesn't discover the images, style sheets and other scripts that the document uses. With a few parser-blocking scripts in a row, each one waiting for the network, page loads get slow. So browsers keep looking ahead in the markup while the parser is blocked, and start fetching resources that are likely to be needed. This is called _speculative parsing_, or the _preload scanner_.
 
 WebKit [added](https://github.com/WebKit/WebKit/commit/2495e8dad689d876a60a34a36a0c6aa763d90af3) a preload scanner in March 2008. The ChangeLog entry starts with "Make page loads go fast." and continues:
 
@@ -288,7 +288,7 @@ Speculative parsing wasn't specified until 2021, when I [added a section](https:
 
 > User agents may implement an optimization, as described in this section, to speculatively fetch resources that are declared in the HTML markup while the HTML parser is waiting for a pending parsing-blocking script to be fetched and executed, or during normal parsing, at the time an element is created for a token. While this optimization is not defined in precise detail, there are some rules to consider for interoperability.
 
-The speculative parser acts like the normal parser, building a tree of *speculative mock elements* rather than real elements, with these rules, among others:
+The speculative parser acts like the normal parser, building a tree of _speculative mock elements_ rather than real elements, with these rules, among others:
 
 > * The state of the normal HTML parser and the document itself must not be affected.
 >
@@ -312,7 +312,7 @@ Some consequences for authors:
 
 The parser has a flag, *parser scripting disabled*, which decides how the `noscript` element is parsed (see the {% ref "parser", "Noscript" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}):
 
-> A boolean parser scripting disabled, initially true if scripting is disabled for the `Document` with which the parser is associated, and false otherwise.
+> A boolean _parser scripting disabled_, initially true if scripting is disabled for the `Document` with which the parser is associated, and false otherwise.
 
 Scripting is disabled for a document if the user has turned off JavaScript, but also in a sandboxed `iframe` without `allow-scripts`, and in documents without a browsing context, e.g., documents created by `DOMParser`, `XMLHttpRequest` or `document.implementation.createHTMLDocument()`. So the same markup can be parsed differently depending on where it ends up:
 
@@ -581,7 +581,7 @@ If the script had [saved a reference](https://software.hixie.ch/utilities/js/liv
 
 How does a browser know whether a `script` element has run? Each `script` element has some state, e.g.:
 
-> A `script` element has a parser document, which is either null or a `Document`, initially null. It is set by the HTML parser and the XML parser on `script` elements they insert, and affects the processing of those elements. `script` elements with non-null parser documents are known as parser-inserted.
+> A `script` element has a _parser document_, which is either null or a `Document`, initially null. It is set by the HTML parser and the XML parser on `script` elements they insert, and affects the processing of those elements. `script` elements with non-null parser documents are known as _parser-inserted_.
 
 > A `script` element has an already started boolean, initially false.
 
@@ -615,6 +615,6 @@ When the parser creates an element for which a custom element definition exists 
 
 So a custom element constructor is another way for a script to run during parsing. What if it calls `document.write()`? That throws, because the parser increments a counter around the constructor call:
 
-> `Document` objects have a throw-on-dynamic-markup-insertion counter, which is used in conjunction with the create an element for the token algorithm to prevent custom element constructors from being able to use `document.open()`, `document.close()`, and `document.write()` when they are invoked by the parser. Initially, the counter must be set to zero.
+> `Document` objects have a _throw-on-dynamic-markup-insertion counter_, which is used in conjunction with the create an element for the token algorithm to prevent custom element constructors from being able to use `document.open()`, `document.close()`, and `document.write()` when they are invoked by the parser. Initially, the counter must be set to zero.
 
 This was the fourth outcome of `document.write()` in {% ref "scripting", "When `document.write()` blows the page away" %}. Custom elements that are defined after their elements have been parsed are upgraded later instead, outside of the parser.

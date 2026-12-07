@@ -25,9 +25,9 @@ Michał Zalewski [describes](https://lcamtuf.coredump.cx/postxss/) the basic pro
 
 There is a whole family of bugs that follow from this:
 
-* **Cross-site scripting (XSS).** The injected markup runs script, e.g., `<img src onerror=alert(1)>`. It's *reflected* when the server includes data from the request in the response, *stored* when the data is saved and shown to other users later, and *DOM-based* when the page's own script takes data from, e.g., the URL and passes it to something like `innerHTML`. Amit Klein [named](http://www.webappsec.org/projects/articles/071105.shtml) the third kind in 2005: "the ones that do not rely on sending the malicious data to the server in the first place!"
+* **Cross-site scripting (XSS).** The injected markup runs script, e.g., `<img src onerror=alert(1)>`. It's _reflected_ when the server includes data from the request in the response, _stored_ when the data is saved and shown to other users later, and _DOM-based_ when the page's own script takes data from, e.g., the URL and passes it to something like `innerHTML`. Amit Klein [named](http://www.webappsec.org/projects/articles/071105.shtml) the third kind in 2005: "the ones that do not rely on sending the malicious data to the server in the first place!"
 
-* **Markup injection without script.** If script is blocked (by a Content Security Policy or a sanitizer), injected markup can still do damage. Zalewski's 2011 article "Postcards from the post-XSS world" catalogs the techniques: *dangling markup* (an unterminated attribute value that swallows the rest of the page, including any secret tokens, into a URL), injected forms that capture passwords, and a `<base>` element that hijacks relative URLs.
+* **Markup injection without script.** If script is blocked (by a Content Security Policy or a sanitizer), injected markup can still do damage. Zalewski's 2011 article "Postcards from the post-XSS world" catalogs the techniques: _dangling markup_ (an unterminated attribute value that swallows the rest of the page, including any secret tokens, into a URL), injected forms that capture passwords, and a `<base>` element that hijacks relative URLs.
 
 * **CSS injection.** Injected style sheets can leak attribute values and text, e.g., with attribute selectors and background images ([Heiderich et al., 2012](https://doi.org/10.1145/2382196.2382276)).
 
@@ -89,7 +89,7 @@ Note that a contextual auto-escaping template engine has a model of the HTML tok
 
 ## Sanitizing HTML
 
-Sometimes, an application needs to accept HTML from users, e.g., for comments with formatting or for HTML email. Then escaping is not an option, and the markup has to be *sanitized*: parsed, filtered with an allowlist of elements and attributes, and output again.
+Sometimes, an application needs to accept HTML from users, e.g., for comments with formatting or for HTML email. Then escaping is not an option, and the markup has to be _sanitized_: parsed, filtered with an allowlist of elements and attributes, and output again.
 
 Regular expressions can't do this. The same bytes mean different things depending on the tokenizer state (data, RCDATA, RAWTEXT, script data, comment, foreign content, CDATA section), and the tree builder's error recovery can create structure that wasn't in the markup. A sanitizer has to parse the markup with the same algorithm as the browser, in the same context, with the same scripting flag, and know which namespace each element is in, e.g., an HTML `style` element versus an SVG `style` element.
 
@@ -551,7 +551,7 @@ As for adoption, the [Web Almanac 2025](https://almanac.httparchive.org/en/2025/
 
 ### Trusted Types
 
-Most DOM-based XSS comes from strings passed to an API that parses HTML or runs script, e.g., `innerHTML`, `document.write()` or `eval()`. [Trusted Types](https://w3c.github.io/trusted-types/dist/spec/) makes those APIs, the *injection sinks*, refuse plain strings. With the CSP directive `require-trusted-types-for 'script'`, they only accept `TrustedHTML`, `TrustedScript` and `TrustedScriptURL` objects, which can only be created by *policies* that the application defines:
+Most DOM-based XSS comes from strings passed to an API that parses HTML or runs script, e.g., `innerHTML`, `document.write()` or `eval()`. [Trusted Types](https://w3c.github.io/trusted-types/dist/spec/) makes those APIs, the _injection sinks_, refuse plain strings. With the CSP directive `require-trusted-types-for 'script'`, they only accept `TrustedHTML`, `TrustedScript` and `TrustedScriptURL` objects, which can only be created by _policies_ that the application defines:
 
 ```js
 const policy = trustedTypes.createPolicy("sanitize", {
@@ -584,7 +584,7 @@ DOMPurify works around the browser: it has to use `DOMParser`, which has scripti
 
 Mario Heiderich, DOMPurify's author, became one of the specification's editors, together with Frederik Braun of Mozilla and Daniel Vogelheim of Google. The first versions returned a sanitized string. That was removed in 2021, and the [explainer](https://github.com/WICG/sanitizer-api/blob/c7d7b2cbc0dd1b5d841bd5db3486f42c4f303159/explainer-strings.md) gives the reason:
 
-> [...] serializing and re-parsing aren't _exact_ inverses of each other, which may cause subtle bugs to creep in when re-parsing HTML content. A specific class of such bugs, called mutated XSS or mXSS for short, allows script content to be passed through those operations, thus undoing the security benefit we had hoped to gain from sanitization in the first place.
+> [...] serializing and re-parsing aren't *exact* inverses of each other, which may cause subtle bugs to creep in when re-parsing HTML content. A specific class of such bugs, called mutated XSS or mXSS for short, allows script content to be passed through those operations, thus undoing the security benefit we had hoped to gain from sanitization in the first place.
 
 It uses the nested forms payload from earlier in this chapter as its example. And it points out that a sanitizer that returns a string can't know where the string will be used:
 

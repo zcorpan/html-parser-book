@@ -30,7 +30,7 @@ Some of the more interesting microsyntaxes are explained in this chapter.
 
 How many is `1e3`? In JavaScript, 1000. In an HTML attribute that takes an integer, like `<ol start="1e3">`, it's 1: the parser reads the digits, stops at the "e", and ignores the rest.
 
-HTML has several kinds of numbers, and for each, a *format* (what's valid) and *parsing rules* (what browsers do with any value). The kinds are [signed integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#signed-integers) and [non-negative integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#non-negative-integers), [floating-point numbers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#floating-point-numbers), and [dimensions](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#percentages-and-dimensions) (percentages and lengths, with a nonzero variant). HTML also has lists of floating-point numbers (used for {% ref "microsyntaxes", "image map coordinates" %}), and lists of dimensions (used by the `cols` and `rows` attributes on `frameset`).
+HTML has several kinds of numbers, and for each, a _format_ (what's valid) and _parsing rules_ (what browsers do with any value). The kinds are [signed integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#signed-integers) and [non-negative integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#non-negative-integers), [floating-point numbers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#floating-point-numbers), and [dimensions](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#percentages-and-dimensions) (percentages and lengths, with a nonzero variant). HTML also has lists of floating-point numbers (used for {% ref "microsyntaxes", "image map coordinates" %}), and lists of dimensions (used by the `cols` and `rows` attributes on `frameset`).
 
 ### Integers
 
@@ -137,7 +137,7 @@ The format of the srcset attribute is as follows:
 
 * One or more *image candidate strings*, separated by a comma.
 
-* An *image candidate string* has this format:
+* An _image candidate string_ has this format:
 
   * Optional whitespace.
 
@@ -145,9 +145,9 @@ The format of the srcset attribute is as follows:
 
   * Optionally a descriptor:
 
-    * A *width descriptor*: Whitespace, a non-negative integer greater than zero, and a "w" character.
+    * A _width descriptor_: Whitespace, a non-negative integer greater than zero, and a "w" character.
 
-    * A *pixel density descriptor*: Whitespace, a floating-point number greater than zero, and an "x" character.
+    * A _pixel density descriptor_: Whitespace, a floating-point number greater than zero, and an "x" character.
 
   * Optional whitespace.
 
@@ -201,7 +201,7 @@ To answer this question, we first need to know a bit about how browsers load web
 
 The image load starts when the parser creates the `img` element, which is typically while `style.css` is still loading. Browsers don't render the page until the stylesheet has loaded anyway, so if the choice of image had to wait for layout, no image could start loading until about the time of the first paint, and images would show up late. The speculative parser, which fetches subresources past a `script` element that blocks the parser, makes the browser want to start image loads even earlier. When Ian Hickson [added `srcset` in May 2012](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2012-May/035855.html), he wrote:
 
-> The problem with this proposal is that user agents want to prefetch the images before they start layout. This means they don't know what the available dimensions _are_.
+> The problem with this proposal is that user agents want to prefetch the images before they start layout. This means they don't know what the available dimensions *are*.
 >
 > In practice, the only information regarding dimensions that can be usefully leveraged here is the viewport dimensions.
 
@@ -211,7 +211,7 @@ So the `sizes` attribute has the author state the intended layout size, in terms
 <img srcset="small.jpg 640w, large.jpg 1280w" sizes="50vw" alt="wow">
 ```
 
-The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using *breakpoints*: using media queries, the page can switch to a single column layout for narrow viewports and a multiple column layout for wider viewports. To support this, the `sizes` attribute can provide several widths for different breakpoints:
+The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using _breakpoints_: using media queries, the page can switch to a single column layout for narrow viewports and a multiple column layout for wider viewports. To support this, the `sizes` attribute can provide several widths for different breakpoints:
 
 ```html
 <img srcset="small.jpg 640w, large.jpg 1280w" sizes="(min-width: 900px) 50vw, 100vw" alt="wow">
@@ -241,7 +241,7 @@ For `sizes`, each comma-separated entry is handled on its own: the last componen
 
 From 2015 to 2020, the fallback was the `width` attribute's value, if there was one, before `100vw`. No browser implemented that, so it was [removed](https://github.com/whatwg/html/pull/5900).
 
-Note that `sizes` uses a *media condition*, which is different from a *media query* (used in `@media` and in the `media` attribute in HTML): media conditions don't include media types such as `screen` and `print`. In 2014, I [suggested](https://github.com/ResponsiveImagesCG/picture-element/issues/226) changing it to a media query, since web developers know what a media query is, but not what a media condition is. Tab Atkins replied:
+Note that `sizes` uses a _media condition_, which is different from a _media query_ (used in `@media` and in the `media` attribute in HTML): media conditions don't include media types such as `screen` and `print`. In 2014, I [suggested](https://github.com/ResponsiveImagesCG/picture-element/issues/226) changing it to a media query, since web developers know what a media query is, but not what a media condition is. Tab Atkins replied:
 
 > Yes, print stylesheets exist today, but they shouldn't, and we should support the new media features that allow people to replace them [...] It's just that the media types are mostly deprecated, with the remaining ones in the process of getting replaced. Spreading them around to more places isn't great.
 

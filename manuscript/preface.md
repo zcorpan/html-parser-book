@@ -21,13 +21,13 @@ Dictionary.com offers the following [definition](https://www.dictionary.com/brow
 
 The Wikipedia page for [Parsing](https://en.wikipedia.org/wiki/Parsing) offers the following:
 
-> *Parsing*, *syntax analysis* or *syntactic analysis* is the process of analysing a string of symbols, either in natural language, computer languages or data structures, conforming to the rules of a formal grammar. The term parsing comes from Latin pars (orationis), meaning part (of speech).
+> _Parsing_, _syntax analysis_ or _syntactic analysis_ is the process of analysing a string of symbols, either in natural language, computer languages or data structures, conforming to the rules of a formal grammar. The term parsing comes from Latin pars (orationis), meaning part (of speech).
 
-In the context of HTML, the *HTML parser* is responsible for the process of converting a stream of characters (the HTML markup) to a tree representation known as the Document Object Model (the DOM).
+In the context of HTML, the _HTML parser_ is responsible for the process of converting a stream of characters (the HTML markup) to a tree representation known as the _Document Object Model_ (the DOM).
 
 ## Scope
 
-This book covers the history of HTML parsers, how to write syntactically correct HTML, how an HTML parser works, including error handling, what can be done with the parsed DOM representation, and how to serialize it back to a string. It also covers parsing of some HTML *microsyntaxes* (parsing of some attribute values), which are strictly speaking not part of the HTML parser, but a layer above. It further discusses implementations and conformance checkers.
+This book covers the history of HTML parsers, how to write syntactically correct HTML, how an HTML parser works, including error handling, what can be done with the parsed DOM representation, and how to serialize it back to a string. It also covers parsing of some HTML _microsyntaxes_ (parsing of some attribute values), which are strictly speaking not part of the HTML parser, but a layer above. It further discusses implementations and conformance checkers.
 
 Parsing of other languages, such as XML, JavaScript, JSX (React's HTML-like syntax), or CSS, is not covered in this book. XML does come up, but only to contrast it with HTML.
 

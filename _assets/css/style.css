@@ -38,6 +38,7 @@ h2 code, h3 code, th code, strong code { font-size: inherit; }
 pre, code { font-family: var(--mono); font-size: 0.875em; white-space: pre-wrap; }
 pre code { display: block; font-size: inherit; }
 pre { margin: 1em; }
+dfn { font-style: italic; }
 code.language-html { background: var(--code-bg); color: var(--code-text); padding: 0.5em 1em; margin-inline: -1em; border-radius: 5px; }
 
 table { border-collapse: collapse; border: hidden; margin-block: 1em; }
