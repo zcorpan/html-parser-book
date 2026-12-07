@@ -19,7 +19,7 @@
 }
 
 html { font-family: system-ui, sans-serif; line-height: 1.5; font-weight: 300; margin-inline: 5%; color: var(--text); background: var(--bg); scrollbar-width: thin; scrollbar-gutter: stable both-edges; }
-html.home { background: var(--bg) radial-gradient(circle 75vh at top, light-dark(#eee, #383838), var(--bg)) top / 100vw 75vh no-repeat; overscroll-behavior: none; }
+html.home { background: var(--bg) radial-gradient(circle 75vh at top, light-dark(#ddd, #383838), var(--bg)) top / 100vw 75vh no-repeat; overscroll-behavior: none; }
 body { max-width: 50em; margin: 0 auto; padding: 2em 0 4em; }
 html.home body { padding-block-start: 0; }
 img { max-width: 100%; height: auto; }
