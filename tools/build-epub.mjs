@@ -114,8 +114,17 @@ function removeHeadingoffset(html) {
   return html.replace(/ headingoffset="1"/g, "");
 }
 
+// A collapsed `details` holding just a table (e.g., a chart's data) becomes
+// the table, with the summary as its caption.
+function detailsTableToCaption(html) {
+  return html.replace(
+    /<details>\s*<summary>([\s\S]*?)<\/summary>\s*<table>([\s\S]*?)<\/table>\s*<\/details>/g,
+    "<table>\n<caption>$1</caption>$2</table>",
+  );
+}
+
 function makeXhtml(body) {
-  body = body
+  body = detailsTableToCaption(body)
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/href="\/([^"\/?#]+)\/#([^"]+)"/g, 'href="#$2"')
     .replace(/href='\/([^'\/?#]+)\/#([^']+)'/g, "href='#$2'")
@@ -125,6 +134,10 @@ function makeXhtml(body) {
     .replace(/href='\/downloads\/html-parser-book\.epub'/g, "href='https://htmlparser.info/downloads/html-parser-book.epub'")
     .replace(/href="\/"/g, 'href="https://htmlparser.info/"')
     .replace(/href='\/'/g, "href='https://htmlparser.info/'");
+
+  // Fragments are percent-decoded before matching, so an id that contains
+  // `%` (e.g., from `slugify` encoding non-ASCII) needs its `%` escaped in links.
+  body = body.replace(/href="#([^"]*%[^"]*)"/g, (_, fragment) => `href="#${fragment.replace(/%/g, "%25")}"`);
 
   body = closeVoidElements(body);
   body = rewriteAttributeEntities(body);
@@ -238,7 +251,8 @@ ${items}
 `;
 }
 
-function createPackageOpf(images) {
+function createPackageOpf(images, xhtml) {
+  const bookProperties = /<svg\b/.test(xhtml) ? ' properties="svg"' : "";
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
   const imageItems = images
     .map((image, index) => {
@@ -261,7 +275,7 @@ function createPackageOpf(images) {
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-    <item id="book" href="book.xhtml" media-type="application/xhtml+xml"/>
+    <item id="book" href="book.xhtml" media-type="application/xhtml+xml"${bookProperties}/>
     <item id="style" href="style.css" media-type="text/css"/>
 ${imageItems}
   </manifest>
@@ -277,21 +291,32 @@ ${imageItems}
 function domTreeCss() {
   const css = fs.readFileSync(path.join("_assets", "css", "style.css"), "utf8");
   const start = css.indexOf("/* DOM trees");
-  const end = css.indexOf("\ntable {", start);
+  const commentEnd = start === -1 ? -1 : css.indexOf("*/", start);
 
-  if (start === -1 || end === -1) {
+  if (commentEnd === -1) {
     die("can't find the DOM tree styles in _assets/css/style.css");
   }
 
-  const section = css.slice(start, end);
+  // The section runs to the next blank line, or to the end of the file.
+  const blankLine = css.indexOf("\n\n", commentEnd);
+  const end = blankLine === -1 ? css.length : blankLine;
+
+  // Drop the dark-mode overrides; only the first `:root` has the light colors.
+  const section = css
+    .slice(start, end)
+    .replace(/@media \(prefers-color-scheme: dark\) \{\s*:root \{[^}]*\}\s*\}\n?/g, "");
+  const lightRoot = section.match(/:root \{[^}]*\}\n/);
+  if (!lightRoot) {
+    die("can't find the DOM tree colors in _assets/css/style.css");
+  }
   const values = Object.fromEntries(
-    [...section.matchAll(/(--domtree-[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]])
+    [...lightRoot[0].matchAll(/(--domtree-[\w-]+): ([^;]+);/g)].map((m) => [m[1], m[2]])
   );
 
   return (
     "\n" +
     section
-      .replace(/:root \{[^}]*\}\n/, "")
+      .replace(lightRoot[0], "")
       .replace(/var\((--domtree-[\w-]+)\)/g, (_, name) => values[name])
   );
 }
@@ -477,7 +502,7 @@ const files = [
 </container>
 `
   },
-  { name: "EPUB/package.opf", data: createPackageOpf(collected.images) },
+  { name: "EPUB/package.opf", data: createPackageOpf(collected.images, xhtml) },
   { name: "EPUB/nav.xhtml", data: createNav(tocItems) },
   { name: "EPUB/book.xhtml", data: xhtml },
   { name: "EPUB/style.css", data: epubCss + domTreeCss() },
