@@ -14,7 +14,13 @@ function slugify(value) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "-")
-    .replace(/[():.,&'`]/g, "");
+    .replace(/[():.,&'`?]/g, "")
+    // Spell out "<" and ">" so ids need no percent-encoding, e.g.,
+    // "`<svg></p>`" -> "lt-svg-gt-lt-p-gt". The \0 marks where they were, so
+    // that only the dashes around them are collapsed or trimmed.
+    .replace(/[<>/]/g, (c) => ({ "<": "\0lt\0", ">": "\0gt\0", "/": "\0" })[c])
+    .replace(/^[-\0]*\0[-\0]*|[-\0]*\0[-\0]*$/g, "")
+    .replace(/[-\0]*\0[-\0]*/g, "-");
 
   return encodeURIComponent(slug);
 }

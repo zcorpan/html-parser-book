@@ -88,7 +88,7 @@ Chapter numbers come from position in `Book.txt` (`loop.index - 1`, so the prefa
 - If the text exactly matches the chapter's `title`, `Chapter N. <title>`, or `Appendix X. <title>`, it links to the chapter page.
 - Otherwise it slugifies the text into a fragment: `/<slug>/#<slugified-text>`.
 
-A typo in a heading title therefore produces a silently broken fragment link rather than an error. `slugify` lowercases, collapses whitespace to `-`, and strips only `( ) : . , & ' \`` — other punctuation survives into the id.
+A typo in a heading title therefore produces a silently broken fragment link rather than an error. `slugify` lowercases, collapses whitespace to `-`, and strips only `( ) : . , & ' \` ?`, and spells out `<` and `>` as `lt` and `gt` (`/` becomes `-`); other punctuation survives into the id, percent-encoded.
 
 ## Heading ids and the single-page build
 
