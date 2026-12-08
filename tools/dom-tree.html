@@ -22,28 +22,43 @@ var tree = (function(){
     }[node.namespaceURI];
     if (!node.namespaceURI) return element ? '(null) ' : '';
     if (element && node.namespaceURI === 'http://www.w3.org/1999/xhtml') return '';
-    return `(${label ?? node.namespaceURI}) `;
+    return `(${encode(label ?? node.namespaceURI, ')')}) `;
   }
 
-  // Every ASCII whitespace character gets a symbol, except a single space
-  // between two other characters, and other C0 controls and DEL get Control
-  // Pictures. Same as the DOM viewer's `dom-tree` copy.
-  function oneLine(data) {
+  // Same as the DOM viewer's `dom-tree` copy: a backslash escapes `\`, literal
+  // symbols and `specials`; every ASCII whitespace character gets a symbol,
+  // except a single space between two other characters; other C0 controls and
+  // DEL get Control Pictures.
+  function encode(str, specials = '') {
     var ws = /[\t\n\f\r ]/;
-    var line = data.replace(/[\x00-\x20\x7F]/g, (ch, i) => {
-      if (ch === ' ') return i > 0 && !ws.test(data[i - 1]) && i + 1 < data.length && !ws.test(data[i + 1]) ? ' ' : '␣';
-      if (ch === '\n') return '⏎';
-      if (ch === '\x7F') return '␡';
-      return String.fromCharCode(0x2400 + ch.charCodeAt(0));
-    });
-    return line.length > 80 ? line.substring(0, 77) + '...' : line;
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (ch === '\\' || specials.includes(ch) || /[␀-␡␣⏎]/.test(ch)) out += '\\' + ch;
+      else if (ch === ' ') out += i > 0 && !ws.test(str[i - 1]) && i + 1 < str.length && !ws.test(str[i + 1]) ? ' ' : '␣';
+      else if (ch === '\n') out += '⏎';
+      else if (ch === '\x7F') out += '␡';
+      else if (ch < ' ') out += String.fromCharCode(0x2400 + ch.charCodeAt(0));
+      else out += ch;
+    }
+    return out;
   }
 
-  function ser(e){
+  // Character data is cut to 80 characters with `[…]`; a literal `[…]` in the
+  // data is escaped as `\[…]`.
+  function oneLine(data) {
+    var line = encode(data).replaceAll('[…]', '\\[…]');
+    if (line.length <= 80) return line;
+    var kept = line.substring(0, 77);
+    if (/(?:^|[^\\])(?:\\\\)*\\$/.test(kept)) kept = kept.slice(0, -1);
+    return kept + '[…]';
+  }
+
+  function ser(e, parent){
     if(e.nodeType===1){
-      var s = ns(e) + e.localName;
+      var s = ns(e) + encode(e.localName, '"=()');
       for (var attr of e.attributes) {
-        s += ` ${ns(attr)}${attr.localName}="${attr.value}"`;
+        s += ` ${ns(attr)}${encode(attr.localName, '"=()')}="${encode(attr.value, '"')}"`;
       }
       return s;
     } else if (e.nodeType===7) {
@@ -58,7 +73,8 @@ var tree = (function(){
       if (e instanceof ShadowRoot) {
         return `#shadow-root (${e.mode})`;
       }
-      return `#document-fragment (template contents)`;
+      return parent && parent.localName === 'template' && parent.content === e
+        ? `#document-fragment (template contents)` : `#document-fragment`;
     } else if (e.nodeType===3) {
       return `#text: ${oneLine(e.data)}`;
     }
@@ -73,7 +89,7 @@ var tree = (function(){
         : o.last ? '    ' : '│   '
       ;
     }).join('');
-    str += ser(elmt);
+    str += ser(elmt, pstack.length > 1 ? pstack[pstack.length - 2].elmt : null);
     str += '\n';
     var children = [];
     if (elmt.shadowRoot) children.push(elmt.shadowRoot);
