@@ -19,7 +19,7 @@ The [HTML fragment serialization algorithm](https://html.spec.whatwg.org/multipa
 
 For each child, in tree order, it appends:
 
-* **Element.** "`<`", the tag name, and then for each attribute, a space, the attribute's name, "`="`", the attribute's value (escaped, see below) and "`"`". Then "`>`". If the element is a void element (or one of `basefont`, `bgsound`, `frame`, `keygen` and `param`), that's it. Otherwise, the element's children, serialized with the same algorithm, followed by the end tag. The tag name is the local name for HTML, SVG and MathML elements, and the qualified name for elements in other namespaces.
+* **Element.** "`<`", the tag name, and then for each attribute, a space, the attribute's name, "`="`", the attribute's value (escaped, see below) and "`"`". Then "`>`". If the element is a void element (or one of `basefont`, `bgsound`, `frame`, `keygen` or `param`), that's it. Otherwise, the element's children, serialized with the same algorithm, followed by the end tag. The tag name is the local name for HTML, SVG and MathML elements, and the qualified name for elements in other namespaces.
 
 * **Text.** The text, escaped, unless the parent is a `style`, `script`, `xmp`, `iframe`, `noembed`, `noframes` or `plaintext` element, or a `noscript` element when scripting is enabled. Then the text is appended as is.
 

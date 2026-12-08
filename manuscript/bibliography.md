@@ -11,7 +11,7 @@ toc: false
 
 [Web Browser Engineering](https://browser.engineering/)
 
-: Web browsers are ubiquitous, but how do they work? This book explains, building a basic but complete web browser, from networking to JavaScript, in a thousand lines of Python. By Pavel Panchekha & Chris Harrelson.
+: Web browsers are ubiquitous, but how do they work? This book explains, building a basic but complete web browser, from networking to JavaScript, in a thousand lines of Python. By Pavel Panchekha and Chris Harrelson.
 
 [How browsers work](https://web.dev/articles/howbrowserswork)
 
@@ -23,7 +23,7 @@ toc: false
 
 HTML 6 | Rubber Duck Engineering
 
-: A series of live-streamed live coding an HTML parser in Dart. By Eric Seidel and Adam Barth.
+: A series of live streams of coding an HTML parser in Dart. By Eric Seidel and Adam Barth.
   * [HTML 6 | Rubber Duck Engineering | Episode #89](https://www.youtube.com/watch?v=sWZ9HooKwjI)
   * [HTML 6.2 | Rubber Duck Engineering | Episode #90](https://www.youtube.com/watch?v=7RWbAZcXSIg)
   * [HTML 2π | Rubber Duck Engineering | Episode #91](https://www.youtube.com/watch?v=EgSi2e-NhXc)
@@ -83,7 +83,7 @@ HTML 6 | Rubber Duck Engineering
 
 [Web Platform Contribution Guide](https://wpc.guide/)
 
-: Getting started with a history, skill guide and how-to of web standards. By Boaz Sender, Jory Burson, Leo Balter, Mike Pennisi, Simon Pieters, Valerie Young.
+: An introduction to web standards: their history, a skills guide, and how to get started. By Boaz Sender, Jory Burson, Leo Balter, Mike Pennisi, Simon Pieters and Valerie Young.
 
 ## Primary sources
 
