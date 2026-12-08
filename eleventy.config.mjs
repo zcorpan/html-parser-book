@@ -165,17 +165,19 @@ const escapeHTML = (string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// Namespace labels, as the DOM viewer shows them: "svg a xlink href="#"" is
-// an SVG `a` element with an `href` attribute in the XLink namespace. A label
-// only counts when a name follows it, so `svg viewBox="..."` would be an HTML
-// `svg` element, which the parser never makes, hence the warning below.
+// Namespace labels, as the DOM viewer shows them: "(svg) a (xlink) href="#""
+// is an SVG `a` element with an `href` attribute in the XLink namespace. The
+// label is a short name (svg, math, xlink, xml, xmlns), "null" for an element
+// in no namespace, or the namespace itself. HTML elements and attributes in no
+// namespace have none.
 const domTreeName = String.raw`[^\s#"=()]+`;
-const domTreeElementRegexp = new RegExp(String.raw`^(?:(svg|math) (?=${domTreeName}(?: |$)))?(${domTreeName})(.*)$`);
-const domTreeAttributeRegexp =
-  / (?:(xlink|xml|xmlns) )?([^\s="]+)="(.*?)"(?= (?:(?:xlink|xml|xmlns) )?[^\s="]+="|$)/g;
+const domTreeLabel = String.raw`\(([^()\s]+)\) `;
+const domTreeElementRegexp = new RegExp(String.raw`^(?:${domTreeLabel})?(${domTreeName})(.*)$`);
+const domTreeAttributeRegexp = new RegExp(
+  String.raw` (?:${domTreeLabel})?([^\s="()]+)="(.*?)"(?= (?:\([^()\s]+\) )?[^\s="()]+="|$)`, "g");
 
 function domTreeNamespace(label) {
-  return `<span class="ns">${label}</span> `;
+  return `<span class="ns">(${escapeHTML(label)})</span> `;
 }
 
 // Returns [nodeType, inner HTML] for one tree line's label.
@@ -208,7 +210,7 @@ function domTreeItem(label, warn) {
 
   if ((match = domTreeElementRegexp.exec(label))) {
     if (!match[1] && (match[2] === "svg" || match[2] === "math")) {
-      warn(`"${label}" is an HTML element; did you mean "${match[2]} ${match[2]}"?`);
+      warn(`"${label}" is an HTML element; did you mean "(${match[2]}) ${match[2]}"?`);
     }
     let html = (match[1] ? domTreeNamespace(match[1]) : "") + `<code>${escapeHTML(match[2])}</code>`;
     const rest = match[3];

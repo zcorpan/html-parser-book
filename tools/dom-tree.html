@@ -8,16 +8,21 @@
 <script>
 // Adapted from https://gist.github.com/greim/976029
 var tree = (function(){
+  // Namespace label: a short name for the common namespaces, (null) for
+  // elements in no namespace, the namespace itself for others, and none for
+  // HTML elements and attributes in no namespace.
   function ns(node) {
-    switch (node.namespaceURI) {
-      case 'http://www.w3.org/2000/svg': return 'svg ';
-      case 'http://www.w3.org/1998/Math/MathML': return 'math ';
-      case 'http://www.w3.org/1999/xlink': return 'xlink ';
-      case 'http://www.w3.org/2000/xmlns/': return 'xmlns ';
-      case 'http://www.w3.org/XML/1998/namespace': return 'xml ';
-      // HTML elements or other nodes
-      default: return '';
-    }
+    var element = node.nodeType === 1;
+    var label = {
+      'http://www.w3.org/2000/svg': 'svg',
+      'http://www.w3.org/1998/Math/MathML': 'math',
+      'http://www.w3.org/1999/xlink': 'xlink',
+      'http://www.w3.org/2000/xmlns/': 'xmlns',
+      'http://www.w3.org/XML/1998/namespace': 'xml',
+    }[node.namespaceURI];
+    if (!node.namespaceURI) return element ? '(null) ' : '';
+    if (element && node.namespaceURI === 'http://www.w3.org/1999/xhtml') return '';
+    return `(${label ?? node.namespaceURI}) `;
   }
 
   // Every ASCII whitespace character gets a symbol, except a single space

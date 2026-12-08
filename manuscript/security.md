@@ -154,10 +154,10 @@ At the time, an end tag in foreign content was handled by the "in body" insertio
 └── html
     ├── head
     └── body
-        └── svg svg
+        └── (svg) svg
             ├── p
-            └── svg style
-                └── svg a id="</style><img src=1 onerror=alert(1)>"
+            └── (svg) style
+                └── (svg) a id="</style><img src=1 onerror=alert(1)>"
 ```
 
 The `img` start tag was just part of an attribute value, so DOMPurify had nothing to remove, and serialized:
@@ -173,7 +173,7 @@ But a `p` *start* tag in foreign content is in the list of tags that break out o
 └── html
     ├── head
     └── body
-        ├── svg svg
+        ├── (svg) svg
         ├── p
         ├── style
         │   └── #text: <a id="
@@ -213,8 +213,8 @@ Let's walk through the first parse.
     ├── head
     └── body
         └── form
-            └── math math
-                └── math mtext
+            └── (math) math
+                └── (math) mtext
                     └── form
                         └── mglyph
                             └── style
@@ -247,10 +247,10 @@ Now the second parse:
     ├── head
     └── body
         └── form
-            ├── math math
-            │   └── math mtext
-            │       └── math mglyph
-            │           └── math style
+            ├── (math) math
+            │   └── (math) mtext
+            │       └── (math) mglyph
+            │           └── (math) style
             └── img src="" onerror="alert(1)"
 ```
 
@@ -279,8 +279,8 @@ In the first parse, the `mglyph` element is foster-parented out of the `table` e
 └── html
     ├── head
     └── body
-        └── math math
-            └── math mtext
+        └── (math) math
+            └── (math) mtext
                 ├── mglyph
                 │   ├── style
                 │   │   └── #text: <!--
@@ -295,10 +295,10 @@ When this is serialized, the `mglyph` element is a direct child of the `mtext` e
 └── html
     ├── head
     └── body
-        └── math math
-            └── math mtext
-                ├── math mglyph
-                │   └── math style
+        └── (math) math
+            └── (math) mtext
+                ├── (math) mglyph
+                │   └── (math) style
                 │       └── #comment: </style><img title="
                 ├── img src="1" onerror="alert(1)"
                 ├── #text: ">
@@ -312,10 +312,10 @@ In 2020, that was in the `title` attribute's value, and what came after it was a
 └── html
     ├── head
     └── body
-        └── math math
-            └── math mtext
-                └── math mglyph
-                    └── math style
+        └── (math) math
+            └── (math) mtext
+                └── (math) mglyph
+                    └── (math) style
                         └── #comment: </style><img title="--&gt;&lt;img src=1 onerror=alert(1)&gt;"></mglyph><table></table></mtext></math>
 ```
 
@@ -492,12 +492,12 @@ Without the attribute, the `input` start tag closes the `select` element, so the
 └── html
     ├── head
     └── body
-        └── math math
-            └── math mtext
+        └── (math) math
+            └── (math) mtext
                 ├── select
                 ├── input
-                ├── math mglyph
-                │   └── math style
+                ├── (math) mglyph
+                │   └── (math) style
                 └── img src="" onerror="alert(1)"
 ```
 
