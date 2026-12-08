@@ -91,10 +91,11 @@ blockquote blockquote { margin-inline: 0; }
 :any-link:hover { text-decoration-thickness: 2px; text-decoration-skip-ink: none; }
 :any-link:not([role=button]):active { color: var(--active); }
 
-.selected-text-file-an-issue { position: fixed; inset-block-end: 6px; inset-inline-end: 6px; color: inherit !important; line-height: 0; }
+.selected-text-file-an-issue { position: fixed; inset-block-end: 6px; inset-inline-end: 6px; line-height: 0; }
 .selected-text-file-an-issue svg { vertical-align: middle; }
 .selected-text-file-an-issue circle { fill: var(--bg); }
 .selected-text-file-an-issue path { fill: currentColor; }
+.selected-text-file-an-issue:not(:hover):not(:focus) path { fill: var(--text); }
 
 .book-single #table-of-contents { margin-block: 2rem; border-block-end: none; }
 .book-chapter h1 { break-before: page; break-after: avoid; }
