@@ -1390,7 +1390,7 @@ And now we're done.
 >
 > * `HTML PUBLIC "HTML" "LOL">`
 
-The doctype determines the document's rendering mode.
+The doctype determines the document's rendering mode. A document without a doctype is in quirks mode.
 
 The following cases result in the document using quirks mode:
 
@@ -2043,6 +2043,8 @@ In 2009, Henri Sivonen found that the HTML parser needed to retain a quirk for w
 >
 > A big thank you to Philip Taylor and Simon Pieters for their research (both the feasibility research and the timeline research).
 
+The correct answer is thus the first option: in quirks mode, a `table` start tag doesn't close an open `p` element, so `<p>` can contain `<table>`.
+
 ### Scripts
 
 When seeing a `script` start tag, the tree builder switches the tokenizer's state to the *script data state*, and changes the insertion mode to "text" (which is also used for RAWTEXT and RCDATA elements).
@@ -2414,7 +2416,29 @@ The `br` end tag is treated as a `br` start tag. This is handled from the "befor
         └── br
 ```
 
-A `p` end tag, when there's no `p` element "in button scope", it implies a `p` start tag before it, so that it ends up as an empty `p` element. However, this only happens in the "in body" insertion mode.
+Many start tags imply a `p` end tag before them. If there's a `p` element "in button scope", i.e., on the stack of open elements without a `button`, `table` or certain other elements in between, then start tags like `div`, `ul`, `h1` and `table` (except in quirks mode, see {% ref "parser", "The last of the parsing quirks" %}) close it first. That's why a `ul` element can't be nested in a `p` element:
+
+```html
+<!DOCTYPE html><p>Shopping list:<ul><li>Milk</ul></p>
+```
+
+```dom-tree
+#document
+├── DOCTYPE: html
+└── html
+    ├── head
+    └── body
+        ├── p
+        │   └── #text: Shopping list:
+        ├── ul
+        │   └── li
+        │       └── #text: Milk
+        └── p
+```
+
+The `ul` element ends up after the `p` element, not in it, and the `</p>` end tag at the end creates a second, empty `p` element.
+
+When there's no `p` element "in button scope", a `p` end tag implies a `p` start tag before it, so that it ends up as an empty `p` element. However, this only happens in the "in body" insertion mode.
 
 This means that, for the markup in the quiz, the first `p` end tag is ignored. The first `br` start tag steps through the insertion modes to "in body", and inserts a `br` element. Then the `br` end tag inserts another `br` element. Finally, the `p` end tag inserts an empty `p` element. So the correct answer is: `br`, `br`, `p`.
 
