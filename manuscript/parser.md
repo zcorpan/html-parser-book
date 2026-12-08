@@ -15,9 +15,9 @@ The HTML parser consists of two major components, the tokenizer and the tree bui
 
 In the typical case, the input for the HTML parser comes from the network. However, it can also come from script with the `document.write()` API, which complicates the model. This is discussed in the {% ref "scripting", "`document.write()`" %} section of {% ref "scripting", "Chapter 4. Scripting complications" %}.
 
-In the typical case, parsing a document goes through these stages:
+Typically, parsing a document goes through these stages:
 
-Network ⇒ Byte Stream Decoder ⇒ Input Stream Preprocessor ⇒ Tokenizer ⇒ Tree builder ⇒ DOM
+Network ⇒ Byte Stream Decoder ⇒ Input Stream Preprocessor ⇒ Tokenizer ⇒ Tree Builder ⇒ DOM
 
 For example, consider the following document:
 
@@ -25,7 +25,7 @@ For example, consider the following document:
 <!doctype html><p>Hello world.
 ```
 
-Bytes go over the network and a decoder will produce a stream of code points (the details of how that works is a topic of another book). The tokenizer walks through the stream of code points, character by character, and emits tokens; in this case: a doctype token, a start tag token (p), and a series of character tokens (one token per character, although implementations can optimize by combining character tokens, if the end result is equivalent). The tree builder takes those tokens and builds the following DOM:
+Bytes go over the network and a decoder will produce a stream of code points (the details of how that works are a topic for another book). The tokenizer walks through the stream of code points, character by character, and emits tokens; in this case: a doctype token, a start tag token (p), and a series of character tokens (one token per character, although implementations can optimize by combining character tokens, if the end result is equivalent). The tree builder takes those tokens and builds the following DOM:
 
 ```dom-tree
 #document
@@ -43,7 +43,7 @@ Note that the tree builder created some elements (html, head, body) that did not
 
 The HTML parser specification specifies exactly what to do in case of an error. Technically, an implementation is allowed to abort processing upon an error, but no browser does that. Instead, they follow the specification to recover from the error in some particular way, which is carefully designed to be compatible with web content.
 
-When the parser identifies something that is an error, it says that "it is a parse error". Some parse errors have an identifying code. For example, for the character reference `&#0;`:
+When the parser identifies something that is an error, it says that "this is a parse error". Some parse errors have an identifying code. For example, for the character reference `&#0;`:
 
 > If the number is 0x00, then this is a null-character-reference parse error. Set the character reference code to 0xFFFD.
 
@@ -65,7 +65,7 @@ Otherwise, a `meta` element can be used. It comes in two forms.
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 ```
 
-In earlier versions of HTML, only the second variant was specified, but browsers already supported the first variant as well. The reason for this is that there were documents on the web that incorrectly omitted quote marks even though the value contains a space.
+In earlier versions of HTML, only the second variant was specified, but browsers already supported the first variant as well. The reason for this is that there were documents on the web that incorrectly omitted quote marks even though the value contained a space.
 
 ```html
 <meta http-equiv=Content-Type content=text/html; charset=utf-8>
@@ -75,9 +75,9 @@ Note that "charset=utf-8" appears as its own attribute.
 
 The HTML standard took the opportunity to make the shorter syntax conforming (that is, `<meta charset="utf-8">`), which lowers the barrier to specify an encoding for the document.
 
-Originally, `<meta http-equiv>` was a feature intended for web servers, not for clients. The idea was that servers could scan for the http-equiv in an HTML file, and set the corresponding HTTP headers when serving it. Servers didn't do that. Instead, web browsers picked it up.
+Originally, `<meta http-equiv>` was a feature intended for web servers, not for clients. The idea was that servers could scan for the `http-equiv` attribute in an HTML file, and set the corresponding HTTP headers when serving it. Servers didn't do that. Instead, web browsers picked it up.
 
-Also note the absurdity of encoding the character encoding in the character encoding of the document that you're trying to decode, especially when it's not the very first thing in the file (like in, e.g., CSS and XML).
+Also note the absurdity of encoding the character encoding in the character encoding of the document that you're trying to decode, especially when it's not the very first thing in the file (unlike in, e.g., CSS and XML).
 
 Before the HTML parser starts, a prescan of the byte stream can take place in an attempt to find a character encoding declaration. This prescan is essentially a simplified HTML parser. The prescan is usually done on the first 1024 bytes, and there is a conformance requirement for documents to include the encoding declaration within the first 1024 bytes.
 
@@ -91,11 +91,11 @@ WebKit and Chromium already did this when it was [specified in 2021](https://git
 
 The encoding that is picked up by the prescan, if any, is only tentative. The actual HTML parser can find an encoding declaration with a different value (uncommon but possible), and if it does, the parser will change the encoding to the newly found value, either on the fly (if possible), or by reloading the document with the new encoding.
 
-If the document is encoded in a UTF-16 encoding, then any inline encoding declaration is ignored, since UTF-16 will be detected as such by its bit pattern (usually by the initial byte order mark). The prescan assumes an ASCII compatible encoding, so it will not find an encoding declaration in a UTF-16 document (assuming the declaration is encoded in UTF-16). The exception is the XML declaration: a document without a byte order mark that starts with "`<?x`" encoded in UTF-16 is detected as UTF-16 by the prescan. The HTML parser can find an encoding declaration in a UTF-16 document, but if it says anything but the same variant of UTF-16, it must be incorrect and therefore it is ignored.
+If the document is encoded in a UTF-16 encoding, then any inline encoding declaration is ignored, since UTF-16 will be detected as such by its bit pattern (usually by the initial byte order mark). The prescan assumes an ASCII-compatible encoding, so it will not find an encoding declaration in a UTF-16 document (assuming the declaration is encoded in UTF-16). The exception is the XML declaration: a document without a byte order mark that starts with "`<?x`" encoded in UTF-16 is detected as UTF-16 by the prescan. The HTML parser can find an encoding declaration in a UTF-16 document, but if it says anything but the same variant of UTF-16, it must be incorrect and therefore it is ignored.
 
 However, if the document is not UTF-16 and an encoding declaration is found that claims UTF-16, it will be interpreted as saying UTF-8. The declaration is incorrect, but assuming UTF-8 is apparently better than ignoring it.
 
-Another rewrite is the `x-user-defined` encoding label, which is changed to `windows-1252`, but only when found in a `meta` element, not anywhere else. The reason for this is that web sites used this encoding label together with a custom font to get visual rendering of their language's non-ASCII characters, instead of using Unicode and a proper font. Meanwhile, x-user-defined is [an actual encoding](https://encoding.spec.whatwg.org/#x-user-defined) that web pages use for [binary data using the XMLHttpRequest API](https://web.dev/articles/xhr2). The solution that Chrome invented and that [Firefox copied](https://bugzilla.mozilla.org/show_bug.cgi?id=213517) was to rewrite this label but just for `meta` in HTML.
+Another rewrite is the `x-user-defined` encoding label, which is changed to `windows-1252`, but only when found in a `meta` element, not anywhere else. The reason for this is that websites used this encoding label together with a custom font to get visual rendering of their language's non-ASCII characters, instead of using Unicode and a proper font. Meanwhile, `x-user-defined` is [an actual encoding](https://encoding.spec.whatwg.org/#x-user-defined) that web pages use for [binary data using the XMLHttpRequest API](https://web.dev/articles/xhr2). The solution that Chrome invented and that [Firefox copied](https://bugzilla.mozilla.org/show_bug.cgi?id=213517) was to rewrite this label but just for `meta` in HTML.
 
 If no encoding declaration is found, then the default will usually depend on the user's locale. The most common default is `windows-1252`, but there are 34 other locales with other defaults. For example, Arabic defaults to `windows-1256`, and Japanese defaults to `Shift_JIS`. Having locale-specific default encodings on a global information network is, of course, also absurd.
 
@@ -103,7 +103,7 @@ When the prescan has happened and potentially found a tentative encoding to use,
 
 ## Preprocessing the input stream
 
-At this stage, we are working with a stream of code points rather than a stream of bytes. This is responsible for normalizing newlines to line feed characters. This is defined as follows:
+At this stage, we are working with a stream of code points rather than a stream of bytes. This stage is responsible for normalizing newlines to line feed characters. This is defined as follows:
 
 > Before the tokenization stage, the input stream must be preprocessed by normalizing newlines. Thus, newlines in HTML DOMs are represented by U+000A LF characters, and there are never any U+000D CR characters in the input to the tokenization stage.
 
@@ -120,9 +120,9 @@ For implementations that support `document.write()`, it is important that this i
 y
 ```
 
-Without running script, the input stream just has one line feed. Loading the document with scripting enabled, there will be a CRLF pair; the script writes a CR character, which appears in the input stream after the script end tag, and then the source markup has a LF as the next character.
+Without running script, the input stream just has one line feed. When the document is loaded with scripting enabled, there will be a CRLF pair; the script writes a CR character, which appears in the input stream after the script end tag, and then the source markup has a LF as the next character.
 
-However, the newline needs to be present in the DOM while the script runs, because the script is able to observe what the DOM tree looks like, or it might do another document.write(). So it can't wait for the following LF before inserting the LF in the DOM.
+However, the newline needs to be present in the DOM while the script runs, because the script is able to observe what the DOM tree looks like, or it might do another `document.write()`. So it can't wait for the following LF before inserting the LF in the DOM.
 
 ```html
 <!DOCTYPE html>
@@ -133,7 +133,7 @@ alert(pre.innerText.length);
 y
 ```
 
-This will alert "2" (the "`x`" and the carriage return converted to line feed). The line feed after the `</script>` tag, which appears in the input stream after the script has run, is then ignored.
+This will alert "2" (the "`x`" and the carriage return converted to a line feed). The line feed after the `</script>` tag, which appears in the input stream after the script has run, is then ignored.
 
 ## Tokenizer
 
@@ -208,13 +208,15 @@ The next input character is the "`<`", which switches the tokenizer to the *tag 
 > : This is an eof-before-tag-name parse error. Emit a U+003C LESS-THAN SIGN character token and an end-of-file token.
 >
 > Anything else
+>
 > : This is an invalid-first-character-of-tag-name parse error. Emit a U+003C LESS-THAN SIGN character token. Reconsume in the data state.
 
-The input so far is "`<p`", and the "`p`" falls into ASCII alpha clause. At this point a start tag token is created (but not yet emitted), and then the "`p`" is reconsumed in the *tag name state*:
+The input so far is "`<p`", and the "`p`" falls into the *ASCII alpha* clause. At this point a start tag token is created (but not yet emitted), and then the "`p`" is reconsumed in the *tag name state*:
 
 > Consume the next input character:
 >
 > U+0009 CHARACTER TABULATION (tab); U+000A LINE FEED (LF); U+000C FORM FEED (FF); U+0020 SPACE
+>
 > : Switch to the before attribute name state.
 >
 > U+002F SOLIDUS (/)
@@ -243,9 +245,9 @@ The input so far is "`<p`", and the "`p`" falls into ASCII alpha clause. At this
 
 The input is still "`<p`", and the "`p`" falls into the *Anything else* clause. The start tag token's name is now "`p`". The tokenizer stays in this state for the next character.
 
-The input is now `<p>`; the "`>`" switches back to the *data state* and emits the start tag token. This token will immediately be handled by the tree builder before the tokenizer can continue.
+The input is now "`<p>`"; the "`>`" switches back to the *data state* and emits the start tag token. This token will immediately be handled by the tree builder before the tokenizer can continue.
 
-The next few character are "Hello", handled in the *data state*. Each character emits a character token with the data being the given character, i.e., 5 character tokens "`H`" "`e`" "`l`" "`l`" "`o`".
+The next few characters are "Hello", handled in the *data state*. Each character emits a character token with the data being the given character, i.e., 5 character tokens "`H`" "`e`" "`l`" "`l`" "`o`".
 
 The `</p>` goes through similar states as the start tag, but obviously creates an end tag token instead. The "`/`" switches to the *end tag open state*:
 
@@ -317,7 +319,7 @@ The tokenizer goes through these states:
 
 1. Start in the *data state*.
 
-2. Consume "`<`": Switch to the *tag open state.*
+2. Consume "`<`": Switch to the *tag open state*.
 
 3. Consume "`p`": Reconsume in the *tag name state*.
 
@@ -339,7 +341,7 @@ The tokenizer goes through these states:
 
 12. Consume "`"`": Switch to the *after attribute value (quoted) state*.
 
-13. Consume "`>`": Switch to the data state. Emit the current tag token.
+13. Consume "`>`": Switch to the *data state*. Emit the current tag token.
 
 14. Consume EOF: Emit an end-of-file token.
 
@@ -421,9 +423,9 @@ Ah, this time the tokenizer got what it expected, a `>` after a slash.
 
 The correct answer is `{src:"1.png", "re":""}`.
 
-On a historical aside, Internet Explorer 6 (and maybe some other versions) had a special behavior for the `style` attribute, where it would just append to the list of CSS declarations if there were multiple `style` attributes, instead of dropping duplicate attributes (which it did for all other attributes). No other browser matched IE, though, so we could get away with not supporting this.
+As a historical aside, Internet Explorer 6 (and maybe some other versions) had a special behavior for the `style` attribute, where it would just append to the list of CSS declarations if there were multiple `style` attributes, instead of dropping duplicate attributes (which it did for all other attributes). No other browser matched IE, though, so we could get away with not supporting this.
 
-Another interesting aspect of Internet Explorer 6 was that it treated \` as a quote character around attribute values. Other browsers did not do this. This could easily result in differences in the resulting DOM. If you were using a conforming HTML parser to sanitize user input, but also have the serializer leave attribute values unquoted when they could be, it would open up a security hole to let the attacker insert script and have it run for visitors using IE. For example, maybe you would roundtrip entered values in a form:
+Another interesting aspect of Internet Explorer 6 was that it treated \` as a quote character around attribute values. Other browsers did not do this. This could easily result in differences in the resulting DOM. If you were using a conforming HTML parser to sanitize user input, but also had the serializer leave attribute values unquoted when they could be, it would open up a security hole to let the attacker insert script and have it run for visitors using IE. For example, maybe you would roundtrip entered values in a form:
 
 ```html
 <input name=first-name value=Sam>
@@ -457,7 +459,7 @@ XML has [5 predefined named entities](https://www.w3.org/TR/xml/#sec-predefined-
 
 HTML 4.01 had [252 named entities](https://www.w3.org/TR/html4/sgml/entities.html), but `&apos;` was not one of them.
 
-The WHATWG HTML standard added `&apos;`, which already worked in browsers except for IE, plus a few all-uppercase variations, like `&LT;` and a bunch of non-conforming without the semicolon, like `&nbsp`.
+The WHATWG HTML standard added `&apos;`, which already worked in browsers except for IE, plus a few all-uppercase variations, like `&LT;`, and a bunch of non-conforming ones without the semicolon, like `&nbsp`.
 
 Then, as part of adding MathML to HTML in 2008, all of the MathML named entities were added to HTML. In total, the number is now 2231.
 
@@ -511,7 +513,7 @@ The interesting part is dealing with the `&not` and `&notin` character reference
 
 In the *named character reference state*, the parser consumes as many characters as possible such that they form a name in the table of named character references, i.e., it looks for the longest match.
 
-The example above touches on named character references in attributes, which is parsed slightly differently. If there is a match, in an attribute value, the spec says to treat it as follows:
+The example above touches on named character references in attributes, which are parsed slightly differently. If there is a match, in an attribute value, the spec says to treat it as follows:
 
 > If the character reference was consumed as part of an attribute, and the last character matched is not a U+003B SEMICOLON character (;), and the next input character is either a U+003D EQUALS SIGN character (=) or an ASCII alphanumeric, then, for historical reasons, flush code points consumed as a character reference and switch to the return state.
 
@@ -521,7 +523,7 @@ So the following would not expand the named character reference, even though it 
 <input value="Arts&ampcrafts">
 ```
 
-This matched what IE did, but this was not interoperable back in 2006. One aspect that the standard now requires but that IE did not do, was to not expand the character reference if the next character is "`=`". It was added based on [web compatibility research](https://lists.w3.org/Archives/Public/public-html/2009Jun/0463.html) that I did in 2009 that found that web pages typically expected such cases to not expand the character reference.
+This matched what IE did, but this was not interoperable back in 2006. One aspect that the standard now requires but that IE did not do was to not expand the character reference if the next character is "`=`". It was added based on [web compatibility research](https://lists.w3.org/Archives/Public/public-html/2009Jun/0463.html) that I did in 2009 that found that web pages typically expected such cases to not expand the character reference.
 
 > On Sun, 14 Jun 2009 21:25:39 +0200, Ian Hickson &lt;ian@hixie.ch> wrote:
 >
@@ -558,7 +560,7 @@ Apart from named character references, there are also numeric character referenc
 
 The first one is a decimal character reference, the second one is hexadecimal. They both map to the character "A". The hexadecimal form is case-insensitive, including the "x". The semicolon is required for authors, but the parser will infer it if it's missing. If the number is 0, or outside Unicode's range (greater than 0x10FFFF), or if it's in the surrogate range (0xD800 to 0xDFFF), then it will expand to the replacement character (U+FFFD), and it will also be a parse error.
 
-A difference from HTML 4.01, and from XML for that matter, is what some of the numerical character references map to, that would otherwise map to control characters. The HTML standard has this mapping table for numeric character references:
+A difference from HTML 4.01, and from XML for that matter, is that some numeric character references that would otherwise map to control characters map to other characters instead. The HTML standard has this mapping table for numeric character references:
 
 | Number | Code point | Character name                                 |
 |--------|------------|------------------------------------------------|
@@ -592,7 +594,7 @@ A difference from HTML 4.01, and from XML for that matter, is what some of the n
 
 Browsers had this mapping already when the HTML parser was specified, and there were web pages that relied on it. These are parse errors, however, so don't use them.
 
-One final character reference that is a parse error is `&#xD;` which maps to U+000D CARRIAGE RETURN. It's the only way to get such a character in the DOM from the parser; newlines are otherwise normalized to U+000A LINE FEED in the *preprocessing* stage.
+One final character reference that is a parse error is `&#xD;`, which maps to U+000D CARRIAGE RETURN. It's the only way to get such a character in the DOM from the parser; newlines are otherwise normalized to U+000A LINE FEED in the *preprocessing* stage.
 
 ### Comments
 
@@ -659,7 +661,7 @@ The SGML comment syntax might make more sense if you consider that it works the 
 
 OK, so we don't need to worry about the SGML comment syntax anymore.
 
-What were browsers doing, then? They generally tried to keep it simple, with comments ending with "-->", but with a twist. If the browser reached the end of the input stream inside a comment, *it would rewind the input stream* and reparse the comment in a different tokenizer state that ends a comment at the first "`>`".
+What were browsers doing, then? They generally tried to keep it simple, with comments ending with "`-->`", but with a twist. If the browser reached the end of the input stream inside a comment, *it would rewind the input stream* and reparse the comment in a different tokenizer state that ends a comment at the first "`>`".
 
 ```html
 <!-- This > is a comment -->
@@ -689,7 +691,7 @@ Reparsing is something that was carefully avoided in the standard. Apart from be
 >      Oh well. There's no way they could aCONNECTION TERMINATED BY PEER
 > ```
 
-Browsers also did reparsing in some other situations, such as an unclosed `title` element and, in particular, an unclosed `<!--` in a script element (which looks like a comment but is actually text). More on this in the {% ref "parser", "Script states" %} section. Switching to not doing reparsing was not without facing web compatibility problems. In March 2008, I sent the following [email](https://lists.w3.org/Archives/Public/public-html/2008Mar/0249.html) to the public-html mailing list:
+Browsers also did reparsing in some other situations, such as an unclosed `title` element and, in particular, an unclosed `<!--` in a script element (which looks like a comment but is actually text). More on this in the {% ref "parser", "Script states" %} section. The switch away from reparsing was not without web compatibility problems. In March 2008, I sent the following [email](https://lists.w3.org/Archives/Public/public-html/2008Mar/0249.html) to the public-html mailing list:
 
 > We were fixing our bugs regarding reparsing, but were a bit scared to fix reparsing of comments and escaped text spans, so I asked in #whatwg if someone could be kind enough to provide some data on the matter...
 >
@@ -743,13 +745,13 @@ Let's see how this is tokenized:
 
 4. Consume "`p`", "`h`", "`p`": Append each to the temporary buffer.
 
-5. Consume " ": The target is "php", which is not "xml" or "xml-stylesheet", so create a processing instruction token whose target is "php" and data is the empty string. Reconsume in the *after processing instruction target state*.
+5. Consume "` `": The target is "php", which is not "xml" or "xml-stylesheet", so create a processing instruction token whose target is "php" and data is the empty string. Reconsume in the *after processing instruction target state*.
 
-6. Consume " ": Ignore the character.
+6. Consume "` `": Ignore the character.
 
 7. Consume "`e`": Reconsume in the *processing instruction data state*.
 
-8. Consume "`e`", "`c`", "`h`", "`o`", " ", "`1`", " ": Append each to the token's data.
+8. Consume "`e`", "`c`", "`h`", "`o`", "` `", "`1`", "` `": Append each to the token's data.
 
 9. Consume "`?`": Switch to the *processing instruction questionable state*.
 
@@ -789,7 +791,7 @@ The idea of attributes in a processing instruction comes from the `xml-styleshee
 <?xml-stylesheet href="style.css" type="text/css"?>
 ```
 
-The xml-stylesheet specification has a grammar for pseudo-attributes, but browsers didn't follow it. WebKit and Chromium build a string from "`<attrs `", the data, and "` />`", parse it with an XML parser, and take the attributes of the `attrs` element. Gecko has its own small tokenizer that scans the data for `name="value"` pairs. So this stylesheet is applied in Firefox, Chrome, and Safari, even though the data doesn't match the grammar:
+The xml-stylesheet specification has a grammar for pseudo-attributes, but browsers didn't follow it. WebKit and Chromium build a string from "`<attrs `", the data, and "` />`", parse it with an XML parser, and take the attributes of the `attrs` element. Gecko has its own small tokenizer that scans the data for `name="value"` pairs. So this style sheet is applied in Firefox, Chrome, and Safari, even though the data doesn't match the grammar:
 
 ```xml
 <?xml-stylesheet href="style.css" ><lol?>
@@ -797,7 +799,7 @@ The xml-stylesheet specification has a grammar for pseudo-attributes, but browse
 
 The data is `href="style.css" ><lol`. For WebKit and Chromium, that becomes `<attrs href="style.css" ><lol />`. That's not well-formed, since the `attrs` element is never closed, but they take the attributes as soon as the `attrs` start tag has been parsed. Gecko looks up each pseudo-attribute by name, scanning the data from the start, and gives up at the first thing that isn't a `name="value"` pair, here `><lol`, which it reads as a name without an "`=`". `href` comes before that, so it's found.
 
-So whatever comes after the start tag doesn't matter, even markup that breaks XML's rules in other ways, like an end tag that doesn't match. This stylesheet is applied, too:
+So whatever comes after the start tag doesn't matter, even markup that breaks XML's rules in other ways, like an end tag that doesn't match. This style sheet is applied, too:
 
 ```xml
 <?xml-stylesheet href="style.css" ><lol></oops>?>
@@ -809,11 +811,11 @@ The two approaches don't always agree, though:
 <?xml-stylesheet href="style.css" ><lol="lol" type="text/plain"?>
 ```
 
-Gecko's tokenizer only looks for whitespace or "`=`" to end a name, so it reads `><lol="lol"` as a pair with the name `><lol` and carries on to find `type="text/plain"`. So Firefox doesn't apply the stylesheet, since it's not CSS. For WebKit and Chromium, `type` is after the end of the `attrs` start tag, so they don't see it, and Chrome and Safari apply the stylesheet.
+Gecko's tokenizer only looks for whitespace or "`=`" to end a name, so it reads `><lol="lol"` as a pair with the name `><lol` and carries on to find `type="text/plain"`. So Firefox doesn't apply the style sheet, since it's not CSS. For WebKit and Chromium, `type` is after the end of the `attrs` start tag, so they don't see it, and Chrome and Safari apply the style sheet.
 
 In 2026, the DOM standard [defined attributes](https://github.com/whatwg/dom/pull/1454) for all processing instructions, not just `xml-stylesheet`: a `ProcessingInstruction` node now has an attribute map, which is updated from the data with xml-stylesheet's "rules for parsing pseudo-attributes from a string", and methods like `getAttribute()` and `setAttribute()`. Calling `setAttribute()` rewrites the data. Under these rules, the data in the `<lol` examples is an error, so those processing instructions have no attributes. As of November 2026, no browser passes the [tests](https://github.com/web-platform-tests/wpt/pull/65869) for such data yet. The grammar is XML's, also in HTML documents: values have to be quoted, only XML's five predefined named character references (`&amp;`, `&lt;`, `&gt;`, `&quot;`, and `&apos;`) work, and a colon is just part of the name, with no namespaces. So `<?marker name=country-options>` has no attributes, and neither does `<?marker name="a&nbsp;b">`.
 
-Using HTML's attribute syntax for processing instructions in HTML documents was discussed, but the attributes are parsed in the DOM, where depending on whether the document is an HTML document is not great. Henri Sivonen [wrote](https://github.com/whatwg/dom/pull/1454#issuecomment-4428937982):
+Using HTML's attribute syntax for processing instructions in HTML documents was discussed, but the attributes are parsed in the DOM, where making the behavior depend on whether the document is an HTML document is not great. Henri Sivonen [wrote](https://github.com/whatwg/dom/pull/1454#issuecomment-4428937982):
 
 > So far, when we've made DOM APIs change behavior based on the HTMLness flag on the `Document`, it has caused issues.
 >
@@ -868,11 +870,11 @@ Since the doctype is used for {% ref "parser", "determining rendering mode" %}, 
 
 What happens if you have garbage in the doctype? It depends on where that garbage is; stuff after the system identifier is ignored (it's a parse error, but doesn't set the *force-quirks flag*). Unexpected characters elsewhere will set the *force-quirks flag* and switch to the *bogus DOCTYPE state*, which looks for a "`>`" to end the doctype.
 
-Using the "PUBLIC" or "SYSTEM" keywords but omitting the strings will set the *force-quirks flag*.
+Using the `PUBLIC` or `SYSTEM` keywords but omitting the strings will set the *force-quirks flag*.
 
 ### CDATA sections
 
-CDATA sections are only supported in foreign content, i.e., when the current node is an SVG or MathML element. The effect is that text between the `<![CDATA[` and `]]>` markers are treated as text rather than as markup, so you can use `&` and `<` without escaping them as character references.
+CDATA sections are only supported in foreign content, i.e., when the current node is an SVG or MathML element. The effect is that text between the `<![CDATA[` and `]]>` markers is treated as text rather than as markup, so you can use `&` and `<` without escaping them as character references.
 
 The *markup declaration open state* says:
 
@@ -884,13 +886,13 @@ So in HTML content, it ends up as a comment instead.
 
 Where CDATA sections *are* supported, the tokenizer emits normal character tokens for the text. This means that such text ends up being normal `Text` nodes in the DOM, rather than `CDATASection` nodes, which the DOM also has.
 
-As part of writing this book, I found a [bug](https://github.com/whatwg/html/issues/4016) in Safari and Chrome: CDATA sections were not supported in HTML integration points or MathML text integration points (more on this in {% ref "parser", "The foreign lands: SVG and MathML" %}). This was fixed in 2026, in Chrome 156 and in WebKit (Safari 27.0.1 has the fix). If you need to support older versions, avoid using it in, e.g., the SVG `title` element.
+As part of writing this book, I found a [bug](https://github.com/whatwg/html/issues/4016) in Safari and Chrome: CDATA sections were not supported in HTML integration points or MathML text integration points (more on this in {% ref "parser", "The foreign lands: SVG and MathML" %}). This was fixed in 2026, in Chrome 156 and in WebKit (Safari 27.0.1 has the fix). If you need to support older versions, avoid using them in, e.g., the SVG `title` element.
 
-Most likely, the only case you will see CDATA sections in HTML is in the SVG `script` element, where it is supported in all browsers.
+Most likely, the only place you will see CDATA sections in HTML is in the SVG `script` element, where they are supported in all browsers.
 
 ### RCDATA, RAWTEXT and PLAINTEXT states
 
-When the tree builder sees certain start tag tokens, it will switch state of the tokenizer to RCDATA, RAWTEXT, or PLAINTEXT.
+When the tree builder sees certain start tag tokens, it will switch the tokenizer to the RCDATA, RAWTEXT, or PLAINTEXT state.
 
 Those start tag tokens are:
 
@@ -978,7 +980,7 @@ Tokenizing script elements is complicated. The following states govern how to to
 
 "Script data double escaped dash dash state"?! Well, let's start from the beginning, shall we?
 
-Before the HTML parser was specified, browsers would parse script elements similarly to how they parse style elements. It was raw text, until the right end tag was found. But there was a twist: what looked like an HTML comment, i.e., `<!-- -->`, would allow `</script>` to be embedded inside without closing the script. (And similarly for style, and also xmp, title, textarea, etc.)
+Before the HTML parser was specified, browsers would parse script elements similarly to how they parsed style elements. It was raw text, until the right end tag was found. But there was a twist: what looked like an HTML comment, i.e., `<!-- -->`, would allow `</script>` to be embedded inside without closing the script. (And similarly for `style`, and also `xmp`, `title`, `textarea`, etc.)
 
 Now, there was also a complication on top of that. Remember how unclosed comments would cause browsers to rewind the input stream and reparse in a different state? That applied here as well. If you reached end-of-file while in an "escaped text span", browsers would rewind and close the script on the first script end tag even if it was after a `<!--`.
 
@@ -1041,9 +1043,7 @@ I did some research and [proposed a solution](https://lists.w3.org/Archives/Publ
 > //--></script>
 > ```
 >
-> However, there are several patterns that break with that is currently
->
-> specced:
+> However, there are several patterns that break with that is currently specced:
 >
 > B.
 >
@@ -1157,7 +1157,7 @@ In March 2010, in response to someone being confused about the script states, He
 >
 > Complexity ensues. So far, what's in the spec looks like a successful solution. I've implemented in experimentally in Gecko, and I haven't seen bug reports about it.
 
-Going back to the quiz, the correct answer is that `<!--<script>x</script>-->` will be alerted. The tokens produced for the markup are (combining adjacent character tokens to a single token):
+Going back to the quiz, the correct answer is that `<!--<script>x</script>-->` will be alerted. The tokens produced for the markup are (combining adjacent character tokens into a single token):
 
 * Start tag (script)
 
@@ -1205,9 +1205,9 @@ OK, now the tokenizer is in a state that will ignore the next script end tag. Si
 
 * Script data escaped state
 
-It then stays in the *script data escaped state* until the end-of-file. The tokens produced are:
+It then stays in the *script data escaped state* until the end of the input. The tokens produced are:
 
-* Characters (Before\n)
+* Characters (`Before\n`)
 
 * Start tag (script)
 
@@ -1298,9 +1298,9 @@ The "in body" insertion mode is the mode that handles most of the tags in a typi
 >
 >   Insert an HTML element for the token.
 
-The stack of open elements has just html and body, so there's no p element to close. (We'll discuss the details of this in the {% ref "parser", "Implied tags" %} section.)
+The stack of open elements has just `html` and `body`, so there's no `p` element to close. (We'll discuss the details of this in the {% ref "parser", "Implied tags" %} section.)
 
-"Insert an HTML element" will insert a div element, and push it to the stack of open elements. The stack is now: html, body, div. The DOM is:
+"Insert an HTML element" will insert a `div` element, and push it to the stack of open elements. The stack is now: `html`, `body`, `div`. The DOM is:
 
 ```dom-tree
 #document
@@ -1311,7 +1311,7 @@ The stack of open elements has just html and body, so there's no p element to cl
         └── div
 ```
 
-We stay in the "in body" insertion mode. Next, we have a character token (D).
+We stay in the "in body" insertion mode. Next, we have a character token ("`D`").
 
 > Any other character token
 >
@@ -1341,11 +1341,11 @@ Finally, the end tag.
 >
 >   3. Repeatedly pop the current node off the stack of open elements until an HTML element with the same tag name as the token has been popped.
 
-The stack of open elements is still: html, body, div. So we run the steps above.
+The stack of open elements is still: `html`, `body`, `div`. So we run the steps above.
 
-Step 2 means that, if you had, e.g., `<div><span></div>`, then it would be a parse error when handling the div end tag token. Step 3 means that elements are closed until a div is closed.
+Step 2 means that, if you had, e.g., `<div><span></div>`, then it would be a parse error when handling the `div` end tag token. Step 3 means that elements are closed until a `div` is closed.
 
-In our case, the most recently added element is indeed a div, so there's no parse error, and we pop it off the stack.
+In our case, the most recently added element is indeed a `div`, so there's no parse error, and we pop it off the stack.
 
 Are we done? Not quite. There is an end-of-file token, too.
 
@@ -1359,9 +1359,9 @@ Are we done? Not quite. There is an end-of-file token, too.
 >
 >   2. Stop parsing.
 
-The template stuff is about handling unclosed template elements.
+The template stuff is about handling unclosed `template` elements.
 
-Step 1 says that there is a parse error if there's still an open element except for those that have optional end tags.
+Step 1 says that there is a parse error if there's still an open element other than those that have optional end tags.
 
 "Stop parsing" will, among other things, execute deferred scripts, fire the `DOMContentLoaded` event, and wait until there is nothing that *delays the load event* (like images), at which point it will fire the `load` event on the Window.
 
@@ -1392,9 +1392,9 @@ And now we're done.
 
 The doctype determines the document's rendering mode. A document without a doctype is in quirks mode.
 
-The following cases result in the document using quirks mode:
+If there is a doctype, the following cases result in the document using quirks mode:
 
-* The token's *force quirks flag* is set. (See the {% ref "parser", "Doctypes" %} section.)
+* The token's *force-quirks flag* is set. (See the {% ref "parser", "Doctypes" %} section.)
 
 * The token's name is not "`html`".
 
@@ -1422,7 +1422,7 @@ The following cases result in the document using quirks mode:
 
   * ...
 
-The following cases trigger limited quirks mode:
+The following cases trigger limited-quirks mode:
 
 * The public identifier starts with: "`-//W3C//DTD XHTML 1.0 Frameset//`"
 
@@ -1436,11 +1436,11 @@ If the document is "an iframe srcdoc document", then the mode is no-quirks mode 
 
 Other doctypes leave the rendering mode as no-quirks mode.
 
-Note that most comparisons for the public identifier uses a prefix match instead of comparing the full string. The reason for this is that web pages sometimes (around [0.1% of pages, in 2008](https://lists.w3.org/Archives/Public/public-html/2008Mar/0013.html)) changed the "`//EN`" to the language code for the *page*, but it is supposed to be a language code for the DTD. Internet Explorer and Opera used to have "lax" comparison of the public identifier, while Safari and Firefox compared the full string. The pages that changed the "`//EN`" to something else usually expected quirks mode rendering.
+Note that most comparisons for the public identifier use a prefix match instead of comparing the full string. The reason for this is that web pages sometimes (around [0.1% of pages, in 2008](https://lists.w3.org/Archives/Public/public-html/2008Mar/0013.html)) changed the "`//EN`" to the language code for the *page*, but it is supposed to be a language code for the DTD. Internet Explorer and Opera used to have "lax" comparison of the public identifier, while Safari and Firefox compared the full string. The pages that changed the "`//EN`" to something else usually expected quirks mode rendering.
 
 Let's go back to the quiz. `<!DOCTYPE YOLO>` triggers quirks mode because the name is not `html`. `<!DOCTYPE HTML SYSTEM>` triggers quirks mode since the *force-quirks flag* is set by the tokenizer. `<!DOCTYPE HTML PUBLIC "HTML" "LOL">` triggers quirks mode because `HTML` is in the list of public identifiers that trigger quirks mode.
 
-What about `<!DOCTYPE HTML PUBLIC "" "" ROFL>`? An empty public identifier is not in the list of things that trigger quirks mode. (Since [2026](https://github.com/whatwg/html/commit/e7318c5e79137c3bf344d9bbb8048591ccff3aef), an empty system identifier mostly counts as missing, to match Chromium and WebKit, but that only matters for the HTML 4.01 public identifiers.) Trailing garbage in the doctype does not trigger the *force-quirks flag*. So it does not trigger quirks mode. The reason trailing garbage is ignored is that some web developers (about [0.02% of pages](https://lists.w3.org/Archives/Public/public-html/2008Feb/0403.html)) were overzealous in converting to XHTML that they thought the doctype ought to have a trailing slash as well.
+What about `<!DOCTYPE HTML PUBLIC "" "" ROFL>`? An empty public identifier is not in the list of things that trigger quirks mode. (Since [2026](https://github.com/whatwg/html/commit/e7318c5e79137c3bf344d9bbb8048591ccff3aef), an empty system identifier mostly counts as missing, to match Chromium and WebKit, but that only matters for the HTML 4.01 public identifiers.) Trailing garbage in the doctype does not set the *force-quirks flag*. So it does not trigger quirks mode. The reason trailing garbage is ignored is that some web developers (about [0.02% of pages](https://lists.w3.org/Archives/Public/public-html/2008Feb/0403.html)) were so overzealous in converting to XHTML that they thought the doctype ought to have a trailing slash as well.
 
 ### Noscript
 
@@ -1459,7 +1459,7 @@ What about `<!DOCTYPE HTML PUBLIC "" "" ROFL>`? An empty public identifier is no
 
 When scripting is enabled, the tree builder, when handling the start tag token, switches the tokenizer's state to the *RAWTEXT state*. So it is parsed the same as, e.g., the `style` element.
 
-When scripting is disabled, how `noscript` is parsed depends on if it is in `head` or in `body`. Let's do the in `body` case first, since it is simpler. It is parsed the same as "ordinary" elements (which includes unknown elements):
+When scripting is disabled, how `noscript` is parsed depends on whether it is in `head` or in `body`. Let's do the in `body` case first, since it is simpler. It is parsed the same as "ordinary" elements (which includes unknown elements):
 
 > Any other start tag
 >
@@ -1501,7 +1501,7 @@ When `noscript` is found in `head`, the tree builder switches to the "in head no
 >
 > : Process the token using the rules for the "in head" insertion mode.
 
-The result is that a `basefont` element is inserted to the `noscript` element.
+The result is that a `basefont` element is inserted into the `noscript` element.
 
 What about the second `noscript` start tag?
 
@@ -1509,7 +1509,7 @@ What about the second `noscript` start tag?
 >
 > : Parse error. Ignore the token.
 
-It's ignored. The final tag, the `base` start tag, is handled under the anything else clause:
+It's ignored. The final tag, the `base` start tag, is handled under the "anything else" clause:
 
 > Anything else
 >
@@ -1533,9 +1533,9 @@ It closes the `noscript` element, and the token is reprocessed. So the correct a
     └── body
 ```
 
-The takeaway is that, out of the conforming elements in HTML, you can only use `link`, `meta`, and `style` in `noscript` in `head`. The typical use case is including a different stylesheet when scripting is disabled.
+The takeaway is that, out of the conforming elements in HTML, you can only use `link`, `meta`, and `style` in `noscript` in `head`. The typical use case is including a different style sheet when scripting is disabled.
 
-Back in 2007, when `noscript` in head was [specified](https://lists.w3.org/Archives/Public/public-whatwg-archive/2007Jun/0335.html), browsers did different things (of course). In Firefox, `noscript` in `head` would imply a `<body>` start tag before it. In IE, the `noscript` element would be inserted in the `head`, but if it contained something that was not allowed in `head` (like an "`X`" character), then it would create an ill-formed DOM. Opera instead didn't insert any `noscript` element to the DOM. Safari changed in 2007 to allow `noscript` in `head`, and the specification was updated as a result, although what Safari did was different to what the specification said.
+Back in 2007, when `noscript` in `head` was [specified](https://lists.w3.org/Archives/Public/public-whatwg-archive/2007Jun/0335.html), browsers did different things (of course). In Firefox, `noscript` in `head` would imply a `<body>` start tag before it. In IE, the `noscript` element would be inserted in the `head`, but if it contained something that was not allowed in `head` (like an "`X`" character), then it would create an ill-formed DOM. Opera instead didn't insert any `noscript` element into the DOM. Safari changed in 2007 to allow `noscript` in `head`, and the specification was updated as a result, although what Safari did was different from what the specification said.
 
 ### Frameset
 
@@ -1559,7 +1559,7 @@ A frameset page might look like this:
 </html>
 ```
 
-If the tree builder finds a `frameset` start tag token in the "after head" insertion mode, then it creates a "frameset" page. But it's also possible for the parser to have inserted a `body` element, and later swapping it for a `frameset` element.
+If the tree builder finds a `frameset` start tag token in the "after head" insertion mode, then it creates a "frameset" page. But it's also possible for the parser to have inserted a `body` element and later swap it for a `frameset` element.
 
 ```html
 <!doctype html>
@@ -1579,7 +1579,7 @@ How does the parser decide if the page is a "frameset" page or a "body" page?
 
 You may recall from the {% ref "parser", "Parsing a simple document" %} section a mention of a frameset-ok flag. This flag determines whether, upon finding a `frameset` start tag token in the "in body" insertion mode, the page should be a frameset page.
 
-The following things set the frameset-ok flag to "not ok".
+The following things set the frameset-ok flag to "not ok":
 
 * A character token that is not U+0000 or ASCII whitespace.
 
@@ -1606,7 +1606,7 @@ console.assert(document.forms[0].elements[0] ===
 
 That's cool, but what does it have to do with parsing? Can't the relationship just be based on the ancestor elements in the DOM?
 
-It turns out that it can't. The association needs to happen even if the form element is not an ancestor of the form control when the form control is parsed. So long as the form end tag hasn't been seen, form controls will be associated with an "open" form, even if it is no longer on the stack of open elements.
+It turns out that it can't. The association needs to happen even if the `form` element is not an ancestor of the form control when the form control is parsed. So long as the `form` end tag hasn't been seen, form controls will be associated with an "open" form, even if it is no longer on the stack of open elements.
 
 ```html
 <!doctype html>
@@ -1709,7 +1709,7 @@ In step 6 we remove the `form`, so that the stack of open elements is:
 
 * `div`
 
-Huh, it didn't remove the `div`! Usually, when the parser closes an element, it pops elements off the stack until the relevant element has been popped. But here, only the `form` is removed, leaving the rest of the stack intact. So the current node is still the `div`. When we get to the "`C`", we thus insert that to the `div`.
+Huh, it didn't remove the `div`! Usually, when the parser closes an element, it pops elements off the stack until the relevant element has been popped. But here, only the `form` is removed, leaving the rest of the stack intact. So the current node is still the `div`. When we get to the "`C`", we thus insert it into the `div`.
 
 ```html
 <form>
@@ -1739,7 +1739,7 @@ Next, we find the `div` end tag. Since the current node is a `div`, this will ju
 
 At this point, the current node is the `body`, which is where the "`D`" ends up being inserted.
 
-This special handling is, as you might suspect, necessary for web compatibility. The specification [used to](https://lists.w3.org/Archives/Public/public-html/2008Mar/0025.html) handle `form` end tags like `div` end tags, but [it was found](https://lists.w3.org/Archives/Public/public-whatwg-archive/2008Dec/0042.html) to break web sites, so it was [changed](https://github.com/whatwg/html/commit/37a74d9ab40fd8814b5e726560b466a32f49e1dc) in December 2008 to what it says now.
+This special handling is, as you might suspect, necessary for web compatibility. The specification [used to](https://lists.w3.org/Archives/Public/public-html/2008Mar/0025.html) handle `form` end tags like `div` end tags, but [it was found](https://lists.w3.org/Archives/Public/public-whatwg-archive/2008Dec/0042.html) to break websites, so it was [changed](https://github.com/whatwg/html/commit/37a74d9ab40fd8814b5e726560b466a32f49e1dc) in December 2008 to what it says now.
 
 Did you notice that the handling of the `form` end tag had a check for a `template` element? What happens inside `template`s?
 
@@ -1779,7 +1779,7 @@ The document's DOM, and the `template` element's *template contents* (more on th
 
 There's a nested `form`! And the "`D`" `Text` node is where we'd expect (child of the outer `form`).
 
-In `template`s, `form`s are parsed more like `div`s, and aren't using the form element pointer.
+In `template`s, `form`s are parsed more like `div`s, and don't use the form element pointer.
 
 ### Tables and foster parenting
 
@@ -1816,7 +1816,7 @@ A simple example:
 
 So how does this happen? Let's step through the spec.
 
-First, we parse the table start tag. We insert it as normal and switch to "in table".
+First, we parse the `table` start tag. We insert it as normal and switch to "in table".
 
 ```dom-tree
 #document (quirks mode)
@@ -1835,14 +1835,14 @@ Then we get a character token in the "in table" insertion mode.
 >   Let the original insertion mode be the current insertion mode.
 >
 >   Switch the insertion mode to "in table text" and reprocess the token.
->
->   Reprocessing in "in table text":
->
+
+Reprocessing in "in table text":
+
 > Any other character token
 >
 > : Append the character token to the pending table character tokens list.
 
-So this collects all of the character tokens in a list. The reason for this is that, if the characters are all whitespace, then it shouldn't be foster-parented, but if there is any non-whitespace, then all those character tokens should be foster-parented together (consider spaces between words).
+So this collects all of the character tokens in a list. The reason for this is that, if the characters are all whitespace, then they shouldn't be foster-parented, but if there is any non-whitespace, then all those character tokens should be foster-parented together (consider spaces between words).
 
 The next token is end-of-file:
 
@@ -1860,7 +1860,7 @@ OK, so we need to check what "anything else" in "in table" says.
 >
 > : Parse error. Enable foster parenting, process the token using the rules for the "in body" insertion mode, and then disable foster parenting.
 
-Aha, this says something about foster parenting! The rules in "in body" for a non-U+0000, non-ASCII whitespace character token, is to "[insert the token's character](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character)", which is an algorithm which calls into another algorithm, for finding the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)":
+Aha, this says something about foster parenting! The rule in "in body" for a character token that is neither U+0000 nor ASCII whitespace is to "[insert the token's character](https://html.spec.whatwg.org/multipage/parsing.html#insert-a-character)", which is an algorithm which calls into another algorithm, for finding the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)":
 
 > If foster parenting is enabled and |targetParent| is a `table`, `tbody`, `tfoot`, `thead`, or `tr` element:
 >
@@ -2049,9 +2049,9 @@ The correct answer is thus the first option: in quirks mode, a `table` start tag
 
 When seeing a `script` start tag, the tree builder switches the tokenizer's state to the *script data state*, and changes the insertion mode to "text" (which is also used for RAWTEXT and RCDATA elements).
 
-When seeing the `script` end tag, the tree builder executes the script. The details of how this works is… complicated. See the {% ref "scripting", "`document.write()`" %} section of {% ref "scripting", "Chapter 4. Scripting complications" %}.
+When seeing the `script` end tag, the tree builder executes the script. The details of how this works are… complicated. See the {% ref "scripting", "`document.write()`" %} section of {% ref "scripting", "Chapter 4. Scripting complications" %}.
 
-The parser will not continue parsing until the script has been downloaded (if applicable) and executed, and also until pending stylesheets have been loaded. See the {% ref "scripting", "Blocking the parser" %} section.
+The parser will not continue parsing until the script has been downloaded (if applicable) and executed, and also until pending style sheets have been loaded. See the {% ref "scripting", "Blocking the parser" %} section in {% ref "scripting", "Chapter 4. Scripting complications" %}.
 
 But, if we ignore those things, then handling of the `script` end tag is easy. The `script` element is popped off the stack of open elements, and the insertion mode is switched back to what it was before entering the "text" insertion mode.
 
@@ -2082,7 +2082,7 @@ The `template` element ([added to HTML in June 2013](https://www.w3.org/Bugs/Pub
 >
 > The `p` element in the `template` is *not* a child of the `template` in the DOM; it is a child of the `DocumentFragment` returned by the `template` element's `content` IDL attribute.
 
-The content of the `template` do not end up as children of the `template` element. Instead they are inserted into a separate `DocumentFragment`, called the _template contents_. In the *template contents*, elements are inert (scripts do not run, images are not loaded, etc.). Each `template` element has its own *template contents*.
+The contents of the `template` do not end up as children of the `template` element. Instead they are inserted into a separate `DocumentFragment`, called the _template contents_. In the *template contents*, elements are inert (scripts do not run, images are not loaded, etc.). Each `template` element has its own *template contents*.
 
 Apart from HTML parser-level syntax requirements, the *template contents* has no conformance requirements. An attribute that is normally required is optional in the *template contents*. Microsyntax requirements for attribute values do not apply in the *template contents*. Content model restrictions (how elements are allowed to be nested) can be violated. And so on. The reason for this is that templates usually need to have placeholders that are replaced with other content upon processing the template. For example:
 
@@ -2095,9 +2095,9 @@ Apart from HTML parser-level syntax requirements, the *template contents* has no
 </template>
 ```
 
-"`[[ src ]]`" is not a valid URL, but this is thus OK in the *template contents*.
+"`[[ src ]]`" is not a valid URL, but that is OK in the *template contents*.
 
-`template` elements are allowed essentially anywhere, and allow essentially any contents. For example, a `template` element is not foster parented:
+`template` elements are allowed essentially anywhere, and allow essentially any contents. For example, a `template` element is not foster-parented:
 
 ```html
 <table><template>
@@ -2167,7 +2167,7 @@ If you have unexpected content between the table row and the table cell, it woul
     └── body
 ```
 
-The tree builder changes where to insert nodes for template elements in the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)" algorithm.
+The tree builder changes where to insert nodes for `template` elements in the "[appropriate place for inserting a node](https://html.spec.whatwg.org/multipage/parsing.html#appropriate-place-for-inserting-a-node)" algorithm.
 
 > If |targetParent| is not a `template` element, then return (|targetParent|, |referenceChild|).
 >
@@ -2241,9 +2241,9 @@ Custom elements ([added to HTML in April 2016](https://github.com/whatwg/html/pu
 
 Autonomous custom elements have a custom element name, with these requirements:
 
-* it needs to start with a-z (since otherwise it wouldn't parse as a start tag token by the HTML tokenizer)
+* It needs to start with a-z (since otherwise it wouldn't parse as a start tag token by the HTML tokenizer).
 
-* it can't contain ASCII whitespace, U+0000 NULL, "`/`", or "`>`" (since otherwise you can't create it with `document.createElement()`), or ASCII uppercase letters
+* It can't contain ASCII whitespace, U+0000 NULL, "`/`", or "`>`" (since otherwise you can't create it with `document.createElement()`), or ASCII uppercase letters.
 
   Until 2025, it could only use characters that are legal in XML, minus the colon. That changed when the DOM standard [stopped using XML's name rules](https://github.com/whatwg/dom/pull/1079), which "were overly-restrictive, as it is possible to create nodes with names that don't match those productions using the HTML parser."
 
@@ -2296,7 +2296,7 @@ Until 2025, `select` was a bit special. It had its own insertion modes, *in sele
         └── #text: X
 ```
 
-The elements that could be nested in `select` were `option`, `optgroup`, `script`, and `template`, and from 2023 also `hr`. The [commit that added `hr`](https://github.com/whatwg/html/commit/b9c5dee3f015d7f9276e7e35d4b6022993c93e64) says: "This is a long-standing WebKit feature that regressed as part of the standardized HTML parser effort." There were 3 tags that implicitly closed a `select` and were then reprocessed: `input`, `keygen`, and `textarea`. `select` inside `table`s was parsed in the *in select in table* insertion mode, which was the same as *in select*, except that table markup closed the `select` element and was then reprocessed.
+The elements that could be nested in `select` were `option`, `optgroup`, `script`, and `template`, and from 2023 also `hr`. The [commit that added `hr`](https://github.com/whatwg/html/commit/b9c5dee3f015d7f9276e7e35d4b6022993c93e64) says: "This is a long-standing WebKit feature that regressed as part of the standardized HTML parser effort." There were three tags that implicitly closed a `select` and were then reprocessed: `input`, `keygen`, and `textarea`. `select` inside `table`s was parsed in the *in select in table* insertion mode, which was the same as *in select*, except that table markup closed the `select` element and was then reprocessed.
 
 In July 2025, [customizable `select`](https://github.com/whatwg/html/pull/10548) removed both insertion modes, so that authors can put other markup in a `select` and style it. The contents of a `select` are now parsed in the *in body* insertion mode, like most other elements. Chrome 135, Firefox 153 and Safari 27 parse `select` this way. The example above is now parsed into this DOM tree:
 
@@ -2440,11 +2440,11 @@ The `ul` element ends up after the `p` element, not in it, and the `</p>` end ta
 
 When there's no `p` element "in button scope", a `p` end tag implies a `p` start tag before it, so that it ends up as an empty `p` element. However, this only happens in the "in body" insertion mode.
 
-This means that, for the markup in the quiz, the first `p` end tag is ignored. The first `br` start tag steps through the insertion modes to "in body", and inserts a `br` element. Then the `br` end tag inserts another `br` element. Finally, the `p` end tag inserts an empty `p` element. So the correct answer is: `br`, `br`, `p`.
+This means that, for the markup in the quiz, the first `p` end tag is ignored. The `br` start tag steps through the insertion modes to "in body", and inserts a `br` element. Then the `br` end tag inserts another `br` element. Finally, the `p` end tag inserts an empty `p` element. So the correct answer is: `br`, `br`, `p`.
 
 Certain end tags are optional, and are implied by some other start tag or by an ancestor's end tag. The HTML standard has an algorithm to _generate implied end tags_:
 
-When the steps below require the UA to generate implied end tags, then, while the current node is a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, or an `rtc` element, the UA must pop the current node off the stack of open elements.
+> When the steps below require the UA to generate implied end tags, then, while the current node is a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, or an `rtc` element, the UA must pop the current node off the stack of open elements.
 
 For example, one can omit tags in a `ruby` element (this is the Japanese text 漢字, annotated with its reading in hiragana, with parentheses in `rp` elements for browsers that do not support ruby):
 
@@ -2480,7 +2480,7 @@ This would render as follows:
 
 ![The two main ideographs, each with its annotation in hiragana rendered in a smaller font above it.](/_assets/img/sample-ruby-ja.png)
 
-If you have something between the head end tag and the body start tag (where only whitespace is allowed), some tags cause an element to be inserted into the `head` (`base`, `basefont`, `bgsound`, `link`, `meta`, `noframes`, `script`, `style`, `template`, `title`), while other tags or non-whitespace text implicitly opens the `body` element.
+If you have something between the `head` end tag and the `body` start tag (where only whitespace is allowed), some tags cause an element to be inserted into the `head` (`base`, `basefont`, `bgsound`, `link`, `meta`, `noframes`, `script`, `style`, `template`, `title`), while other tags or non-whitespace text implicitly opens the `body` element.
 
 ```html
 <!doctype html>
@@ -2502,7 +2502,7 @@ If you have something between the head end tag and the body start tag (where onl
         └── noscript
 ```
 
-When seeing an `a` start tag if there's an `a` element in the *list of active formatting elements* (see the {% ref "parser", "Active formatting elements and Noah's Ark" %} section), then it implies an `a` end tag before it, but this is a parse error; the `a` end tag is *not* optional. The following example has two a start tags (end tag is mistyped as a start tag):
+When seeing an `a` start tag, if there's an `a` element in the *list of active formatting elements* (see the {% ref "parser", "Active formatting elements and Noah's Ark" %} section), then it implies an `a` end tag before it, but this is a parse error; the `a` end tag is *not* optional. The following example has two `a` start tags (the end tag is mistyped as a start tag):
 
 ```html
 <p><a href="1108470371">Anchor Bar reportedly opening Las Vegas location<a>.
@@ -2538,7 +2538,7 @@ Similarly, a `table` start tag in a `table` (not in a table cell) implies a `tab
             └── #text: Intentionally Left Blank
 ```
 
-When in foreign content (SVG or MathML), certain start tags imply closure of open foreign content elements and are then reprocessed. More on this in {% ref "parser", "The foreign lands: SVG and MathML" %} section.
+When in foreign content (SVG or MathML), certain start tags imply closure of open foreign content elements and are then reprocessed. More on this in the {% ref "parser", "The foreign lands: SVG and MathML" %} section.
 
 ### Misnested tags
 
@@ -2573,7 +2573,7 @@ Some cases are easy, for example, the `h1`-`h6` elements can be closed by any ot
             └── #text: WikiMatrix - Compare them all
 ```
 
-The "default" handling of misnested markup, which is used for unknown elements, autonomous custom elements, and some inline elements such as `span`, `dfn`, `kbd`, is to close all open elements until the one given in the end tag has been closed.
+The "default" handling of misnested markup, which is used for unknown elements, autonomous custom elements, and some inline elements such as `span`, `dfn`, and `kbd`, is to close all open elements until the one given in the end tag has been closed.
 
 ```html
 <span>20 ways to <dfn>commute</span> to</dfn> work.
@@ -2612,7 +2612,7 @@ The *formatting elements* are:
 * `tt`
 * `u`
 
-Note that not all elements with a "formatting" default *style* is included in the list, for example the `kbd` element has a monospace by default but is not a formatting element.
+Note that not all elements with a "formatting" default *style* are included in the list; for example, the `kbd` element has a monospace font by default but is not a formatting element.
 
 A formatting element gets reopened across other elements until it is explicitly closed, like this:
 
@@ -2763,7 +2763,7 @@ So what happens with the markup in the quiz?
 <a><p></a>
 ```
 
-It is exactly the same as the `<em><p></em>` case above, that is, it also triggers AAA, and is thus a parse error and is invalid.
+It is exactly the same as the `<em><p></em>` case above; that is, it also triggers the AAA, and is thus a parse error.
 
 ```dom-tree
 #document (quirks mode)
@@ -2791,7 +2791,7 @@ So a `b` end tag in a table cell can't close a `b` element that was opened outsi
 <b><table><td>X</b>Y</table>Z
 ```
 
-The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is in the special category. Y ends up in the `td`, and Z, after the table, is still in the `b`:
+The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is in the *special* category (elements like `td`, `p` and `div` that an unmatched end tag can't close past). "`Y`" ends up in the `td`, and "`Z`", after the table, is still in the `b`:
 
 ```dom-tree
 #document (quirks mode)
@@ -2845,17 +2845,17 @@ Using `html` or `body` tags where they are not expected is, of course, a parse e
 >
 > * no children, 2 siblings
 
-Support for parsing inline SVG and MathML in HTML was [added](https://lists.w3.org/Archives/Public/public-whatwg-archive/2008Apr/0085.html)[ in April 2008](https://lists.w3.org/Archives/Public/public-whatwg-archive/2008Apr/0085.html). There are both similarities and differences to the XML syntax.
+Support for parsing inline SVG and MathML in HTML was [added in April 2008](https://lists.w3.org/Archives/Public/public-whatwg-archive/2008Apr/0085.html). There are both similarities and differences to the XML syntax.
 
 * The "`/>`" empty element syntax is supported.
 
 * CDATA sections are supported.
 
-* Some namespaced attributes such as `xmlns`, `xmlns:xlink`, `xml:lang`, are supported.
+* Some namespaced attributes, such as `xmlns`, `xmlns:xlink`, and `xml:lang`, are supported.
 
 * Arbitrary namespaces are *not* supported.
 
-* Namespace prefixes (other than hard-coded `xml` and `xlink`) are not supported.
+* Namespace prefixes (other than hard-coded `xml`, `xmlns`, and `xlink`) are not supported.
 
 * Element and attribute names are case-insensitive. SVG elements and attributes (like `viewBox`) with mixed case are fixed up to the correct case in the tree builder.
 
@@ -2879,13 +2879,13 @@ The last bullet point is specified like this:
 >
 >   Reprocess the token according to the rules given in the section corresponding to the current insertion mode in HTML content.
 
-This changed in 2021: the breakout used to not apply in the fragment case, e.g., for `innerHTML` on an `svg` element, and that exception was [removed to match Chromium and WebKit](https://github.com/whatwg/html/commit/f690ad909ddc97ea3ff50740c270396cbe676261). The `</br>` and `</p>` end tags were [added a few months later](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7).
+This changed in 2021: the breakout previously did not apply in the fragment case, e.g., for `innerHTML` on an `svg` element, and that exception was [removed to match Chromium and WebKit](https://github.com/whatwg/html/commit/f690ad909ddc97ea3ff50740c270396cbe676261). The `</br>` and `</p>` end tags were [added a few months later](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7).
 
-Note that `font` is handled differently depending on its attributes. SVG has a font element, but so does HTML. Before SVG and MathML were added to HTML, there were web pages that used "bogus" `<svg>` or `<math>` start tags and then used HTML inside and expected the HTML to be rendered like they did in contemporary browsers. In order to not regress those pages, this breakout list of tags was specified.
+Note that `font` is handled differently depending on its attributes. SVG has a `font` element, but so does HTML. Before SVG and MathML were added to HTML, there were web pages that used "bogus" `<svg>` or `<math>` start tags and then used HTML inside and expected the HTML to be rendered as it was in contemporary browsers. In order to not regress those pages, this breakout list of tags was specified.
 
 The answer to the quiz is therefore: 1 child, 1 sibling. The first `<font/>` is parsed as an SVG element, and the `<font face/>` breaks out of foreign content and creates a sibling HTML `font` element.
 
-What did the 2008 email mean by "namespace boundaries"? It said:
+The 2008 email that added SVG and MathML talked about "namespace boundaries". What did it mean? It said:
 
 > Namespace boundaries exist on the following elements: `<math>` `<mo>` `<mi>` `<ms>` `<mn>` `<mtext>`. A `<math>` element in an HTML context automatically starts a MathML subtree; the other elements in a MathML context allow HTML elements to be embedded at those points (and indeed all elements that are children of those elements, other than `<mglyph>` and `<malignmark>`, will automatically be put in the HTML namespace).
 
@@ -2969,7 +2969,7 @@ When the parser looks for an element to close, it doesn't look past these. The H
 >
 > : The following HTML elements introduce new scopes for various parts of the parsing: button, caption, html, marquee, object, table, td and th.
 
-Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from "leaking" into tables, buttons, object elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
+Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from 'leaking' into tables, buttons, object elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
 
 The other SVG and MathML elements were [added](https://github.com/whatwg/html/commit/8693e8ec6dc805d397ef54ec3a9004cd3bb95559) in September 2010, when HTML content in foreign content started to always use the "in body" rules. The commit message says it would "scope HTML in foreign lands so that we won't try to close elements cross-namespace (e.g. `<svg><p><desc><form>` won't imply a `</p>` that closes the `<p>`...; `<td>` won't close all the SVG if the SVG is in a cell)". In W3C [bug 10314](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10314), which prompted it, Ian Hickson noted that `foreignObject` was already in the list:
 
@@ -2997,7 +2997,7 @@ Compare with `<p><div>X`, where the `div` start tag closes the `p` element, and 
 
 ### The `image` parser macro
 
-A parser macro in HTML is like a macro in a text editor: a shorthand that expands to something else. The HTML standard has a single parser macro (but used to have another, see {% ref "parser", "the `isindex` parser macro" %}): an `image` start tag token is treated as an `img` start tag token by the tree builder.
+A parser macro in HTML is like a macro in a text editor: a shorthand that expands to something else. The HTML standard has a single parser macro (but used to have another, see {% ref "parser", "The `isindex` parser macro" %}): an `image` start tag token is treated as an `img` start tag token by the tree builder.
 
 > A start tag whose tag name is "image"
 >
@@ -3009,7 +3009,7 @@ It says "Don't ask", and so evelynn was apparently obliged to ask on X:
 >
 > [https://developer.mozilla.org/en-US/docs/Web/HTML/Element/image](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/image)
 
-[According to Sam Sneddon](https://x.com/gsnedders/status/1431018142210330625), this parser macro dates back to (at least) Mosiac:
+[According to Sam Sneddon](https://x.com/gsnedders/status/1431018142210330625), this parser macro dates back to (at least) Mosaic:
 
 > As far as I'm aware, it's not even that. It was "img" from Mosaic's first implementation in 1993. "image" I believe existed as an alias due to developers getting confused why "image" didn't work.
 
@@ -3071,28 +3071,28 @@ The "...text..." depended on the user's preferred language, per spec:
 
 > The two streams of character tokens together should, together with the `input` element, express the equivalent of "This is a searchable index. Insert your search keywords here: (input field)" in the user's preferred language.
 
-The "...attributes..." part was all the attributes from the "isindex" token, except with the "name" attribute set to the value "isindex" (ignoring any explicit "name" attribute).
+The "...attributes..." part was all the attributes from the `isindex` token, except with the `name` attribute set to the value "isindex" (ignoring any explicit `name` attribute).
 
-Internet Explorer and Opera implemented `isindex` as a parser macro already, while Firefox and Safari treated it more like its own element, like a widget. One practical difference is that `document.createElement('isindex')` created an unknown element in Internet Explorer and Opera (and per spec), but worked in Firefox and Safari (before their HTML parser rewrites).
+Internet Explorer and Opera implemented `isindex` as a parser macro already, while Firefox and Safari treated it more like its own element, a widget. One practical difference is that `document.createElement('isindex')` created an unknown element in Internet Explorer and Opera (and per spec), but worked in Firefox and Safari (before their HTML parser rewrites).
 
-The standard was then tweaked a few times to [support the `action` and `prompt` attributes](https://github.com/whatwg/html/commit/6b777fcdfda3412b4eb54dced551df732f962bb7), [remove the `<p>` from the macro](https://github.com/whatwg/html/commit/493eabd4d012e4269f0cb991b645ced97deecab0), [change the default label text](https://github.com/whatwg/html/commit/2ddd75fbb1430b1584bab38c0a8fe03d31790f0e), until ultimately in 2016, [`isindex` support was removed altogether](https://github.com/whatwg/html/commit/5c44abc734eb483f9a7ec79da5844d2fe63d9c3b).
+The standard was then tweaked a few times to [support the `action` and `prompt` attributes](https://github.com/whatwg/html/commit/6b777fcdfda3412b4eb54dced551df732f962bb7), [remove the `<p>` from the macro](https://github.com/whatwg/html/commit/493eabd4d012e4269f0cb991b645ced97deecab0), and [change the default label text](https://github.com/whatwg/html/commit/2ddd75fbb1430b1584bab38c0a8fe03d31790f0e), until ultimately, in 2016, [`isindex` support was removed altogether](https://github.com/whatwg/html/commit/5c44abc734eb483f9a7ec79da5844d2fe63d9c3b).
 
 [Chromium removed `isindex` in 2014](https://groups.google.com/a/chromium.org/g/blink-dev/c/14q_I06gwg8/m/0a3JI0kjbC0J), and [EdgeHTML had also removed it before the spec change](https://github.com/whatwg/html/issues/1088). [WebKit removed it in 2016](https://bugs.webkit.org/show_bug.cgi?id=7139#c12), and [Gecko in 2017](https://bugzilla.mozilla.org/show_bug.cgi?id=1266495#c24).
 
-The motivation for the removal is for security -- the [blink-dev thread](https://groups.google.com/a/chromium.org/g/blink-dev/c/14q_I06gwg8/m/0a3JI0kjbC0J) points to [this XSS vector](https://www.thespanner.co.uk/2008/08/26/new-xss-vector/).
+The motivation for the removal was security: the [blink-dev thread](https://groups.google.com/a/chromium.org/g/blink-dev/c/14q_I06gwg8/m/0a3JI0kjbC0J) points to [this XSS vector](https://www.thespanner.co.uk/2008/08/26/new-xss-vector/).
 
 > ```html
 > <isindex type=image src=1 onerror=alert(1)>
 > ```
 > Because IE treats the isindex element (a very old html element) as a input tag you can specify the same attributes and execute javascript.
 
-Similarly, you could use `<isindex action="javascript:...">` or `<isindex formaction="javascript:...">` or other variants. Today, now that `isindex` parses as an unknown element, the `isindex`-specific XSS variants don't work.
+Similarly, you could use `<isindex action="javascript:...">` or `<isindex formaction="javascript:...">` or other variants. Now that `isindex` parses as an unknown element, the `isindex`-specific XSS variants don't work.
 
 ### The `menuitem` element
 
 In 2012, the `menu` element was [revamped](https://github.com/whatwg/html/commit/9e2e25f4ae90969a7c64e0763c98548a35b50af8) for context menus, and the `menuitem` element replaced the `command` element. Like `command`, `menuitem` was a void element, with its label in a `label` attribute.
 
-Firefox, which supported context menus with `menuitem`, never parsed it as a void element; it parsed it like an unknown element. When Samsung implemented the context menu feature in Chromium with void parsing, two pages were [reported](https://lists.w3.org/Archives/Public/public-whatwg-archive/2014Nov/0143.html) to break because they used `<menuitem>Some markup</menuitem>`: a page in Apple's developer documentation ([crbug.com/412945](https://issues.chromium.org/issues/40383880)), and the context menu in Chrome OS's own Files app ([crbug.com/434240](https://issues.chromium.org/issues/40382714)), which used a library that turned `menu` and `menuitem` elements into menus. Chromium fixed the Files app by [renaming](https://chromium.googlesource.com/chromium/src.git/+/240411124b87a89b239b8783aaafdb478155e0c1) its elements to `cr-menu` and `cr-menu-item`, "to avoid conflicts with native features." I [looked](https://lists.w3.org/Archives/Public/public-whatwg-archive/2014Dec/0028.html) at HTTP Archive data: of 10,101 pages that used `<menuitem>`, none had non-whitespace content in it, so it seemed possible to keep it void. In 2015, Tab Atkins [pointed](https://lists.w3.org/Archives/Public/public-whatwg-archive/2015Oct/0006.html) to the Apple page again, which he thought was "a coincidental name collision; that is, it looks like they're intentionally unknown elements that happen to be named `<menu>`/`<menuitem>`".
+Firefox, which supported context menus with `menuitem`, never parsed it as a void element; it parsed it like an unknown element. When Samsung implemented the context menu feature in Chromium with void parsing, two pages were [reported](https://lists.w3.org/Archives/Public/public-whatwg-archive/2014Nov/0143.html) to break because they used `<menuitem>Some markup</menuitem>`: a page in Apple's developer documentation ([crbug.com/412945](https://issues.chromium.org/issues/40383880)), and the context menu in Chrome OS's own Files app ([crbug.com/434240](https://issues.chromium.org/issues/40382714)), which used a library that turned `menu` and `menuitem` elements into menus. Chromium fixed the Files app by [renaming](https://chromium.googlesource.com/chromium/src.git/+/240411124b87a89b239b8783aaafdb478155e0c1) its elements to `cr-menu` and `cr-menu-item`, "to avoid conflicts with native features." I [looked](https://lists.w3.org/Archives/Public/public-whatwg-archive/2014Dec/0028.html) at HTTP Archive data: of 10,101 pages that used `<menuitem>`, none had non-whitespace content in them, so it seemed possible to keep it void. In 2015, Tab Atkins [pointed](https://lists.w3.org/Archives/Public/public-whatwg-archive/2015Oct/0006.html) to the Apple page again, which he thought was "a coincidental name collision; that is, it looks like they're intentionally unknown elements that happen to be named `<menu>`/`<menuitem>`".
 
 So, in 2016, `menuitem` was [changed](https://github.com/whatwg/html/pull/907) to not be void and to parse more like `option`, so that it could contain its label as text: a `menuitem`, `hr`, or `menu` start tag closes an open `menuitem` element. No browser implemented this. By then, Henri Sivonen had a more general concern about changing the parser at all, in a [comment](https://github.com/whatwg/html/issues/2253#issuecomment-272100126) on another issue:
 

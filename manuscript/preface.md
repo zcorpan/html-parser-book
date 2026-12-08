@@ -67,7 +67,7 @@ Markup is shown like this:
 
 The first line is the root of the tree: a document, or a document fragment when the markup is parsed with, e.g., `innerHTML`. "(quirks mode)" means that the document is in quirks mode, which is the case when, e.g., the markup has no doctype (see {% ref "parser", "Determining rendering mode" %} in {% ref "parser", "Chapter 3. The HTML parser" %}). Elements are shown with their name and attributes, e.g., `img src="…"`. Elements in the SVG and MathML namespaces are labeled "(svg)" and "(math)", e.g., an SVG `svg` element is shown as "(svg) `svg`". Whitespace in text is shown with symbols, except a single space between two other characters: `␣` for a space, `⏎` for a newline, and `␉` for a tab. To try an example yourself, paste it into the [DOM viewer](https://zcorpan.github.io/domviewer/).
 
-Some sections start with a quiz that was posted on X (Twitter, at the time). Try to answer it before reading on: the answer comes after the walkthrough.
+Some sections start with a quiz that was posted on X (Twitter, at the time). Try to answer it before reading on: the answer usually comes after the walkthrough.
 
 ## Practical application
 
@@ -77,7 +77,7 @@ The following is a non-exhaustive list of things that would be good for most web
 
 * **How `</script>` works.** "`</script>`" in a script block does not always close the script. This is discussed in the {% ref "parser", "Script states" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}.
 
-* **Implied tags/omitted tags.** Some tags are optional, and some tags are implied without being optional. This explains why, for example, it's not possible to nest an `<ul>` in `<p>`. This is discussed in the {% ref "parser", "Implied tags" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}.
+* **Implied tags/omitted tags.** Some tags are optional, and some tags are implied without being optional. This explains why, for example, it's not possible to nest a `ul` element in a `p` element. This is discussed in the {% ref "parser", "Implied tags" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}.
 
 * **`document.body` being null.** A classic script without `async` or `defer` runs when the parser reaches its end tag, before the rest of the document has been parsed. So in a script in the `head`, `document.body` is null, and elements later in the document don't exist yet. {% ref "scripting", "Chapter 4. Scripting complications" %} covers what else scripts can do while the parser is running.
 
@@ -95,7 +95,7 @@ The following is a non-exhaustive list of things that would be good for most web
 
 ## About the author
 
-Simon started contributing to the WHATWG in 2005, worked at Opera Software between 2007 and 2017, then at Bocoup between 2017 and 2022, and is currently working at Mozilla as a Web Standards Engineer. He contributed to the design of some aspects of the HTML parser specification, such as how SVG in HTML works and finding a web-compatible way to tokenize `script` elements. More recently, he addressed some mutation XSS issues in the parser (`</p>` and `</br>` in SVG/MathML) and the serializer (`<` and `>` in attribute values). He edited the specification for the `picture` element from 2014 onwards and is currently an editor of the WHATWG [HTML standard](https://html.spec.whatwg.org/) and the WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/). He is @zcorpan on [X](https://x.com/zcorpan), on [Bluesky](https://bsky.app/profile/zcorpan.bsky.social), and in [the fediverse](https://mastodon.social/@zcorpan).
+Simon started contributing to the WHATWG in 2005, worked at Opera Software between 2007 and 2017, then at Bocoup between 2017 and 2022, and is currently working at Mozilla as a Web Standards Engineer. He contributed to the design of some aspects of the HTML parser specification, such as how SVG in HTML works and how to tokenize `script` elements in a web-compatible way. More recently, he addressed some mutation XSS issues in the parser (`</p>` and `</br>` in SVG/MathML) and the serializer (`<` and `>` in attribute values). He edited the specification for the `picture` element from 2014 onwards and is currently an editor of the WHATWG [HTML standard](https://html.spec.whatwg.org/) and the WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/). He is @zcorpan on [X](https://x.com/zcorpan), on [Bluesky](https://bsky.app/profile/zcorpan.bsky.social), and in [the fediverse](https://mastodon.social/@zcorpan).
 
 ## Acknowledgements
 
@@ -111,7 +111,7 @@ The font used on the front cover is [Archistico](https://www.fontsquirrel.com/fo
 
 > You can use the font for commercial purposes, but not sell it! Every once in a comment on the page would be nice.
 
-This book contains quotes from the [WHATWG HTML Standard](https://html.spec.whatwg.org/multipage/), and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which has the following copyright and license:
+This book contains quotes from the [WHATWG HTML standard](https://html.spec.whatwg.org/multipage/), and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which has the following copyright and license:
 
 > Copyright © WHATWG (Apple, Google, Mozilla, Microsoft). This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). To the extent portions of it are incorporated into source code, such portions in the source code are licensed under the [BSD 3-Clause License](https://opensource.org/licenses/BSD-3-Clause) instead.
 
@@ -129,7 +129,7 @@ Thanks to Marcos Caceres, Sam Sneddon, Taylor Hunt, Mike Smith, Anne van Kestere
 
 Thanks to Jens Oliver Meiert for contributing fixes for this book.
 
-Thanks to everyone who bought this book on [Leanpub](https://leanpub.com/html-parser-book/) while it was half-finished, for about eight years, and to everyone who has shared or recommended it.
+Thanks to everyone who bought this book on [Leanpub](https://leanpub.com/html-parser-book/) while it was half-finished for about eight years, and to everyone who has shared or recommended it.
 
 Thanks to my family, Mathilda, Selma, Levi, Amalia and Ingrid, for putting up with me staying up late to work on this book.
 
@@ -137,6 +137,6 @@ Thanks to my family, Mathilda, Selma, Levi, Amalia and Ingrid, for putting up wi
 
 The source code for this book is [available on GitHub](https://github.com/zcorpan/html-parser-book/). This book and the source code are [licensed under CC-BY-4.0](https://github.com/zcorpan/html-parser-book/blob/main/LICENSE). Feel free to report issues or submit pull requests!
 
-In the [web version of this book](https://htmlparser.info/), there is a feedback link in the bottom-right corner. You can select some text and click the feedback link to create a new issue about the selected text in the GitHub repository. The link has `accesskey="1"` so it can be activated with the keyboard — how to activate it depends on the browser and OS, see [documentation on MDN about `accesskey`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/accesskey).
+In the [web version of this book](https://htmlparser.info/), there is a feedback link in the bottom-right corner. You can select some text and click the feedback link to create a new issue about the selected text in the GitHub repository. The link has `accesskey="1"` so it can be activated with the keyboard — how to activate it depends on the browser and OS; see [documentation on MDN about `accesskey`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/accesskey).
 
 If you use X, you can follow [@htmlparserbook](https://x.com/htmlparserbook) if you want to be notified about new commits.

@@ -223,7 +223,7 @@ WebKit had the same problem ([WebKit bug 15123](https://bugs.webkit.org/show_bug
 
 > Here we are replicating the Firefox safeguard against recursive document.write( ) 's. [...] Firefox does two things - a) imposes a recursion limit of 20 on document.write( ) and b) once that limit is passed, panics all the way the call stack (rather than just returning one level.) To see why this is necessary, consider the script : `<script> var t = document.body.innerHTML; document.write(t); </script>` This will create a tree both broad and deep as the script keeps appending itself to the text. If we just return one level after the recursion limit is reached, we still allow millions of copies to duplicate (and execute). The recursion is fortunately depth-first, so as soon as we cross this limit, we panic up the callstack to prevent this situation. (IE apparently does the same thing, with a lower recursion limit.)
 
-Chrome inherited the limit from WebKit. Firefox has `#define NS_MAX_DOCUMENT_WRITE_DEPTH 20` and WebKit and Chromium have a constant set to 21, but because they count differently, the result is the same. Here's what happens with a script that writes a script that calls itself, in Firefox Nightly 163, Chrome Canary 160 and Safari Technology Preview 255:
+Chrome inherited the limit from WebKit. Firefox has `#define NS_MAX_DOCUMENT_WRITE_DEPTH 20`, and WebKit and Chromium have a constant set to 21, but because they count differently, the result is the same. Here's what happens with a script that writes a script that calls itself, in Firefox Nightly 163, Chrome Canary 160 and Safari Technology Preview 255:
 
 | | Firefox | Chrome | Safari |
 |---|---|---|---|
@@ -244,7 +244,7 @@ When the parser reaches the end tag of a classic external script without `async`
 >
 > For module scripts, if the `async` attribute is present, then the module script and all its dependencies will be fetched in parallel to parsing, and the module script will be evaluated as soon as it is available (potentially before parsing completes). Otherwise, the module script and its dependencies will be fetched in parallel to parsing and evaluated when the page has finished parsing. (The `defer` attribute has no effect on module scripts.)
 
-A script that doesn't run at its end tag has no meaningful place to write to, so the parser doesn't need to wait for it, and as we saw in the previous section, `document.write()` from it is ignored.
+A script that doesn't run at its end tag has no meaningful place to write to, so the parser doesn't need to wait for it, and as we saw in {% ref "scripting", "When `document.write()` blows the page away" %}, `document.write()` from it is ignored.
 
 A script that was inserted by another script (e.g., with `document.createElement('script')` and `appendChild()`) doesn't block the parser either. Such scripts are "async" by default, even without the `async` attribute: a `script` element has a _force async_ flag, which is initially true, but the HTML parser sets it to false on the `script` elements it creates.
 
@@ -268,7 +268,7 @@ WebKit [added](https://github.com/WebKit/WebKit/commit/2495e8dad689d876a60a34a36
 
 > Implement speculative preloading. When a script load blocks the main parser, use a side parser to pick up more resources.
 
-The file itself is described as "HTML5 tokenization plus some glue code. Fake CSS parsing thrown in just for fun." WebKit's preload scanner (and Chromium's, which inherited it) runs its own tokenizer on the rest of the markup, but not a tree builder. It approximates the tree builder with some state, e.g., whether it is inside a `template` element, and it switches the tokenizer state for elements like `style` and `script`. The output is just a list of URLs to fetch.
+The new source file describes itself as "HTML5 tokenization plus some glue code. Fake CSS parsing thrown in just for fun." WebKit's preload scanner (and Chromium's, which inherited it) runs its own tokenizer on the rest of the markup, but not a tree builder. It approximates the tree builder with some state, e.g., whether it is inside a `template` element, and it switches the tokenizer state for elements like `style` and `script`. The output is just a list of URLs to fetch.
 
 Chromium also had a *threaded* HTML parser, which tokenized on a background thread from 2013. It was turned off by default in Chrome 96, in 2021, and the code was [deleted](https://chromium.googlesource.com/chromium/src/+/4dbb35444dafd9cf79b9a3dc5d9a44433d90ca5a) in February 2022:
 
@@ -304,7 +304,7 @@ Some consequences for authors:
 
 * **`meta charset`.** A character encoding declaration found speculatively is ignored, as the HTML standard notes: "The speculative HTML parser doesn't speculatively apply character encoding declarations in order to reduce implementation complexity."
 
-* **`template`.** URLs inside `template` elements are not fetched speculatively, since they might themselves be templates (except in declarative shadow roots).
+* **`template`.** URLs inside `template` elements are not fetched speculatively, since they might be placeholders rather than real URLs (except in declarative shadow roots).
 
 * **`sizes`.** For images, the browser has to choose an image before it knows the layout of the page, which is why `srcset` with `w` descriptors needs the `sizes` attribute (see {% ref "microsyntaxes", "Sizes" %} in {% ref "microsyntaxes", "Appendix C. Microsyntaxes" %}).
 
@@ -376,7 +376,7 @@ The HTML parser can be invoked in many ways other than loading a page. Here's an
 | `iframe srcdoc` | a document | yes | yes |
 | `document.execCommand("insertHTML")` | a fragment | no (see below) | n/a |
 
-"Scripts run" is only about `script` elements. Event handler attributes, like `<img src=x onerror=...>`, still work when the parsed nodes end up in a document with scripting enabled, whichever of these APIs was used, unless the sanitizer in `setHTML()` removed them. So "doesn't run scripts" doesn't mean "safe". The {% ref "security", "Chapter 6. Security implications" %} chapter has more on this.
+"Scripts run?" is only about `script` elements. Event handler attributes, like `<img src=x onerror=...>`, still work when the parsed nodes end up in a document with scripting enabled, whichever of these APIs was used, unless the sanitizer in `setHTML()` removed them. So "doesn't run scripts" doesn't mean "safe". {% ref "security", "Chapter 6. Security implications" %} has more on this.
 
 ### `innerHTML` and friends
 
@@ -411,7 +411,7 @@ When the parser reaches `</script>`, before running the script, the `body` eleme
             └── #text: ⏎document.head.outerHTML = '';⏎document.body.outerHTML = '';⏎
 ```
 
-The first line in the script sets `document.head.outerHTML` to the empty string. `outerHTML` is like `innerHTML` but it replaces the element with the parsed nodes. The spec for the [`outerHTML`](https://html.spec.whatwg.org/#dom-element-outerhtml) setter invokes the [fragment parsing algorithm steps](https://html.spec.whatwg.org/#fragment-parsing-algorithm-steps) on the given value, and then [replaces](https://dom.spec.whatwg.org/#concept-node-replace) the element with the parsed result.
+The first line in the script sets `document.head.outerHTML` to the empty string. `outerHTML` is like `innerHTML` but it replaces the element with the parsed nodes. The spec for the [`outerHTML`](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-outerhtml) setter invokes the [fragment parsing algorithm steps](https://html.spec.whatwg.org/multipage/parsing.html#fragment-parsing-algorithm-steps) on the given value, and then [replaces](https://dom.spec.whatwg.org/#concept-node-replace) the element with the parsed result.
 
 The fragment parsing algorithm steps then call the [HTML fragment parsing algorithm](https://html.spec.whatwg.org/multipage/parsing.html#html-fragment-parsing-algorithm), with the `html` element (the parent of the `head` element) as the context element. This will [initialize an HTML fragment parser](https://html.spec.whatwg.org/multipage/parsing.html#initialize-an-html-fragment-parser): a new instance of the HTML parser, with the state of the HTML parser as appropriate for the context element. In particular, this step:
 
@@ -423,9 +423,9 @@ The fragment parsing algorithm steps then call the [HTML fragment parsing algori
 >
 >     1. If the head element pointer is null, switch the insertion mode to "before head" and return. (fragment case)
 
-So when this parser parses the markup given (the empty string), it starts in the "before head" insertion mode. It immediately reaches EOF, so steps through the usual states and appends a `head` and a `body` element.
+So when this parser parses the markup given (the empty string), it starts in the "before head" insertion mode. It immediately reaches EOF, so it steps through the usual insertion modes and appends a `head` and a `body` element.
 
-At this point, if we were to inspect the DOM right after the `document.head.outerHTML` assignment, it looks like this:
+At this point, if we were to inspect the DOM right after the `document.head.outerHTML` assignment, it would look like this:
 
 ```dom-tree
 #document
@@ -435,7 +435,7 @@ At this point, if we were to inspect the DOM right after the `document.head.oute
     └── body
 ```
 
-The parser-created `head` has been replaced by fragment parser-created `head` and `body` elements. Now, `document.body` is no longer null, since a `body` element exists, even though the still running main parser hasn't created one yet.
+The parser-created `head` has been replaced by fragment parser-created `head` and `body` elements. Now, `document.body` is no longer null, since a `body` element exists, even though the still-running main parser hasn't created one yet.
 
 Next, the `document.body.outerHTML = ''` line does basically the same thing but for the new `body` element: replace it with new `head` and `body` elements:
 
@@ -448,7 +448,7 @@ Next, the `document.body.outerHTML = ''` line does basically the same thing but 
     └── body
 ```
 
-The first `head` didn't go away; `outerHTML` only replaces the element you call it on, not other siblings.
+The first `head` didn't go away; `outerHTML` only replaces the element you call it on, not its siblings.
 
 Now the script is done, and the main parser is allowed to continue. The insertion mode is "in head", since the `script` element was in `head`. The next token is end-of-file, so the insertion mode switches to "after head", where it inserts a `body` element and switches to "in body", and then it stops parsing.
 
@@ -505,7 +505,7 @@ The `<?marker?>` processing instruction is replaced with the `option` elements f
 
 > Let |frag| be the result of calling `createContextualFragment(value)` on the active range.
 
-`createContextualFragment()` runs scripts, so as specified, `insertHTML` should run scripts, too. But it doesn't, in any browser. They don't use `createContextualFragment()`, and they disagree with each other. For this markup:
+`createContextualFragment()` runs scripts, so as specified, `insertHTML` should run scripts, too. But it doesn't, in any browser. Browsers don't use `createContextualFragment()`, and they disagree with each other. For this markup:
 
 ```html
 <script>console.log("Hello")</script><img src="data:," onerror="console.log('error')"><noscript><p>Hi</p></noscript>
@@ -523,11 +523,11 @@ The `<?marker?>` processing instruction is replaced with the `option` elements f
 
 ## DOM manipulation
 
-Scripts can't just insert markup into the parser; they can also change the DOM while the parser is building it. The parser keeps references to elements (in the stack of open elements, the head element pointer, the form element pointer, and so on), and it doesn't look them up in the DOM again. So if a script moves or removes an element that the parser is still using, the parser keeps inserting into it, wherever it is now.
+Scripts don't just insert markup into the parser; they can also change the DOM while the parser is building it. The parser keeps references to elements (in the stack of open elements, the head element pointer, the form element pointer, and so on), and it doesn't look them up in the DOM again. So if a script moves or removes an element that the parser is still using, the parser keeps inserting into it, wherever it is now.
 
 ### Modifying the DOM during parsing
 
-Script can execute during parsing, and those scripts can modify the DOM. This can lead to some interesting effects.
+Scripts can execute during parsing, and those scripts can modify the DOM. This can lead to some interesting effects.
 
 Simple example:
 
@@ -551,7 +551,7 @@ The resulting DOM is:
 
 At least it didn't lose its head...
 
-Note that the text "Oops.", which the parser processed *after* running the script, is not in the DOM. It was inserted into the `body` element, that the script had removed.
+Note that the text "Oops.", which the parser processed *after* running the script, is not in the DOM. It was inserted into the `body` element, which the script had removed.
 
 > [\#HTMLQuiz](https://x.com/zcorpan/status/775616491379187712) what happens?
 > ```html

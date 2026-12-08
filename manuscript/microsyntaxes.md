@@ -8,7 +8,7 @@ toc: true
 ---
 # Appendix C. Microsyntaxes
 
-Microsyntaxes in HTML are technically not part of the HTML parser. Instead they are a layer above, (usually) operating on attribute values. For example, boolean attributes have a simple microsyntax, where the allowed value is either the empty string or the same as the attribute name, case-insensitively, and the processing is to ignore the value.
+Microsyntaxes in HTML are technically not part of the HTML parser. Instead, they are a layer above, usually operating on attribute values. For example, boolean attributes have a simple microsyntax, where the allowed value is either the empty string or the same as the attribute name, case-insensitively, and the processing is to ignore the value.
 
 These are thus valid:
 
@@ -24,11 +24,11 @@ This is invalid, but is treated the same as the above (the input is disabled):
 <input disabled="false">
 ```
 
-Some of the more interesting microsyntaxes are explained in this chapter.
+Some of the more interesting microsyntaxes are explained in this appendix.
 
 ## Numbers
 
-How many is `1e3`? In JavaScript, 1000. In an HTML attribute that takes an integer, like `<ol start="1e3">`, it's 1: the parser reads the digits, stops at the "e", and ignores the rest.
+How many is `1e3`? In JavaScript, 1000. In an HTML attribute that takes an integer, like `<ol start="1e3">`, it's 1: the parsing rules read the digits, stop at the "e", and ignore the rest.
 
 HTML has several kinds of numbers, and for each, a _format_ (what's valid) and _parsing rules_ (what browsers do with any value). The kinds are [signed integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#signed-integers) and [non-negative integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#non-negative-integers), [floating-point numbers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#floating-point-numbers), and [dimensions](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#percentages-and-dimensions) (percentages and lengths, with a nonzero variant). HTML also has lists of floating-point numbers (used for {% ref "microsyntaxes", "image map coordinates" %}), and lists of dimensions (used by the `cols` and `rows` attributes on `frameset`).
 
@@ -38,7 +38,7 @@ The format of a signed integer is an optional "`-`" followed by one or more ASCI
 
 ### Floating-point numbers
 
-HTML, JavaScript and CSS all have their own definitions of floating-point numbers. A [valid floating-point number](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-floating-point-number) in HTML is an optional "`-`", then digits, a "`.`" and digits, or both, then optionally an exponent ("`e`" or "`E`", an optional sign, and digits).
+HTML, JavaScript and CSS all have their own definitions of floating-point numbers. A [valid floating-point number](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#valid-floating-point-number) in HTML is an optional "`-`", then one or more digits, a "`.`" followed by one or more digits, or both, then optionally an exponent ("`e`" or "`E`", an optional sign, and digits).
 
 ```html
 1
@@ -49,7 +49,7 @@ HTML, JavaScript and CSS all have their own definitions of floating-point number
 1.9e-3
 ```
 
-The numbers with an "`e`" use so-called scientific notation, and mean the number before the "`e`" times 10 to the power of the number after the "`e`". 1.9e3 thus means 1900.
+The numbers with an "`e`" use so-called scientific notation, and mean the number before the "`e`" times 10 to the power of the number after the "`e`". `1.9e3` thus means 1900.
 
 `.5` has been valid [since 2011](https://github.com/whatwg/html/commit/b13c08b6df4f4e609cdbb28344c59bd83c787017). What isn't valid is a leading "`+`" (`+5`), and a "`.`" without a digit after it (`5.`), both of which JavaScript accepts in `Number()`. The [rules for parsing floating-point number values](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-floating-point-number-values) accept those anyway, like the integer rules accept a "`+`": they skip leading whitespace, ignore trailing garbage, and convert the result to a finite IEEE 754 double-precision value. `-0` becomes 0, and a number too large to represent, like `1e400`, is an error rather than Infinity. HTML can't represent Infinity or NaN at all. CSS can, but only inside math functions, e.g., `calc(infinity * 1px)`.
 
@@ -103,7 +103,7 @@ The processing is as follows:
 
 * For each value in the list:
 
-  * Leading garbage (anything but whitespace, comma, semicolon, ASCII digits, "." or "-") is ignored.
+  * Leading garbage (anything but whitespace, comma, semicolon, ASCII digits, "`.`" or "`-`") is ignored.
 
   * The number is parsed as a floating-point number. If that returns an error, zero is used instead.
 
@@ -125,7 +125,7 @@ Before the change, only integers were allowed: a fraction was truncated, and a s
 
 ## Responsive images
 
-In May 2012, Ian Hickson added a `srcset` attribute to the `img` element, to address the needs of being able to use images of different resolution depending on the resolution of the screen, and images of different size depending on the viewport size.
+In May 2012, Ian Hickson added a `srcset` attribute to the `img` element, to make it possible to use images of different resolutions depending on the resolution of the screen, and images of different sizes depending on the viewport size.
 
 Separately, a group of web developers were advocating for an element-based solution instead (`picture`), similar to the markup for the `audio` and `video` elements, citing that the proposed `srcset` syntax was hard to grasp. The [Responsive Images Community Group](https://www.w3.org/community/respimg/) (RICG) was started.
 
@@ -133,7 +133,7 @@ In the end (2014), both the `picture` element and the `srcset` attribute were sp
 
 ### Srcset
 
-The format of the srcset attribute is as follows:
+The format of the `srcset` attribute is as follows:
 
 * One or more *image candidate strings*, separated by a comma.
 
@@ -191,7 +191,7 @@ The `sizes` attribute is used in conjunction with the `srcset` attribute when *w
 
 You may wonder why this attribute is needed in the first place. Can't the browser just use the layout information that is provided in the CSS to decide which image to load?
 
-To answer this question, we first need to know a bit about how browsers load web pages. When navigating to a web page, the browser will first receive the HTML, and it will subsequently fetch further resources as it finds them in the HTML. For most kinds of resources, the HTML parser will continue processing while the subresource is being fetched. So for a simple document that includes an external stylesheet and then an image, the browser will fetch both in parallel.
+To answer this question, we first need to know a bit about how browsers load web pages. When navigating to a web page, the browser will first receive the HTML, and it will subsequently fetch further resources as it finds them in the HTML. For most kinds of resources, the HTML parser will continue processing while the subresource is being fetched. So for a simple document that includes an external style sheet and then an image, the browser will fetch both in parallel.
 
 ```html
 <!doctype html>
@@ -199,7 +199,7 @@ To answer this question, we first need to know a bit about how browsers load web
 <img src=image.png alt="wow">
 ```
 
-The image load starts when the parser creates the `img` element, which is typically while `style.css` is still loading. Browsers don't render the page until the stylesheet has loaded anyway, so if the choice of image had to wait for layout, no image could start loading until about the time of the first paint, and images would show up late. The speculative parser, which fetches subresources past a `script` element that blocks the parser, makes the browser want to start image loads even earlier. When Ian Hickson [added `srcset` in May 2012](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2012-May/035855.html), he wrote:
+The image load starts when the parser creates the `img` element, which is typically while `style.css` is still loading. Browsers don't render the page until the style sheet has loaded anyway, so if the choice of image had to wait for layout, no image could start loading until about the time of the first paint, and images would show up late. The speculative parser, which fetches subresources past a `script` element that blocks the parser, makes the browser want to start image loads even earlier. When Ian Hickson [added `srcset` in May 2012](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2012-May/035855.html), he wrote:
 
 > The problem with this proposal is that user agents want to prefetch the images before they start layout. This means they don't know what the available dimensions *are*.
 >
@@ -211,7 +211,7 @@ So the `sizes` attribute has the author state the intended layout size, in terms
 <img srcset="small.jpg 640w, large.jpg 1280w" sizes="50vw" alt="wow">
 ```
 
-The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using _breakpoints_: using media queries, the page can switch to a single column layout for narrow viewports and a multiple column layout for wider viewports. To support this, the `sizes` attribute can provide several widths for different breakpoints:
+The intended layout size of an image often depends on how much space is available. In CSS, page layout can be made fluid, e.g., by using percentage widths. The layout can be further adapted to better suit different viewport sizes using _breakpoints_: using media queries, the page can switch to a single-column layout for narrow viewports and a multiple-column layout for wider viewports. To support this, the `sizes` attribute can provide several widths for different breakpoints:
 
 ```html
 <img srcset="small.jpg 640w, large.jpg 1280w" sizes="(min-width: 900px) 50vw, 100vw" alt="wow">
@@ -253,7 +253,7 @@ Some obsolete attributes take a color: `bgcolor` on `body`, tables and table cel
 
 A named color like `red`, and a `#rgb` value like `#abc`, work as in CSS. Anything else goes through the IE algorithm: it removes a leading "`#`", replaces every character that isn't a hex digit with "`0`", pads the string with zeros to a multiple of three, splits it into three equal parts for red, green and blue, and then trims the parts down to two hex digits each.
 
-A popular StackOverflow question from 2011 asks: [Why does HTML think "chucknorris" is a color?](https://stackoverflow.com/questions/8318911) Let's walk through `<font color="chucknorris">`:
+A popular Stack Overflow question from 2011 asks: [Why does HTML think "chucknorris" is a color?](https://stackoverflow.com/questions/8318911) Let's walk through `<font color="chucknorris">`:
 
 1. "`chucknorris`" isn't empty, and has no whitespace to strip.
 
@@ -277,7 +277,7 @@ A popular StackOverflow question from 2011 asks: [Why does HTML think "chucknorr
 
 So "`chucknorris`" is `#c00000`, a dark red. Similarly, `#fffffff` (one "`f`" too many) is `#fffff0`, not white, and `#ff0000ff`, which is opaque red in CSS, is `#ff00ff`, magenta. `abc` without a "`#`" is `#0a0b0c`, while `#abc` is `#aabbcc`.
 
-The behavior comes from Internet Explorer. In 2002, Mozilla [bug 121738](https://bugzilla.mozilla.org/show_bug.cgi?id=121738), ""navyblue" color converted to #0a0b0e instead of #a0b0e0", was about matching IE, and in 2005, a JavaScript version of "what IE does with unknown colour values" was [attached](https://bugzilla.mozilla.org/attachment.cgi?id=188040) to it. In July 2007, I [wrote](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-July/054400.html) to the WHATWG list with tests and an algorithm based on that attachment, and in October 2008, at Opera, I [drafted](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2008-October/058957.html) a spec for color attributes. Andy Lyttle [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2008-October/058981.html):
+The behavior comes from Internet Explorer. In 2002, Mozilla [bug 121738](https://bugzilla.mozilla.org/show_bug.cgi?id=121738), '"navyblue" color converted to #0a0b0e instead of #a0b0e0', was about matching IE, and in 2005, a JavaScript version of "what IE does with unknown colour values" was [attached](https://bugzilla.mozilla.org/attachment.cgi?id=188040) to it. In July 2007, I [wrote](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-July/054400.html) to the WHATWG list with tests and an algorithm based on that attachment, and in October 2008, at Opera, I [drafted](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2008-October/058957.html) a spec for color attributes. Andy Lyttle [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2008-October/058981.html):
 
 > Has it occurred to you that while your algorithm makes the string "foo" return an error, the string "l33tsp34k" is converted to a dark purple?
 

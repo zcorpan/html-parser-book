@@ -9,11 +9,11 @@ toc: true
 
 ![Drawing of paper tags.](/_assets/img/tags.jpg)
 
-This chapter covers the syntax of HTML, i.e. how to write HTML. This chapter is similar to the [Writing HTML documents](https://html.spec.whatwg.org/multipage/syntax.html#writing) section of the HTML standard.
+This chapter covers the syntax of HTML, i.e., how to write HTML. This chapter is similar to the [Writing HTML documents](https://html.spec.whatwg.org/multipage/syntax.html#writing) section of the HTML standard.
 
 ## The doctype
 
-The doctype is required because without a doctype, browsers use quirks mode for the document, which changes some behavior, mainly in CSS. Quirks mode was introduced by IE5 for Mac, released in 2000, in an attempt to both be compatible with the contemporary legacy and with the CSS1 specification. This approach was then copied by all browsers and has now been specified. There are now three rendering modes for HTML:
+The doctype is required because without a doctype, browsers use quirks mode for the document, which changes some behavior, mainly in CSS. Quirks mode was introduced by IE5 for Mac, released in 2000, in an attempt to be compatible both with existing content and with the CSS1 specification. This approach was then copied by all browsers and has now been specified. There are now three rendering modes for HTML:
 
 * quirks mode,
 
@@ -21,7 +21,7 @@ The doctype is required because without a doctype, browsers use quirks mode for 
 
 * no-quirks mode.
 
-[Activating Browser Modes with Doctype](https://hsivonen.fi/doctype/) by Henri Sivonen has more information on doctype switching. The WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/) specifies some of the effects of the quirks mode.
+[Activating Browser Modes with Doctype](https://hsivonen.fi/doctype/) by Henri Sivonen has more information on doctype switching. The WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/) specifies some of the effects of quirks mode.
 
 The doctype can be either:
 
@@ -78,13 +78,13 @@ The `template` element is special because its contents are parsed into a separat
 <template><img src="[[ src ]]" alt="[[ alt ]]"></template>
 ```
 
-Raw text elements, escapable raw text elements and normal elements have a start tag, some contents, and an end tag (but some elements have optional end tags, or optional start and end tags). Raw text means that the contents are treated as text instead of as markup, except for the end tag, and except that script has pretty special parsing rules (see *Script states* of the *Tokenizer*). Escapable raw text is like raw text, except that character references work.
+Raw text elements, escapable raw text elements and normal elements have a start tag, some contents, and an end tag (but some elements have optional end tags, or optional start and end tags). Raw text means that the contents are treated as text instead of as markup, except for the end tag, and except that `script` has pretty special parsing rules (see {% ref "parser", "Script states" %} in {% ref "parser", "Chapter 3. The HTML parser" %}). Escapable raw text is like raw text, except that character references work.
 
 ```html
 <title>SpiderMonkey &amp; the GC Jitters</title>
 ```
 
-Normal elements can have text (except `<` and ambiguous ampersand), character references, other elements, and comments.
+Normal elements can have text (except `<` and ambiguous ampersands), character references, other elements, and comments.
 
 The `pre` and `textarea` elements have a special rule: they may begin with a newline that will be ignored by the HTML parser. To have content that actually starts with a newline, two newlines thus have to be used. (A newline in HTML is a line feed, a carriage return, or a CRLF pair.) For example, the following is equivalent to `<pre>Use the force</pre>` (without a newline):
 
@@ -93,7 +93,7 @@ The `pre` and `textarea` elements have a special rule: they may begin with a new
 Use the force</pre>
 ```
 
-Foreign elements are slightly closer to XML in their syntax: "`/>`" works (self-closing start tag), CDATA sections work (`<![CDATA[ … ]]>`, the contents are like raw text). But note that other aspects still work like HTML; element names and attribute names are case-insensitive, and XML namespaces don't work (only some namespaced attributes work with a predefined prefix).
+Foreign elements are slightly closer to XML in their syntax: "`/>`" works (self-closing start tag), CDATA sections work (`<![CDATA[ … ]]>`, the contents are like raw text). But note that other aspects still work like HTML: element names and attribute names are case-insensitive, and XML namespaces don't work (only some namespaced attributes work with a predefined prefix).
 
 ```html
 <p>Circling the drain.
@@ -134,7 +134,7 @@ For void elements, the tag may end with either `>` or `/>`, although the slash m
 <hr/>
 ```
 
-Foreign elements (SVG and MathML) support self-closing start tags, which end with `/>` and means there are no contents and no end tag. The element name for foreign elements is case-insensitive in the HTML syntax.
+Foreign elements (SVG and MathML) support self-closing start tags, which end with `/>` and mean there are no contents and no end tag. The element name for foreign elements is case-insensitive in the HTML syntax.
 
 ```html
 <CIRCLE r="1"/>
@@ -158,25 +158,25 @@ Attributes come in a few different formats.
 
 * **Empty attribute syntax.** This is just the attribute name. The value in the DOM will be the empty string. This syntax is often used for boolean attributes, but is allowed for any attribute (provided that the empty string is an allowed value). For example:
 
-  ```
+  ```html
   <video preload>
   ```
 
-* **Unquoted attribute value syntax.** The attribute name, optionally whitespace, `=`, optionally whitespace, then the value, which can't be the empty string and is not allowed to contain whitespace or these characters: `"` `'` `=` `<` `>` and \`. If this is the last attribute and the start tag ends with `/>` (which is allowed on void elements and foreign elements), there has to be whitespace before the slash (otherwise the slash becomes part of the value). For example:
+* **Unquoted attribute value syntax.** The attribute name, optionally whitespace, `=`, optionally whitespace, then the value, which can't be the empty string and is not allowed to contain whitespace or these characters: `"` `'` `=` `<` `>` and `` ` ``. If this is the last attribute and the start tag ends with `/>` (which is allowed on void elements and foreign elements), there has to be whitespace before the slash (otherwise the slash becomes part of the value). For example:
 
-  ```
+  ```html
   <source src=bbb_sunflower_2160p_60fps_normal.mp4 />
   ```
 
 * **Single-quoted attribute value syntax.** The attribute name, optionally whitespace, `=`, optionally whitespace, `'`, the value not containing `'`, then `'`. For example:
 
-  ```
+  ```html
   <track src='big-buck-bunny.webvtt'>
   ```
 
 * **Double-quoted attribute value syntax.** The attribute name, optionally whitespace, `=`, optionally whitespace, `"`, the value not containing `"`, then `"`. For example:
 
-  ```
+  ```html
   <a href="https://peach.blender.org/download/">Download Big Buck Bunny</a>
   ```
 
@@ -188,7 +188,7 @@ All attribute values support character references. This can be particularly rele
 <a href="?title=Lone+Surrogates&amp;reg">
 ```
 
-If the ampersand was unescaped in this example, like this:
+If the ampersand were unescaped in this example, like this:
 
 ```html
 <a href="?title=Lone+Surrogates&reg">
@@ -206,7 +206,7 @@ Duplicate attributes, i.e., two attributes with the same name, are not allowed.
 <p class="cool" class="uncool">
 ```
 
-Foreign elements support the following namespaced attributes (with fixed prefixes): xlink:actuate, xlink:arcrole, xlink:href, xlink:role, xlink:show, xlink:title, xlink:type, xml:lang, xml:space, xmlns (without prefix but is a namespaced attribute), xmlns:xlink.
+Foreign elements support the following namespaced attributes (with fixed prefixes): `xlink:actuate`, `xlink:arcrole`, `xlink:href`, `xlink:role`, `xlink:show`, `xlink:title`, `xlink:type`, `xml:lang`, `xml:space`, `xmlns` (no prefix, but still a namespaced attribute), `xmlns:xlink`.
 
 ```html
 <svg xmlns="http://www.w3.org/2000/svg">
@@ -220,7 +220,7 @@ Note that in the HTML syntax, it's optional to declare the namespace.
 
 ## Optional tags
 
-Certain tags can be omitted if the resulting DOM doesn't change if they are so omitted, including "minor" changes such as where whitespace ends up or where a comment ends up. The rules for when they can be omitted are slightly convoluted, but they all follow from that principle.
+Certain tags can be omitted if omitting them doesn't change the resulting DOM, including "minor" changes such as where whitespace ends up or where a comment ends up. The rules for when they can be omitted are slightly convoluted, but they all follow from that principle.
 
 For example, consider this snippet:
 
@@ -281,23 +281,23 @@ There are three kinds of character references:
 
 * **Named character reference.** `&`, the name, `;`. There are over two thousand names to choose from. These are case-sensitive, although a few characters have character reference names in both all-lowercase and all-uppercase (e.g., `&lt;` and `&LT;`).
 
-```html
-&nbsp;
-```
+  ```html
+  &nbsp;
+  ```
 
 * **Decimal numeric character reference.** `&#`, a decimal number of a code point, `;`.
 
-```html
-&#160;
-```
+  ```html
+  &#160;
+  ```
 
 * **Hexadecimal numeric character reference.** `&#x` or `&#X`, a hexadecimal number of a code point, `;`. The hexadecimal number is case-insensitive.
 
-```html
-&#xA0;
-```
+  ```html
+  &#xA0;
+  ```
 
-HTML has a concept of an ambiguous ampersand, which is `&`, alphanumerics (a-zA-Z0-9), `;`, when this is not a known named character reference. Ambiguous ampersands are not allowed. The following is an example of an ambiguous ampersand:
+HTML has a concept of an ambiguous ampersand, which is `&`, one or more ASCII alphanumerics (a-zA-Z0-9), `;`, when this is not a known named character reference. Ambiguous ampersands are not allowed. The following is an example of an ambiguous ampersand:
 
 ```html
 I've sent a support request to AT&T; no reply, yet.
@@ -357,4 +357,4 @@ Since 2026, HTML also has processing instructions, with this format:
 
 The target consists of ASCII alphanumerics, `-`, and `_`, and has to start with an ASCII letter or `_`. The data can't contain `>`, since that ends the processing instruction, and can't end with `?`, since that would be taken as part of the `?>` ending.
 
-They look like processing instructions in XML, with some differences. In HTML, a processing instruction can end with just `>`. The target can't be `xml` or `xml-stylesheet` (case-insensitive), because those are parsed as bogus comments for compatibility with existing content (see {% ref "parser", "Processing instructions" %}).
+HTML processing instructions look like those in XML, with some differences. In HTML, a processing instruction can end with just `>`. The target can't be `xml` or `xml-stylesheet` (case-insensitive), because those are parsed as bogus comments for compatibility with existing content (see {% ref "parser", "Processing instructions" %}).

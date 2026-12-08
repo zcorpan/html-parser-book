@@ -32,9 +32,9 @@ The checker has to parse the document with scripting disabled. Checking what scr
 
 ## DTD-based validators
 
-Dan Connolly had been "encouraging folks to install and use the excellent sgmls package by James Clark" to check HTML documents against the DTD. In July 1994, he [announced](https://lists.w3.org/Archives/Public/www-html/1994Jul/0015.html) HaL's "Interactive HTML Validation Service", which he had set up with Mark Gaither: "Now, anyone with a forms-capable web browser [...] can use sgmls to validate documents and ask "is this legal?" with automated responses." The W3C [credits](https://validator.w3.org/about.html) it as the first online HTML validation service.
+Dan Connolly had been "encouraging folks to install and use the excellent sgmls package by James Clark" to check HTML documents against the DTD. In July 1994, he [announced](https://lists.w3.org/Archives/Public/www-html/1994Jul/0015.html) HaL's "Interactive HTML Validation Service", which he had set up with Mark Gaither: "Now, anyone with a forms-capable web browser [...] can use sgmls to validate documents and ask 'is this legal?' with automated responses." The W3C [credits](https://validator.w3.org/about.html) it as the first online HTML validation service.
 
-In August 1995, Gerald Oskoboiny started the "Kinder, Gentler HTML Validator", which showed the offending markup next to each error message. Its [change log](https://impressive.net/people/gerald/1996/ugweb/validate/changes.html) records that the red arrows pointing out errors were `img` elements inside `pre`, which HTML 2.0 doesn't allow, so the validator's own output was invalid. Oops. It became the W3C Markup Validation Service at validator.w3.org in December 1997, which uses James Clark's SGML parser SP (now the OpenSP version). These are _validators_ in the SGML sense: they check a document against the DTD (document type definition) that the document declares in its doctype. Nothing more, nothing less.
+In August 1995, Gerald Oskoboiny started the "Kinder, Gentler HTML Validator", which showed the offending markup next to each error message. Its [change log](https://impressive.net/people/gerald/1996/ugweb/validate/changes.html) records that the red arrows pointing out errors were `img` elements inside `pre`, which HTML 2.0 doesn't allow, so the validator's own output was invalid. Oops. In December 1997, it became the W3C Markup Validation Service at validator.w3.org, which uses James Clark's SGML parser SP (now the OpenSP version). These are _validators_ in the SGML sense: they check a document against the DTD (document type definition) that the document declares in its doctype. Nothing more, nothing less.
 
 The problem is that a DTD can't express most of what a markup language requires. In his [thesis](https://hsivonen.fi/thesis/html5-conformance-checker.html#dtd), Henri Sivonen listed the problems:
 
@@ -46,7 +46,7 @@ The problem is that a DTD can't express most of what a markup language requires.
 
 * "DTD-based validation only shows whether a document conforms to the grammar that the document declares for itself." The document can even change the grammar with declarations in the doctype's internal subset, e.g., `<!ATTLIST p foo CDATA #IMPLIED>` makes a made-up `foo` attribute valid.
 
-XML DTDs are weaker still. HTML 4.01's DTD uses an SGML _exclusion_ to say that an `a` element can't contain another `a` element: `<!ELEMENT A - - (%inline;)* -(A) -- anchor -->`. XML DTDs can't do that, so XHTML 1.0 [moved the rule to prose](https://www.w3.org/TR/xhtml1/#prohibitions): "Such prohibitions (called "exclusions") are not possible in XML." An XHTML 1.0 document with an `a` element in an `a` element was thus valid according to its DTD.
+XML DTDs are weaker still. HTML 4.01's DTD uses an SGML _exclusion_ to say that an `a` element can't contain another `a` element: `<!ELEMENT A - - (%inline;)* -(A) -- anchor -->`. XML DTDs can't do that, so XHTML 1.0 [moved the rule to prose](https://www.w3.org/TR/xhtml1/#prohibitions): "Such prohibitions (called 'exclusions') are not possible in XML." An XHTML 1.0 document with an `a` element in an `a` element was thus valid according to its DTD.
 
 The WHATWG HTML standard never had a DTD, and it [says](https://html.spec.whatwg.org/multipage/infrastructure.html#conformance-checkers):
 
@@ -80,7 +80,7 @@ The checker is built in layers:
 
 4. **Everything else.** The thesis used Schematron for constraints that a grammar can't express well, but these were [replaced with Java](https://github.com/validator/validator/commit/3cf607bc9d9810e7d25e24b9dcf9398afee53704) in 2008. Other checks are also code, e.g., the table integrity checker, which checks that table cells don't overlap (a [table model error](https://html.spec.whatwg.org/multipage/tables.html#table-model-error) in the spec).
 
-Some checks need a human. The thesis said "a machine cannot check if the document outline produced by the HTML5 outline algorithm makes sense. However, a machine could generate the outline and show it to the human user for review." The checker can show the outline, and an image report that lists images with their alternative text.
+Some checks need a human. The thesis said "a machine cannot check if the document outline produced by the HTML5 outline algorithm makes sense. However, a machine could generate the outline and show it to the human user for review." The checker can show a heading outline, and an image report that lists images with their alternative text.
 
 The W3C [started using](https://www.w3.org/blog/2008/w3c-validator-now-with-html5/) Validator.nu as the engine for its experimental support for the new spec in 2008, and launched the Nu checker at [validator.w3.org/nu](https://validator.w3.org/nu/) in [2012](https://www.w3.org/news/2012/w3c-launches-new-markup-validation-service/). Mike Smith maintains it. It's also available as `vnu.jar` and other downloads from the [validator/validator](https://github.com/validator/validator) repository, which is how I ran it for the next section.
 
@@ -118,7 +118,7 @@ The spec's line between what a machine can check and what needs a human was draw
 
 Which parse errors are the most common? To find out, I ran the Nu Html Checker (version 26.11.28) over the home pages of the 10,000 most popular websites, as crawled by [HTTP Archive](https://httparchive.org/) in October 2026: 5,982 pages for desktop and 7,184 for mobile. I filtered for the messages that come from the Validator.nu HTML parser and normalized them by replacing variable parts with "X", then counted a particular error for a given page only once. The [data and scripts](https://github.com/zcorpan/parse-errors-study) are available.
 
-About half of the pages (50.3% on desktop, 49.8% on mobile) have at least one parse error. Almost all of them (94.8% and 93.8%) have at least one conformance error of some kind, but parse errors are only 8.0% (desktop) and 6.8% (mobile) of the error messages. The rest are about things like content models (a `div` in a `span`), attributes that are not allowed on an element, duplicate IDs, and `img` elements without an `alt` attribute.
+About half of the pages (50.3% on desktop, 49.8% on mobile) have at least one parse error. Almost all pages (94.8% and 93.8%) have at least one conformance error of some kind, but parse errors are only 8.0% (desktop) and 6.8% (mobile) of the error messages. The rest are about things like content models (a `div` in a `span`), attributes that are not allowed on an element, duplicate IDs, and `img` elements without an `alt` attribute.
 
 The table below gives the share of mobile pages with each parse error. Desktop is within a percentage point for every row.
 
@@ -158,11 +158,11 @@ The other common way to end the `head` early is the `noscript` element. Most of 
 
 With scripting disabled, the parser is in the *in head noscript* insertion mode, where an `img` start tag is a parse error that pops the `noscript` element, and then the `img` start tag also ends the `head` element. The `</noscript>` end tag (a stray end tag on 382 mobile pages) and the `</head>` end tag are then ignored.
 
-The error "No space between attributes." is pretty harmless. In fact it was conforming in HTML4 to omit space between attributes (when they use single or double quotes).
+The error "No space between attributes." is pretty harmless. In fact, it was conforming in HTML4 to omit the space between attributes (when they use single or double quotes).
 
-"Duplicate attribute "X"." is pretty high in the list. Only the first attribute is used, subsequent attributes with the same name are ignored. The most common duplicate is `class`, so an author who wanted both classes gets only the first one.
+'Duplicate attribute "X".' is pretty high in the list. Only the first attribute is used; subsequent attributes with the same name are ignored. The most common duplicate is `class`, so an author who wanted both classes gets only the first one.
 
-"Quote "X" in attribute name. Probable cause: Matching quote missing somewhere earlier." means that the author likely somehow messed up quoting around attribute values.
+'Quote "X" in attribute name. Probable cause: Matching quote missing somewhere earlier.' means that the author likely somehow messed up quoting around attribute values.
 
 'Self-closing syntax ("`/>`") used on a non-void HTML element. Ignoring the slash and treating as a start tag.' means that "`/>`" was incorrectly used on a regular HTML element, which is not supported. It might help to avoid using "`/>`" syntax altogether in HTML (except for SVG and MathML).
 
