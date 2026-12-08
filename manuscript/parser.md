@@ -183,6 +183,8 @@ The tokenizer always starts in the *data state*, which is defined as follows:
 >
 > : Emit the current input character as a character token.
 
+The *character reference state* handles things like `&amp;` (see {% ref "parser", "Character references" %}). Character references work both in text and in attribute values, so the _return state_ remembers which state to go back to afterwards.
+
 The next input character is the "`<`", which switches the tokenizer to the *tag open state*:
 
 > Consume the next input character:
@@ -210,6 +212,8 @@ The next input character is the "`<`", which switches the tokenizer to the *tag 
 > Anything else
 >
 > : This is an invalid-first-character-of-tag-name parse error. Emit a U+003C LESS-THAN SIGN character token. Reconsume in the data state.
+
+To _reconsume_ means to switch to another state without moving on to the next input character, so that the same character is consumed again in the new state. The _temporary buffer_ is a string that some states use to remember characters they have consumed, here for the target of a processing instruction (see {% ref "parser", "Processing instructions" %}).
 
 The input so far is "`<p`", and the "`p`" falls into the *ASCII alpha* clause. At this point a start tag token is created (but not yet emitted), and then the "`p`" is reconsumed in the *tag name state*:
 
@@ -438,6 +442,8 @@ Now consider if Sam enters "\`" as the first name and "\` autofocus onfocus=aler
 <input name=first-name value=`>
 <input name=last-name value="` autofocus onfocus=alert(document.cookie) ">
 ```
+
+IE read the first "`` ` ``" as the start of a quoted value that ran to the next "`` ` ``", so the first `input` element got `autofocus` and `onfocus` attributes, and the script ran as soon as the page loaded.
 
 Oops. Yes, little gsnedders autofocus, [we call them](https://xkcd.com/327/).
 
@@ -668,6 +674,8 @@ What were browsers doing, then? They generally tried to keep it simple, with com
 <!-- Where > does this end?
 ```
 
+In those browsers, the first comment ends at the "`-->`" as usual. The second comment has no "`-->`", so when the browser reached the end of the input, it went back and ended the comment at the "`>`" after "Where", and " does this end?" became text. The HTML standard instead ends the second comment at the end of the input, so the rest of the document is part of the comment.
+
 Reparsing is something that was carefully avoided in the standard. Apart from being a problem for streaming parsers, it also presents a [security issue](https://lists.w3.org/Archives/Public/public-whatwg-archive/2006Jan/0207.html):
 
 > On Mon, 23 Jan 2006, Lachlan Hunt wrote:
@@ -874,13 +882,15 @@ Using the `PUBLIC` or `SYSTEM` keywords but omitting the strings will set the *f
 
 ### CDATA sections
 
-CDATA sections are only supported in foreign content, i.e., when the current node is an SVG or MathML element. The effect is that text between the `<![CDATA[` and `]]>` markers is treated as text rather than as markup, so you can use `&` and `<` without escaping them as character references.
+CDATA sections are only supported in foreign content, i.e., when the element that the parser is inserting into (the *current node*, see {% ref "parser", "Tree construction" %}) is an SVG or MathML element. The effect is that text between the `<![CDATA[` and `]]>` markers is treated as text rather than as markup, so you can use `&` and `<` without escaping them as character references.
 
 The *markup declaration open state* says:
 
 > Case-sensitive match for the string "[CDATA[" (the five uppercase letters "CDATA" with a U+005B LEFT SQUARE BRACKET character before and after)
 >
 > : Consume those characters. If there is an adjusted current node and it is not an element in the HTML namespace, then switch to the CDATA section state. Otherwise, this is a cdata-in-html-content parse error. Create a comment token whose data is the "[CDATA[" string. Switch to the bogus comment state.
+
+The *adjusted current node* is the current node, except when parsing a fragment (e.g., with `innerHTML`) and only the root `html` element is open; then it's the context element, i.e., the element whose `innerHTML` is being set. So `svgElement.innerHTML = "<![CDATA[x]]>"` gives a text node.
 
 So in HTML content, it ends up as a comment instead.
 
@@ -1276,7 +1286,7 @@ The `div` start tag token is handled by the "before html" insertion mode as foll
 >
 >   Switch the insertion mode to "before head", then reprocess the token.
 
-Notice the reference to the _stack of open elements_. This stack is used throughout the tree builder, for example when handling an end tag token. When an element is inserted, it is also added to the stack of open elements.
+Notice the reference to the _stack of open elements_. This stack is used throughout the tree builder, for example when handling an end tag token. When an element is inserted, it is also added to the stack of open elements. The element at the end of the stack, i.e., the most recently inserted element that is still open, is the _current node_, which is usually where the next node is inserted. (The spec calls it the "bottommost" element, since it puts the `html` element at the top of the stack.)
 
 We then switch the insertion mode to "before head" and process the same token again. That insertion mode will insert a `head` element and switch to "in head" and reprocess the token. That insertion mode will pop the `head` element off the stack of open elements, switch to "after head", and again reprocess the same `div` start tag token. *That* insertion mode will insert a `body` element, switch to "in body", and, you guessed it, reprocess the token.
 
@@ -1298,7 +1308,7 @@ The "in body" insertion mode is the mode that handles most of the tags in a typi
 >
 >   Insert an HTML element for the token.
 
-The stack of open elements has just `html` and `body`, so there's no `p` element to close. (We'll discuss the details of this in the {% ref "parser", "Implied tags" %} section.)
+The stack of open elements has just `html` and `body`, so there's no `p` element to close. (We'll discuss what "in button scope" means, and why a `div` start tag closes an open `p` element, in the {% ref "parser", "Implied tags" %} section.)
 
 "Insert an HTML element" will insert a `div` element, and push it to the stack of open elements. The stack is now: `html`, `body`, `div`. The DOM is:
 
@@ -1691,7 +1701,7 @@ Let's see.
 >
 >   Otherwise: [...]
 
-|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the _current node_ (the bottommost element in the stack of open elements) is the `div`, not |node|. The stack of open elements is:
+|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the current node is the `div`, not |node|. The stack of open elements is:
 
 * `html`
 
@@ -2416,7 +2426,9 @@ The `br` end tag is treated as a `br` start tag. This is handled from the "befor
         └── br
 ```
 
-Many start tags imply a `p` end tag before them. If there's a `p` element "in button scope", i.e., on the stack of open elements without a `button`, `table` or certain other elements in between, then start tags like `div`, `ul`, `h1` and `table` (except in quirks mode, see {% ref "parser", "The last of the parsing quirks" %}) close it first. That's why a `ul` element can't be nested in a `p` element:
+Many start tags imply a `p` end tag before them, if there's a `p` element *in button scope*. To find out whether an element is *in scope*, the parser walks the stack of open elements from the current node toward the `html` element, and gives up if it reaches one of a list of elements, like `table`, `td`, `template` and `html` (the full list is in {% ref "parser", "The foreign lands: SVG and MathML" %}). *Button scope* also gives up at a `button` element. So a `p` element outside a `button` element is not in button scope while the parser is inside the `button`.
+
+If there's a `p` element in button scope, start tags like `div`, `ul`, `h1` and `table` (except in quirks mode, see {% ref "parser", "The last of the parsing quirks" %}) close it first. That's why a `ul` element can't be nested in a `p` element:
 
 ```html
 <!DOCTYPE html><p>Shopping list:<ul><li>Milk</ul></p>
@@ -2742,7 +2754,7 @@ Up to and including the "`X`", nothing surprising happens. The `p` element is in
                 └── #text: X
 ```
 
-When seeing the `em` end tag, the AAA kicks in. It will move the `p` to the `body`, insert a new `em` element into the `p` (taking over the `p`'s children), and then close the `em` element. The resulting DOM is thus:
+When seeing the `em` end tag, the AAA kicks in. The `em` element is the _formatting element_: the element in the list of active formatting elements that the end tag is for. The _furthest block_ is the first element after the formatting element in the stack of open elements that is in the _special_ category, a list of elements in the spec that includes elements like `address`, `div`, `p`, `table`, `td` and `ul`, but not formatting elements like `b` and `em`, or unknown elements. Here, the furthest block is the `p` element. The AAA moves the furthest block to the formatting element's parent, the `body`, creates a new `em` element in the furthest block that takes over its children, and then closes the original `em` element. The resulting DOM is thus:
 
 ```dom-tree
 #document
@@ -2791,7 +2803,7 @@ So a `b` end tag in a table cell can't close a `b` element that was opened outsi
 <b><table><td>X</b>Y</table>Z
 ```
 
-The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is in the *special* category (elements like `td`, `p` and `div` that an unmatched end tag can't close past). "`Y`" ends up in the `td`, and "`Z`", after the table, is still in the `b`:
+The formatting element is only looked for after the last marker in the list, which is the `td`'s marker, so there is no such element. The `</b>` end tag is then handled like any other end tag, which ignores it, since the `td` is a special element (see {% ref "parser", "Adoption agency algorithm" %}). "`Y`" ends up in the `td`, and "`Z`", after the table, is still in the `b`:
 
 ```dom-tree
 #document (quirks mode)
