@@ -147,7 +147,7 @@ In September 2019, Michał Bentkowski [found](http://web.archive.org/web/2020122
 <svg></p><style><a id="</style><img src=1 onerror=alert(1)>">
 ```
 
-At the time, an end tag in foreign content was handled by the "in body" insertion mode, and "in body" handles a stray `</p>` end tag by inserting an empty `p` element. So in Chrome 77, as Bentkowski put it, "`<svg></p>` was rewritten to `<svg><p></p></svg>` by the browser". The `p` element was inserted *inside* the `svg` element, so the `style` element after it was an SVG `style` element, with an SVG `a` element as its child:
+At the time, a `</p>` end tag in foreign content was handled by the "in body" insertion mode, and "in body" handles a stray `</p>` end tag by inserting an empty `p` element. So in Chrome 77, as Bentkowski put it, "`<svg></p>` was rewritten to `<svg><p></p></svg>` by the browser". The `p` element was inserted *inside* the `svg` element, so the `style` element after it was an SVG `style` element, with an SVG `a` element as its child:
 
 ```dom-tree
 #document (quirks mode)
@@ -399,7 +399,7 @@ So this markup, anywhere in the page, adds an `id` attribute to the root `html` 
 
 The `html` element comes before every other element in tree order, so `getElementById()` now returns it, and its `innerText` is the visible text of the whole page. The same works with a `body` start tag, and inside SVG, too: `body` is in the list of tags that break out of foreign content, so `<svg><body id=cdnDomain>` reaches "in body" and is hoisted. `html` isn't in that list, so in SVG it needs an HTML integration point first, like `<svg><foreignObject><html id=cdnDomain>`. And it's not just `id`: any attribute is hoisted, so `<body class=x>` makes `document.querySelector('.x')` return the `body` element.
 
-This only happens when parsing a whole document, e.g., for markup injected on the server. In fragment parsing (`innerHTML`, and DOMPurify), the hoisted attributes end up on an element that is not part of the result, so they disappear.
+This only happens when parsing a whole document, e.g., for markup injected on the server. In fragment parsing (`innerHTML`), and in DOMPurify, which returns only the `body` element's contents, the hoisted attributes end up on an element that is not part of the result, so they disappear.
 
 ## XML is not HTML
 
@@ -411,7 +411,7 @@ Some applications sanitize content as XML, e.g., an uploaded SVG file, and then 
 | `<!--><img src="" onerror="alert(1)"/>-->` | A comment | An empty comment (`<!-->`), then an `img` element |
 | `<![CDATA[ ><img src onerror=alert(1)> ]]>` | A CDATA section | Outside foreign content, a bogus comment ending at the first "`>`", then an `img` element |
 
-In 2024, Slonser and RyotaK [used](https://flatt.tech/research/posts/bypassing-dompurify-with-good-old-xml/) these for bypasses of DOMPurify, which can sanitize XML documents. RyotaK's first one exploited the fact that a processing instruction's `nodeName` is its target, so `<?img ><img src onerror=alert(1)>?>` contained a node named "img". DOMPurify now removes processing instructions and CDATA sections, and has a `SAFE_FOR_XML` option, on by default, which among other things removes attributes whose values contain "`-->`" or a raw text element's end tag.
+In 2024, Slonser and RyotaK [used](https://flatt.tech/research/posts/bypassing-dompurify-with-good-old-xml/) these for bypasses of DOMPurify, which can sanitize XML documents. RyotaK's first one exploited the fact that a processing instruction's `nodeName` is its target, so `<?img ><img src onerror=alert(1)>?>` contained a node named "img". DOMPurify now removes processing instructions and CDATA sections, and has a `SAFE_FOR_XML` option, on by default, which among other things removes attributes whose values contain "`-->`" or a `style` or `title` end tag.
 
 The general rule is to sanitize content as the type it will be used as. A string that is safe as XML is not necessarily safe as HTML, and processing instructions in HTML end at the first "`>`", unlike in XML.
 
@@ -511,7 +511,7 @@ The proposal, as of November 2026, is:
 
 * `textarea`, `xmp`, `iframe`, `noembed`, `noframes` and `plaintext` break out of foreign content, like `p`.
 
-* `title`, `style`, `script` and `noscript` stay SVG and MathML elements, but are parsed as RCDATA: comments and processing instructions inside them are still nodes, but the element's end tag always ends them.
+* `title`, `style`, `script` and `noscript` stay in the SVG and MathML namespaces, but are parsed as RCDATA, except that comments and processing instructions inside them are still nodes, and the element's end tag always ends them.
 
 With that, `<math><mtext><mglyph><style>` would be a MathML `style` element whose contents are text, just like an HTML `style` element's, so the nested forms case would no longer mutate.
 
@@ -557,7 +557,7 @@ This is a `script` element with the attacker's `src` attribute, an attribute nam
 
 The parser could have stopped this particular form of the attack. Where Gecko's old parser expected an attribute name, a "`<`" [ended](https://github.com/mozilla-firefox/firefox/blob/9a107e4d3d20ce6b7dea12863c01c40b01197aa6/parser/htmlparser/src/nsHTMLTokenizer.cpp#L668) the start tag, so the injected tag would have ended at the next tag's "`<`", without taking its attributes. The early drafts of the HTML standard did the same. In April 2007, I [reported](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053300.html) that IE7, Gecko, Opera and WebKit all append a "`<`" in an *unquoted attribute value* to the value, unlike the spec, and Anne van Kesteren [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053310.html) that IE also allows "`<`" in attribute and element names, which "basically means less exceptions in the tokenizer for the '<' character". Jonas Sicking [objected](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053335.html) to "`<`" in names, partly for security reasons. In June 2007, Hixie [removed](https://github.com/whatwg/html/commit/8ca655f502171ed10ef815d233fa6d426234add8) "the magic that < characters do inside tags" anyway, matching IE, and [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-June/054164.html) that "that's the advantage of having a single, well-defined tokeniser, you don't have to worry about differences in opinion."
 
-Dangling markup in general is hard for the parser to do anything about, since an unterminated attribute value is valid markup. The HTML standard has one specced defense: [since 2023](https://github.com/whatwg/html/commit/8b9a675534a481bc00359a52eeb42613d7c1c82a), a link `target` containing a newline and a "`<`" is treated as `_blank`, so it can't be used to send the rest of the page in `window.name`. Chrome also blocks resource URLs that contain both a newline and a "`<`", but that's not in any specification yet: the [spec PR](https://github.com/whatwg/html/pull/10022) is still open.
+Dangling markup in general is hard for the parser to do anything about, since an attribute value that runs on until the next quote in the page is valid markup. The HTML standard has one specced defense: [since 2023](https://github.com/whatwg/html/commit/8b9a675534a481bc00359a52eeb42613d7c1c82a), a link `target` containing a newline and a "`<`" is treated as `_blank`, so it can't be used to send the rest of the page in `window.name`. Chrome also blocks resource URLs that contain both a newline and a "`<`", but that's not in any specification yet: the [spec PR](https://github.com/whatwg/html/pull/10022) is still open.
 
 As for adoption, the [Web Almanac 2025](https://almanac.httparchive.org/en/2025/security) found CSP on 21.9% of sites, but 92% of those use `'unsafe-inline'`, which allows inline scripts.
 
@@ -574,7 +574,7 @@ element.innerHTML = policy.createHTML(userInput);
 
 So the code that can introduce XSS is limited to the policies, instead of every place that assigns to `innerHTML`. A policy named "default" is special: it's called for any plain string passed to a sink.
 
-The list of sinks for `TrustedHTML` is, in effect, a list of every way that script can reach the HTML parser: `innerHTML` and `outerHTML` on elements and shadow roots, `insertAdjacentHTML()`, `createContextualFragment()`, `setHTMLUnsafe()`, `Document.parseHTMLUnsafe()`, `DOMParser`'s `parseFromString()`, `iframe` `srcdoc`, and `document.write()`. In 2021, someone [found](https://github.com/w3c/trusted-types/issues/345) one that was missing: "Trusted Types can be bypassed using `document.execCommand` with `insertHTML` as the first parameter and the injected content as the third argument." It wasn't in the HTML standard, but it parses HTML (see {% ref "scripting", "`execCommand('insertHTML')`" %}). The execCommand specification now runs it through Trusted Types too, and Chrome, Firefox and Safari take `TrustedHTML` for it.
+The list of sinks for `TrustedHTML` is, in effect, a list of every way that script can reach the HTML parser: `innerHTML` on elements and shadow roots, `outerHTML`, `insertAdjacentHTML()`, `createContextualFragment()`, `setHTMLUnsafe()`, `Document.parseHTMLUnsafe()`, `DOMParser`'s `parseFromString()`, `iframe` `srcdoc`, and `document.write()`. In 2021, someone [found](https://github.com/w3c/trusted-types/issues/345) one that was missing: "Trusted Types can be bypassed using `document.execCommand` with `insertHTML` as the first parameter and the injected content as the third argument." It wasn't in the HTML standard, but it parses HTML (see {% ref "scripting", "`execCommand('insertHTML')`" %}). The execCommand specification now runs it through Trusted Types too, and Chrome, Firefox and Safari take `TrustedHTML` for it.
 
 Trusted Types was proposed by Google in 2017, and shipped in Chrome 83 in 2020. Other browser vendors weren't convinced at first. Maciej Stachowiak of Apple [wrote](https://github.com/mozilla/standards-positions/issues/20#issuecomment-584793239) in 2020:
 

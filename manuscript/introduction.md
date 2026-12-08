@@ -155,9 +155,9 @@ Note the extra "`>`" at the end. This is equivalent to having the "`>`" escaped 
 <link rel="stylesheet" href="style.css">&gt;
 ```
 
-Since the "`>`" (or `&gt;`) is text, and text is not allowed in `head`, this implicitly opens the `body` element (the start and end tags of `head` and `body` are optional). However, note that web browsers never supported the SHORTTAG feature, and would instead basically ignore the slash, so it has not been any problem in practice to use "`/>`" on void elements (such as `link`) in HTML.
+Since the "`>`" (or `&gt;`) is text, and text is not allowed in `head`, this implicitly opens the `body` element (the start and end tags of `head` and `body` are optional). However, note that web browsers never supported this part of the SHORTTAG feature, and would instead basically ignore the slash, so it has not been a problem in practice to use "`/>`" on void elements (such as `link`) in HTML.
 
-XML's "`/>`" syntax can be valid SGML, though. In 1997, the [Web SGML Adaptations](http://web.archive.org/web/20050215204333/http://www.y12.doe.gov:80/sgml/WG8/document/1955.htm) to the SGML standard (ISO 8879) added a separate delimiter that closes a NET-enabling start tag (NESTC), and an option (NETENABL IMMEDNET) that allows such start tags only for elements with empty content. James Clark's [comparison of SGML and XML](https://www.w3.org/TR/NOTE-sgml-xml-971215) explains:
+XML's "`/>`" syntax can be valid SGML, though. In 1997, the [Web SGML Adaptations](https://web.archive.org/web/20050215204333/http://www.y12.doe.gov:80/sgml/WG8/document/1955.htm) to the SGML standard (ISO 8879) added a separate delimiter that closes a NET-enabling start tag (NESTC), and an option (NETENABL IMMEDNET) that allows such start tags only when they are immediately followed by a null end tag. James Clark's [comparison of SGML and XML](https://www.w3.org/TR/NOTE-sgml-xml-971215) explains:
 
 > In SGML with the Web SGML Adaptations Annex, there is a separate NESTC (net-enabling start tag close) delimiter. This allows the XML `<e/>` syntax to be handled as a combination of a net-enabling start-tag `<e/` and a null end-tag `>`.
 
@@ -526,7 +526,8 @@ The following table shows when each browser shipped with a new HTML parser imple
 |-------------------|---------|--------------|
 | Firefox           | 4       | 2011-03-22   |
 | Safari            | 5.1     | 2011-07-20   |
-| Opera             | 12      | 2012-08-30   |
+| Chrome            | 7       | 2010-10-19   |
+| Opera             | 11.60   | 2011-12-06   |
 | Internet Explorer | 10      | 2012-09-04   |
 
 If you want to read the parsing algorithm in the HTML standard itself, its [How to read this specification](https://html.spec.whatwg.org/multipage/introduction.html#how-to-read-this-specification) section, which Ian Hickson (Hixie) [added](https://github.com/whatwg/html/commit/23d31b91324cdfa726805d4ec88ccd2f30eb25e7) in July 2006, has some advice:

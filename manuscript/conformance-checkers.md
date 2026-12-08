@@ -134,7 +134,7 @@ The table below gives the share of mobile pages with each parse error. Desktop i
 | 5.09%   | Bad start tag in "X" in "noscript" in "head". | `<head><noscript><img>` | `<head><noscript></noscript></head><body><img>`
 | 4.34%   | End tag for "X" seen, but there were unclosed elements. | `<div></body>` | `<div></div></body>`
 | 2.94%   | End tag "X" violates nesting rules. | `<i><p></i>` | Adoption agency algorithm
-| 2.53%   | Quote "X" in attribute name. Probable cause: Matching quote missing somewhere earlier. | `<div class=" title="">` | `<div class=" title=" "="">`
+| 2.53%   | Quote "X" in attribute name. Probable cause: Matching quote missing somewhere earlier. | `<div class=" title="x">` | `<div class=" title=" x"="">`
 | 2.53%   | Self-closing syntax ("`/>`") used on a non-void HTML element. Ignoring the slash and treating as a start tag. | `<div/>` | `<div>`
 | 2.44%   | "X" in an unquoted attribute value. Probable causes: Attributes running together or a URL query string in an unquoted attribute value. | `<a href=?x=y>` | `<a href="?x=y">`
 | 2.37%   | Start tag seen without seeing a doctype first. Expected "`<!DOCTYPE html>`". | `<html>` | Quirks mode
