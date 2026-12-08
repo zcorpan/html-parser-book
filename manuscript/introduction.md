@@ -54,7 +54,7 @@ For example, the following document:
   <title>Hello</title>
  </head>
  <body>
-  <p>Test.</p>
+  <p>This is the first example.</p>
  </body>
 </html>
 ```
@@ -74,7 +74,7 @@ For example, the following document:
     └── body
         ├── #text: ⏎␣␣
         ├── p
-        │   └── #text: Test.
+        │   └── #text: This is the first example.
         └── #text: ⏎␣⏎
 ```
 
@@ -82,7 +82,7 @@ How this works is discussed in {% ref "parser", "Chapter 3. The HTML parser" %}.
 
 Serializing HTML means to do the opposite of parsing, i.e., start with a DOM representation of a document, and turning it to a string. This is discussed in {% ref "serializing", "Chapter 5. Serializing" %}.
 
-A tool that is handy for quickly trying what DOM tree is produced for a piece of HTML markup is the [*Live DOM Viewer*](https://software.hixie.ch/utilities/js/live-dom-viewer/), which Ian Hickson created when he was writing the HTML parser specification. Give it a try!
+A tool that is handy for quickly trying what DOM tree is produced for a piece of HTML markup is the [*Live DOM Viewer*](https://software.hixie.ch/utilities/js/live-dom-viewer/). Ian Hickson created it when he was writing the HTML parser specification, and I've used it a lot over the years. More recently, I created my own [DOM viewer](https://zcorpan.github.io/domviewer/).
 
 ## History of HTML parsers
 
@@ -528,3 +528,9 @@ The following table shows when each browser shipped with a new HTML parser imple
 | Safari            | 5.1     | 2011-07-20   |
 | Opera             | 12      | 2012-08-30   |
 | Internet Explorer | 10      | 2012-09-04   |
+
+If you want to read the parsing algorithm in the HTML standard itself, its [How to read this specification](https://html.spec.whatwg.org/multipage/introduction.html#how-to-read-this-specification) section, which Ian Hickson (Hixie) [added](https://github.com/whatwg/html/commit/23d31b91324cdfa726805d4ec88ccd2f30eb25e7) in July 2006, has some advice:
+
+> This specification should be read like all other specifications. First, it should be read cover-to-cover, multiple times. Then, it should be read backwards at least once. Then it should be read by picking random sections from the contents list and following all the cross-references.
+
+This may look like a joke, but it's not. When someone [called it one](https://krijnhoetmer.github.io/irc-logs/whatwg/20100618.html#l-79) on the WHATWG IRC channel in 2010, I said I thought it wasn't, and Hixie replied: "it's one of those "it's funny because it's true" things". In 2007, in response to Anne van Kesteren asking "did you read it?", Henri Sivonen [said](https://krijnhoetmer.github.io/irc-logs/html-wg/20070405.html#l-985): "I've read it twice cover-to-cover", "I've also read random sections following cross-references", and "I'm yet to read it backwards". The spec was much shorter then, though: its source had about 150,000 words of text in April 2007, against about 650,000 as of this writing. I call reading a spec this way "Hixie-reading" it, and I think some other WHATWG old-timers might do too.
