@@ -2719,7 +2719,7 @@ The DOM will be:
                                     └── #text: Who am I?
 ```
 
-#### Adoption Agency Algorithm
+#### Adoption agency algorithm
 
 Do you recall the misnested blocks in inlines case in the {% ref "introduction", "History of HTML parsers" %} section?
 
@@ -2727,7 +2727,7 @@ Do you recall the misnested blocks in inlines case in the {% ref "introduction",
 <!DOCTYPE html><em><p>X</em>Y</p>
 ```
 
-The _Adoption Agency Algorithm_ (AAA) governs how to deal with this.
+The _adoption agency algorithm_ (AAA) governs how to deal with this.
 
 Up to and including the "`X`", nothing surprising happens. The `p` element is inserted into the `em` element.
 

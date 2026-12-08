@@ -474,7 +474,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >
 > The least worse [sic] option is probably the Safari-style on-the-fly reparenting, I think, but I'm not sure. It's the only one that fits those requirements. Is there a fifth option I'm missing?
 
-Well, it appeared that there wasn't a fifth option, as the Safari approach was what was adopted. This is called the {% ref "parser", "Adoption Agency Algorithm" %} in the HTML standard.
+Well, it appeared that there wasn't a fifth option, as the Safari approach was what was adopted. This is called the {% ref "parser", "adoption agency algorithm" %} in the HTML standard.
 
 ## The HTML parser is specified
 
