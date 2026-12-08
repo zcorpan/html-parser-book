@@ -10,11 +10,11 @@
 var tree = (function(){
   function ns(node) {
     switch (node.namespaceURI) {
-      case 'http://www.w3.org/2000/svg': return '(SVG) ';
-      case 'http://www.w3.org/1998/Math/MathML': return '(MathML) ';
-      case 'http://www.w3.org/1999/xlink': return '(XLink) ';
-      case 'http://www.w3.org/2000/xmlns/': return '(XMLNS) ';
-      case 'http://www.w3.org/XML/1998/namespace': return '(XML) ';
+      case 'http://www.w3.org/2000/svg': return 'svg ';
+      case 'http://www.w3.org/1998/Math/MathML': return 'math ';
+      case 'http://www.w3.org/1999/xlink': return 'xlink ';
+      case 'http://www.w3.org/2000/xmlns/': return 'xmlns ';
+      case 'http://www.w3.org/XML/1998/namespace': return 'xml ';
       // HTML elements or other nodes
       default: return '';
     }

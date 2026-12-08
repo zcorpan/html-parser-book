@@ -2888,11 +2888,11 @@ Why exactly those five MathML elements? They are MathML's token elements that co
 └── html
     ├── head
     └── body
-        └── (MathML) math
-            └── (MathML) mi
+        └── math math
+            └── math mi
                 ├── b
                 │   └── #text: x
-                └── (MathML) mglyph
+                └── math mglyph
 ```
 
 The integration points also show up in the list of elements for "has an element in scope":
@@ -2961,8 +2961,8 @@ So in this example, the `div` start tag doesn't close the `p` element, since the
     ├── head
     └── body
         └── p
-            └── (SVG) svg
-                └── (SVG) desc
+            └── svg svg
+                └── svg desc
                     └── div
                         └── #text: X
 ```

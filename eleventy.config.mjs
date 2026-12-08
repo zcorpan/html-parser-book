@@ -165,21 +165,18 @@ const escapeHTML = (string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// The book's namespace labels, as the DOM viewer shows them.
-const domTreeNamespaces = {
-  SVG: "svg",
-  MathML: "math",
-  XLink: "xlink",
-  XML: "xml",
-  XMLNS: "xmlns"
-};
+// Namespace labels, as the DOM viewer shows them: "svg a xlink href="#"" is
+// an SVG `a` element with an `href` attribute in the XLink namespace. A label
+// only counts when a name follows it, so `svg viewBox="..."` would be an HTML
+// `svg` element, which the parser never makes, hence the warning below.
+const domTreeName = String.raw`[^\s#"=()]+`;
+const domTreeElementRegexp = new RegExp(String.raw`^(?:(svg|math) (?=${domTreeName}(?: |$)))?(${domTreeName})(.*)$`);
+const domTreeAttributeRegexp =
+  / (?:(xlink|xml|xmlns) )?([^\s="]+)="(.*?)"(?= (?:(?:xlink|xml|xmlns) )?[^\s="]+="|$)/g;
 
 function domTreeNamespace(label) {
-  return `<span class="ns">${escapeHTML(domTreeNamespaces[label] ?? label)}</span> `;
+  return `<span class="ns">${label}</span> `;
 }
-
-const domTreeAttributeRegexp =
-  / (?:\(([A-Za-z]+)\) )?([^\s="]+)="(.*?)"(?= (?:\([A-Za-z]+\) )?[^\s="]+="|$)/g;
 
 // Returns [nodeType, inner HTML] for one tree line's label.
 function domTreeItem(label, warn) {
@@ -209,7 +206,10 @@ function domTreeItem(label, warn) {
     return [11, `<code>${match[1]}</code>${match[2] ? ` ${escapeHTML(match[2])}` : ""}`];
   }
 
-  if ((match = /^(?:\(([A-Za-z]+)\) )?([^\s#"=()]+)(.*)$/.exec(label))) {
+  if ((match = domTreeElementRegexp.exec(label))) {
+    if (!match[1] && (match[2] === "svg" || match[2] === "math")) {
+      warn(`"${label}" is an HTML element; did you mean "${match[2]} ${match[2]}"?`);
+    }
     let html = (match[1] ? domTreeNamespace(match[1]) : "") + `<code>${escapeHTML(match[2])}</code>`;
     const rest = match[3];
     let consumed = 0;
