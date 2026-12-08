@@ -165,16 +165,62 @@ const escapeHTML = (string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-// Namespace labels, as the DOM viewer shows them: "(svg) a (xlink) href="#""
-// is an SVG `a` element with an `href` attribute in the XLink namespace. The
-// label is a short name (svg, math, xlink, xml, xmlns), "null" for an element
-// in no namespace, or the namespace itself. HTML elements and attributes in no
-// namespace have none.
-const domTreeName = String.raw`[^\s#"=()]+`;
-const domTreeLabel = String.raw`\(([^()\s]+)\) `;
-const domTreeElementRegexp = new RegExp(String.raw`^(?:${domTreeLabel})?(${domTreeName})(.*)$`);
-const domTreeAttributeRegexp = new RegExp(
-  String.raw` (?:${domTreeLabel})?([^\s="()]+)="(.*?)"(?= (?:\([^()\s]+\) )?[^\s="()]+="|$)`, "g");
+// Element lines are a namespace label, the name, then the attributes:
+// "(svg) a (xlink) href="#"" is an SVG `a` element with an `href` attribute in
+// the XLink namespace. The label is a short name (svg, math, xlink, xml,
+// xmlns), "null" for an element in no namespace, or the namespace itself; HTML
+// elements and attributes in no namespace have none. A backslash escapes the
+// next character, e.g., a `)` in a label or a `"` in a value, and stays in the
+// rendered tree, like the whitespace symbols. Returns null if `label` isn't an
+// element line.
+function scanDomTreeElement(label) {
+  let i = 0;
+  const readUntil = (stops) => {
+    const start = i;
+    while (i < label.length && !stops.includes(label[i])) {
+      i += label[i] === "\\" ? 2 : 1;
+    }
+    i = Math.min(i, label.length);
+    return label.slice(start, i);
+  };
+  const readLabel = () => {
+    if (label[i] !== "(") {
+      return null;
+    }
+    const start = i++;
+    const ns = readUntil(")");
+    if (ns && label.startsWith(") ", i)) {
+      i += 2;
+      return ns;
+    }
+    i = start;
+    return null;
+  };
+
+  const ns = readLabel();
+  const name = readUntil(" ");
+  if (!name || name.startsWith("#") || name.startsWith("(")) {
+    return null;
+  }
+  const attributes = [];
+  while (i < label.length) {
+    const start = i;
+    i++;
+    const attributeNs = readLabel();
+    const attributeName = readUntil("= ");
+    if (label[start] !== " " || !attributeName || !label.startsWith('="', i)) {
+      return { ns, name, attributes, rest: label.slice(start) };
+    }
+    i += 2;
+    const value = readUntil('"');
+    if (label[i] !== '"') {
+      return { ns, name, attributes, rest: label.slice(start) };
+    }
+    i++;
+    attributes.push({ ns: attributeNs, name: attributeName, value });
+  }
+  return { ns, name, attributes, rest: "" };
+}
 
 function domTreeNamespace(label) {
   return `<span class="ns">(${escapeHTML(label)})</span> `;
@@ -208,29 +254,24 @@ function domTreeItem(label, warn) {
     return [11, `<code>${match[1]}</code>${match[2] ? ` ${escapeHTML(match[2])}` : ""}`];
   }
 
-  if ((match = domTreeElementRegexp.exec(label))) {
-    if (!match[1] && (match[2] === "svg" || match[2] === "math")) {
-      warn(`"${label}" is an HTML element; did you mean "(${match[2]}) ${match[2]}"?`);
+  const element = scanDomTreeElement(label);
+
+  if (element) {
+    if (!element.ns && (element.name === "svg" || element.name === "math")) {
+      warn(`"${label}" is an HTML element; did you mean "(${element.name}) ${element.name}"?`);
     }
-    let html = (match[1] ? domTreeNamespace(match[1]) : "") + `<code>${escapeHTML(match[2])}</code>`;
-    const rest = match[3];
-    let consumed = 0;
+    let html = (element.ns ? domTreeNamespace(element.ns) : "") + `<code>${escapeHTML(element.name)}</code>`;
 
-    for (const attribute of rest.matchAll(domTreeAttributeRegexp)) {
-      if (attribute.index !== consumed) {
-        break;
-      }
-
-      consumed = attribute.index + attribute[0].length;
+    for (const attribute of element.attributes) {
       html +=
-        ` <span class="t2">${attribute[1] ? domTreeNamespace(attribute[1]) : ""}` +
-        `<code class="attribute name">${escapeHTML(attribute[2])}</code>="` +
-        `<code class="attribute value">${escapeHTML(attribute[3])}</code>"</span>`;
+        ` <span class="t2">${attribute.ns ? domTreeNamespace(attribute.ns) : ""}` +
+        `<code class="attribute name">${escapeHTML(attribute.name)}</code>="` +
+        `<code class="attribute value">${escapeHTML(attribute.value)}</code>"</span>`;
     }
 
-    if (consumed !== rest.length) {
+    if (element.rest) {
       warn(`can't parse the attributes in "${label}"`);
-      html += escapeHTML(rest.slice(consumed));
+      html += escapeHTML(element.rest);
     }
 
     return [1, html];
