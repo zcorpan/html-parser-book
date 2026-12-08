@@ -408,7 +408,7 @@ When the parser reaches `</script>`, before running the script, the `body` eleme
 └── html
     └── head
         └── script
-            └── #text:  document.head.outerHTML = ''; document.body.outerHTML = '';
+            └── #text: ⏎document.head.outerHTML = '';⏎document.body.outerHTML = '';⏎
 ```
 
 The first line in the script sets `document.head.outerHTML` to the empty string. `outerHTML` is like `innerHTML` but it replaces the element with the parsed nodes. The spec for the [`outerHTML`](https://html.spec.whatwg.org/#dom-element-outerhtml) setter invokes the [fragment parsing algorithm steps](https://html.spec.whatwg.org/#fragment-parsing-algorithm-steps) on the given value, and then [replaces](https://dom.spec.whatwg.org/#concept-node-replace) the element with the parsed result.

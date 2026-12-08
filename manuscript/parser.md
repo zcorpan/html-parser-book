@@ -755,7 +755,7 @@ The result is a processing instruction with the target "php" and the data "echo 
 
 ```dom-tree
 #document (quirks mode)
-├── #processing-instruction php: echo 1 
+├── #processing-instruction php: echo 1␣
 └── html
     ├── head
     └── body
@@ -1218,9 +1218,9 @@ The resulting DOM is:
 └── html
     ├── head
     └── body
-        ├── #text: Before
+        ├── #text: Before⏎
         └── script
-            └── #text: <!-- document.write('<script></scr'+'ipt>'); </script> After
+            └── #text: <!--⏎document.write('<script></scr'+'ipt>');⏎</script>⏎After
 ```
 
 Since there is no actual script end tag, the script will not be executed. Executing scripts is, apart from constructing the DOM, part of the tree construction stage.
@@ -1652,10 +1652,10 @@ This results in this DOM:
     ├── head
     └── body
         ├── form
-        │   ├── #text:  A
+        │   ├── #text: ⏎␣A⏎␣
         │   └── div
-        │       └── #text:  B C
-        └── #text:  D
+        │       └── #text: ⏎␣␣B⏎␣␣⏎␣␣C⏎␣
+        └── #text: ⏎␣D⏎
 ```
 
 There's only one form element in the DOM, but otherwise the DOM is as we'd expe—wait, why is the "`D`" text node a child of `body`, and not the `form`? The "`C`" is in the same text node as the "`B`", so the `form` end tag didn't close the `div` and the `form`. What happened?
@@ -1726,9 +1726,9 @@ Huh, it didn't remove the `div`! Usually, when the parser closes an element, it 
     ├── head
     └── body
         └── form
-            ├── #text:  A
+            ├── #text: ⏎␣A⏎␣
             └── div
-                └── #text:  B C
+                └── #text: ⏎␣␣B⏎␣␣⏎␣␣C
 ```
 
 Next, we find the `div` end tag. Since the current node is a `div`, this will just pop the `div` off the stack of open elements:
@@ -1767,12 +1767,12 @@ The document's DOM, and the `template` element's *template contents* (more on th
     │       └── #document-fragment (template contents)
     │           ├── #text: ⏎␣
     │           ├── form
-    │           │   ├── #text:  A
+    │           │   ├── #text: ⏎␣␣A⏎␣␣
     │           │   ├── div
-    │           │   │   ├── #text:  B
+    │           │   │   ├── #text: ⏎␣␣␣B⏎␣␣␣
     │           │   │   ├── form
-    │           │   │   └── #text:  C
-    │           │   └── #text:  D
+    │           │   │   └── #text: ⏎␣␣␣C⏎␣␣
+    │           │   └── #text: ⏎␣␣D⏎␣
     │           └── #text: ⏎
     └── body
 ```
@@ -2507,7 +2507,7 @@ Similarly, a `table` start tag in a `table` (not in a table cell) implies a `tab
     ├── head
     └── body
         ├── h1
-        │   └── #text: What is an Open Title?
+        │   └── #text: What is an Open Title?⏎
         └── h2
             └── #text: Intentionally Left Blank
 ```
@@ -2559,10 +2559,10 @@ The "default" handling of misnested markup, which is used for unknown elements, 
     ├── head
     └── body
         ├── span
-        │   ├── #text: 20 ways to
+        │   ├── #text: 20 ways to␣
         │   └── dfn
         │       └── #text: commute
-        └── #text:  to work.
+        └── #text: ␣to work.
 ```
 
 Other elements are slightly more complicated, such as the `b`, `i`, and `a` elements, which are so-called _formatting elements_.
@@ -2602,7 +2602,7 @@ A formatting element gets reopened across other elements until it is explicitly 
     └── body
         ├── p
         │   └── i
-        │       └── #text: He's got the whole world
+        │       └── #text: He's got the whole world⏎
         └── p
             └── i
                 └── #text: in his hands
@@ -2627,22 +2627,22 @@ OK, but what is Noah doing in an HTML parser? Well, in case of a flood, he saves
     └── body
         ├── p
         │   └── i
-        │       └── #text: He's got the whole world
+        │       └── #text: He's got the whole world⏎
         ├── p
         │   └── i
         │       └── i
-        │           └── #text: in his hands
+        │           └── #text: in his hands⏎
         ├── p
         │   └── i
         │       └── i
         │           └── i
-        │               └── #text: He's got the whole wide world
+        │               └── #text: He's got the whole wide world⏎
         ├── p
         │   └── i
         │       └── i
         │           └── i
         │               └── i
-        │                   └── #text: in his hands
+        │                   └── #text: in his hands⏎
         └── p
             └── i
                 └── i

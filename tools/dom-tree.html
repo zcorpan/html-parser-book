@@ -20,6 +20,20 @@ var tree = (function(){
     }
   }
 
+  // Every ASCII whitespace character gets a symbol, except a single space
+  // between two other characters, and other C0 controls and DEL get Control
+  // Pictures. Same as the DOM viewer's `dom-tree` copy.
+  function oneLine(data) {
+    var ws = /[\t\n\f\r ]/;
+    var line = data.replace(/[\x00-\x20\x7F]/g, (ch, i) => {
+      if (ch === ' ') return i > 0 && !ws.test(data[i - 1]) && i + 1 < data.length && !ws.test(data[i + 1]) ? ' ' : '␣';
+      if (ch === '\n') return '⏎';
+      if (ch === '\x7F') return '␡';
+      return String.fromCharCode(0x2400 + ch.charCodeAt(0));
+    });
+    return line.length > 80 ? line.substring(0, 77) + '...' : line;
+  }
+
   function ser(e){
     if(e.nodeType===1){
       var s = ns(e) + e.localName;
@@ -28,9 +42,9 @@ var tree = (function(){
       }
       return s;
     } else if (e.nodeType===7) {
-      return `#processing-instruction ${e.target}: ${e.data}`;
+      return `#processing-instruction ${e.target}: ${oneLine(e.data)}`;
     } else if (e.nodeType===8) {
-      return `#comment: ${e.data}`;
+      return `#comment: ${oneLine(e.data)}`;
     } else if (e.nodeType===9) {
       return e.compatMode === 'BackCompat' ? `#document (quirks mode)` : `#document`;
     } else if (e.nodeType===10) {
@@ -41,14 +55,7 @@ var tree = (function(){
       }
       return `#document-fragment (template contents)`;
     } else if (e.nodeType===3) {
-      if (/^[\t\n\f\r ]+$/.test(e.data)) {
-        return `#text: ${e.data.replace(/[\t\n\f\r ]/g, c => ({' ': '␣', '\n': '⏎', '\t': '␉', '\r': '␍', '\f': '␌'})[c])}`;
-      }
-      var data = e.data.replace(/\s+/g, ' ').trimEnd();
-      if (data.length > 80) {
-        data = data.substring(0, 77) + '...';
-      }
-      return `#text: ${data}`;
+      return `#text: ${oneLine(e.data)}`;
     }
   }
   function makeTree(elmt, pstack, last){
