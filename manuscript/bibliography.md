@@ -15,7 +15,7 @@ toc: false
 
 [How browsers work](https://web.dev/articles/howbrowserswork)
 
-: A primer on the internals of WebKit and Gecko from 2011, with a long section on HTML parsing: the tokenizer, tree construction and insertion modes. Some of it is out of date; in particular, its examples of WebKit's error handling predate WebKit's 2010 parser that implements the spec. By Tali Garsiel and Paul Irish.
+: A primer on the internals of WebKit and Gecko, with a long section on HTML parsing: the tokenizer, tree construction and insertion modes. It was published in 2011, based on earlier research, and some of it is out of date; in particular, its examples of WebKit's error handling quote WebKit's old parser, which WebKit replaced with a parser that implements the spec in 2010. By Tali Garsiel and Paul Irish.
 
 [Browser hacking: Let's build a spec-compliant HTML parser!](https://www.youtube.com/watch?v=7ZdKlyXV2vw)
 
@@ -47,6 +47,10 @@ HTML 6 | Rubber Duck Engineering
 
 : The 2010 announcement of Gecko's parser that implements the spec, which replaced a parser from 1998 and brought inline SVG and MathML. By Henri Sivonen.
 
+[The HTML5 Parsing Algorithm](https://web.archive.org/web/20120106183546/http://www.webkit.org:80/blog/1273/the-html5-parsing-algorithm/)
+
+: The 2010 announcement of WebKit's new tokenizer and tree builder, which implement the spec's parsing algorithm. By Eric Seidel.
+
 [HTML5 Parsing in IE10](https://learn.microsoft.com/en-us/archive/blogs/ie/html5-parsing-in-ie10)
 
 : How IE10 adopted the spec's parsing algorithm in 2011, with a comparison of IE9's DOM and the spec's DOM for misnested tags. By Tony Ross.
@@ -54,6 +58,24 @@ HTML 6 | Rubber Duck Engineering
 [Ragnarök — Viking Browser With HTML5 Parser!](https://web.archive.org/web/20140919185354/https://dev.opera.com/blog/ragnarok-viking-browser-with-html5-parser/)
 
 : The first public build of Opera's parser that implements the spec, from 2011, which shipped in Opera 11.60. By Stig Halvorsen.
+
+## Doctypes and quirks
+
+[Activating Browser Modes with Doctype](https://hsivonen.fi/doctype/)
+
+: How browsers choose between quirks mode, limited-quirks mode and no-quirks mode based on the doctype. By Henri Sivonen.
+
+[The Last of the Parsing Quirks](https://hsivonen.fi/last-html-quirk/)
+
+: A 2009 blog post on the one quirks-mode difference that the HTML parser kept, `<p>` and `<table>`, with its history back to Netscape 1.1. By Henri Sivonen.
+
+## Security
+
+[mXSS Attacks: Attacking well-secured Web-Applications by using innerHTML Mutations](https://cure53.de/fp170.pdf)
+
+: The 2013 paper that named mutation-based XSS: markup that a sanitizer considers safe but that turns into something else when serialized and parsed again. By Mario Heiderich, Jörg Schwenk, Tilman Frosch, Jonas Magazinius and Edward Z. Yang.
+
+The {% ref "security", "Further reading" %} section in {% ref "security", "Chapter 6. Security implications" %} lists more.
 
 ## History of HTML
 
