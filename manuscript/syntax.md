@@ -113,7 +113,7 @@ An HTML document consists of a doctype followed by an `html` element, and there 
   <title>Key to success</title>
  </head>
  <body>
-  <p>Such like these, unless combined, are inane.</p>
+  <p>Such like these, unless combined, are inane. Omega.</p>
  </body>
 </html>
 ```
