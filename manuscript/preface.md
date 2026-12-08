@@ -11,11 +11,11 @@ toc: true
 
 ## Intended audience
 
-This is not an HTML beginner's book. The intended audience is web developers who want to gain a deeper understanding of how the HTML parser works, or the history and rationale behind certain behaviors. Some prior knowledge of HTML and the DOM is assumed. If you are going to implement your own HTML parser (awesome!), then this book will hopefully be helpful, but please implement from the [HTML standard](https://html.spec.whatwg.org/multipage/). If you contribute to a browser engine or to web standards (awesome!), then this book will hopefully be helpful. If nothing else, I hope it will at least be an interesting read.
+This is not an HTML beginner's book. It's for anyone who wants a deeper understanding of how the HTML parser works, or the history and rationale behind certain behaviors: web developers, browser implementers, people who contribute to web standards, and tinkerers who are curious about browsers or HTML. Some prior knowledge of HTML and the DOM is assumed. If you need a refresher, the HTML standard has [a quick introduction to HTML](https://html.spec.whatwg.org/multipage/introduction.html#a-quick-introduction-to-html). If you are going to implement your own HTML parser (awesome!), then this book will hopefully be helpful, but please implement from the [HTML standard](https://html.spec.whatwg.org/multipage/), and test your implementation with the shared tests (see {% ref "implementations", "The shared tests" %} in {% ref "implementations", "Appendix A. Implementations" %}). If nothing else, I hope it will at least be an interesting read.
 
 ## Definition
 
-Dictionary.com offers the following [definition](https://www.dictionary.com/browse/parse) of *parse* in the context of computers:
+Dictionary.com offers the following [definition](https://www.dictionary.com/browse/parse) of _parse_ in the context of computers:
 
 > to analyze (a string of characters) in order to associate groups of characters with the syntactic units of the underlying grammar.
 
@@ -27,9 +27,47 @@ In the context of HTML, the _HTML parser_ is responsible for the process of conv
 
 ## Scope
 
-This book covers the history of HTML parsers, how to write syntactically correct HTML, how an HTML parser works, including error handling, what can be done with the parsed DOM representation, and how to serialize it back to a string. It also covers parsing of some HTML _microsyntaxes_ (parsing of some attribute values), which are strictly speaking not part of the HTML parser, but a layer above. It further discusses implementations and conformance checkers.
+* {% ref "introduction", "Chapter 1. Introduction" %} introduces the DOM, parsing and serialization, and the history of HTML parsers up to when the HTML parser was specified.
+
+* {% ref "syntax", "Chapter 2. The HTML syntax" %} covers how to write syntactically correct HTML.
+
+* {% ref "parser", "Chapter 3. The HTML parser" %} goes through how the HTML parser works, including error handling, from detecting the character encoding to the tokenizer and tree construction.
+
+* {% ref "scripting", "Chapter 4. Scripting complications" %} covers how scripts interact with the parser: `document.write()`, blocking and speculative parsing, the scripting flag, `innerHTML` and other APIs that parse HTML, and changing the DOM while it's being parsed.
+
+* {% ref "serializing", "Chapter 5. Serializing" %} covers turning the DOM back into a string, and why parsing that string doesn't always give back the same DOM.
+
+* {% ref "security", "Chapter 6. Security implications" %} looks at the parser from an attacker's point of view: cross-site scripting, sanitizers, mutation XSS, and what the web platform offers to defend against them.
+
+* The appendices cover implementations, conformance checkers, and parsing of some HTML _microsyntaxes_ (parsing of some attribute values), followed by a bibliography.
 
 Parsing of other languages, such as XML, JavaScript, JSX (React's HTML-like syntax), or CSS, is not covered in this book. XML does come up, but only to contrast it with HTML.
+
+## Conventions
+
+Markup is shown like this:
+
+```html
+<p><img src="...">
+   <svg/>
+```
+
+...and the DOM tree that the HTML parser produces from it like this:
+
+```dom-tree
+#document (quirks mode)
+└── html
+    ├── head
+    └── body
+        └── p
+            ├── img src="..."
+            ├── #text: ⏎␣␣␣
+            └── (svg) svg
+```
+
+The first line is the root of the tree: a document, or a document fragment when the markup is parsed with, e.g., `innerHTML`. "(quirks mode)" means that the document is in quirks mode, which is the case when the markup has no doctype (see {% ref "parser", "Determining rendering mode" %} in {% ref "parser", "Chapter 3. The HTML parser" %}). Elements are shown with their name and attributes, e.g., `img src="…"`. Elements in the SVG and MathML namespaces are labeled "(svg)" and "(math)", e.g., an SVG `svg` element is shown as "(svg) `svg`". Whitespace in text is shown with symbols, except a single space between two other characters: `␣` for a space, `⏎` for a newline, and `␉` for a tab. To try an example yourself, paste it into the [DOM viewer](https://zcorpan.github.io/domviewer/).
+
+Some sections start with a quiz that was posted on X (Twitter, at the time). Try to answer it before reading on: the answer comes after the walkthrough.
 
 ## Practical application
 
@@ -41,19 +79,23 @@ The following is a non-exhaustive list of things that would be good for most web
 
 * **Implied tags/omitted tags.** Some tags are optional, and some tags are implied without being optional. This explains why, for example, it's not possible to nest an `<ul>` in `<p>`. This is discussed in the {% ref "parser", "Implied tags" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}.
 
-* **`document.body` being null.** Before the `<body>` has been parsed, `document.body` is null. See {% ref "scripting", "Chapter 4. Scripting complications" %}.
+* **`document.body` being null.** A script runs when the parser reaches its end tag, before the rest of the document has been parsed. So in a script in the `head`, `document.body` is null, and elements later in the document don't exist yet. {% ref "scripting", "Chapter 4. Scripting complications" %} covers what else scripts can do while the parser is running.
 
-* **Scripting and styling.** Knowing what the DOM will look like helps with working with the DOM with script or writing selectors in CSS. This has some overlap with implied tags. For example, `<tbody>` is implied in `<table>` even if that tag is not present.
+* **Performance.** A classic external script without `async` or `defer` blocks the parser until it has been fetched and run, and an inline script after a style sheet waits for the style sheet to load. See the {% ref "scripting", "Blocking the parser" %} section in {% ref "scripting", "Chapter 4. Scripting complications" %}.
+
+* **Scripting and styling.** Knowing what the DOM will look like helps when working with the DOM in script or writing CSS selectors. For example, the contents of a `template` element are not its children, so `document.querySelector()` doesn't find them and selectors in the page's style sheets don't match them (see {% ref "parser", "Templates" %} in {% ref "parser", "Chapter 3. The HTML parser" %}).
 
 * **Writing correct HTML.** Knowing how the parser works may give you more confidence in how to write HTML. For example, a relatively common error is to use "`/>`" syntax on a non-void HTML element (`br` is a void element, `div` is not void), although that is not supported (it will be treated as a regular start tag, ignoring the slash). See {% ref "syntax", "Chapter 2. The HTML syntax" %}.
 
-* **Security.** For example, cross-site scripting (XSS) attacks sometimes target holes in sanitizers. Such attacks may be prevented by using an HTML parser-based sanitizer. See {% ref "security", "Chapter 6. Security implications" %}.
+* **Security.** Cross-site scripting (XSS) bugs often come down to markup that is parsed differently than expected, e.g., when a sanitizer's output is parsed again and becomes something else (mutation XSS). See {% ref "security", "Chapter 6. Security implications" %}.
 
 * **Web compatibility.** The HTML parser specification is known to be compatible with HTML as it is used on the web. When Opera implemented the specified HTML parser, it eliminated [20% of its web compatibility bugs](https://web.archive.org/web/20150428053817/https://dev.opera.com/blog/opera-mini-server-upgrade/) (of any kind).
 
+* **HTML is not short for Hotmail.** Well, my wife thought it was when I first met her. In her defense, Hotmail was [originally written "HoTMaiL"](https://en.wikipedia.org/wiki/Outlook.com#Launch_of_Hotmail) to show off the letters HTML. (HTML is short for HyperText Markup Language.) Reading books like this one can maybe clear up such misconceptions.
+
 ## About the author
 
-Simon started contributing to the WHATWG in 2005, worked at Opera Software between 2007 and 2017, then at Bocoup between 2017 and 2022, and is currently working at Mozilla as a Web Standards Engineer. He contributed to the design of some aspects of the HTML parser specification, such as how SVG in HTML works and finding a web-compatible way to tokenize `script` elements. He edited the specification for the `picture` element from 2014 onwards and is currently an editor of the WHATWG [HTML standard](https://html.spec.whatwg.org/) and the WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/). He is [@zcorpan](https://x.com/zcorpan) on X and [@zcorpan@mastodon.social](https://mastodon.social/@zcorpan) in the fediverse.
+Simon started contributing to the WHATWG in 2005, worked at Opera Software between 2007 and 2017, then at Bocoup between 2017 and 2022, and is currently working at Mozilla as a Web Standards Engineer. He contributed to the design of some aspects of the HTML parser specification, such as how SVG in HTML works and finding a web-compatible way to tokenize `script` elements. More recently, he addressed some mutation XSS issues in the parser (`</p>` and `</br>` in SVG/MathML) and the serializer (`<` and `>` in attribute values). He edited the specification for the `picture` element from 2014 onwards and is currently an editor of the WHATWG [HTML standard](https://html.spec.whatwg.org/) and the WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/). He is [@zcorpan](https://x.com/zcorpan) on X and [@zcorpan@mastodon.social](https://mastodon.social/@zcorpan) in the fediverse.
 
 ## Acknowledgements
 
@@ -65,15 +107,17 @@ The [platypus sketch](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmic
 >
 > Creative Commons Attribution-ShareAlike 3.0
 
-The chapter images in this book were generated using OpenAI's ChatGPT, as allowed by their [terms of use](https://openai.com/policies/row-terms-of-use/).
-
 The font used on the front cover is [Archistico](https://www.fontsquirrel.com/fonts/archistico), by [Archistico](https://www.archistico.com/), and has the following license:
 
 > You can use the font for commercial purposes, but not sell it! Every once in a comment on the page would be nice.
 
 This book contains quotes from the [WHATWG HTML Standard](https://html.spec.whatwg.org/multipage/), and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which has the following copyright and license:
 
-> Copyright © 2018 WHATWG (Apple, Google, Mozilla, Microsoft). This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/).
+> Copyright © WHATWG (Apple, Google, Mozilla, Microsoft). This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). To the extent portions of it are incorporated into source code, such portions in the source code are licensed under the [BSD 3-Clause License](https://opensource.org/licenses/BSD-3-Clause) instead.
+
+The chapter images in this book were generated using OpenAI's ChatGPT, as allowed by their [terms of use](https://openai.com/policies/row-terms-of-use/).
+
+In 2026, I used Claude Code (mostly with Claude Opus 5.5) for research, drafting and editing. I reviewed and edited everything.
 
 Thanks to Ian Hickson and Henri Sivonen for letting me quote their emails, blog posts, etc. in this book.
 
@@ -85,9 +129,13 @@ Thanks to Marcos Caceres, Sam Sneddon, Taylor Hunt, Mike Smith, Anne van Kestere
 
 Thanks to Jens Oliver Meiert for contributing fixes for this book.
 
+Thanks to everyone who bought this book on [Leanpub](https://leanpub.com/html-parser-book/) while it was half-finished, for about eight years, and to everyone who has shared or recommended it.
+
+Thanks to my family, Mathilda, Selma, Levi, Amalia and Ingrid, for putting up with me staying up late to work on this book.
+
 ## Contribute
 
-The source code for this book is [available on GitHub](https://github.com/zcorpan/html-parser-book/). This book and the source code are [licensed under CC-BY-4.0](https://github.com/zcorpan/html-parser-book/blob/main/LICENSE). Feel free to report issues, submit pull requests, fork, etc.!
+The source code for this book is [available on GitHub](https://github.com/zcorpan/html-parser-book/). This book and the source code are [licensed under CC-BY-4.0](https://github.com/zcorpan/html-parser-book/blob/main/LICENSE). Feel free to report issues or submit pull requests!
 
 In the [web version of this book](https://htmlparser.info/), there is a feedback link in the bottom-right corner. You can select some text and click the feedback link to create a new issue about the selected text in the GitHub repository. The link has `accesskey="1"` so it can be activated with the keyboard — how to activate it depends on the browser and OS, see [documentation on MDN about `accesskey`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/accesskey).
 
