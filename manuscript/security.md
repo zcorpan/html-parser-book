@@ -443,13 +443,13 @@ So for untrusted SVG, roughly from most to least isolated:
 
 ## Escaping `<` and `>` in attributes
 
-Several of the cases above relied on the fact that `<` and `>` were not escaped in attribute values when serializing. That was my doing. In 2008, all browsers except IE escaped them, and the spec was changed based on my feedback, citing a single page that was broken in Opera but worked in IE (see {% ref "serializing", "`<` and `>` in attribute values" %}).
+Several of the cases above relied on the fact that `<` and `>` were not escaped in attribute values when serializing. That was my doing. In 2008, all browsers except IE escaped them, and the spec was changed based on my feedback, citing a single page that was broken in Opera but worked in IE. {% ref "serializing", "`<` and `>` in attribute values" %} in {% ref "serializing", "Chapter 5. Serializing" %} has that history, and when the escaping came back and shipped in browsers.
 
-In 2020, after a Twitter exchange with me, Michał Bentkowski [filed](https://github.com/whatwg/html/issues/6235) an issue to change it back: "I think we should change the rules of escaping a string in attribute mode, and also escape `<` and `>` to `&lt;` and `&gt;` respectively." I opened a pull request in 2021, and it [landed](https://github.com/whatwg/html/commit/e21bd3b4a94bfdbc23d863128e0b207be9821a0f) in May 2025:
+Michał Bentkowski's [issue](https://github.com/whatwg/html/issues/6235) from 2020 said: "I think we should change the rules of escaping a string in attribute mode, and also escape `<` and `>` to `&lt;` and `&gt;` respectively." The [commit](https://github.com/whatwg/html/commit/e21bd3b4a94bfdbc23d863128e0b207be9821a0f) that changed the spec in May 2025 says:
 
 > Avoid a class of XSS attacks where markup goes through a lossy parse-serialize-parse roundtrip and the original attribute value is parsed in the data state.
 
-It shipped in Firefox 139 in May 2025, in Chrome 138 in June 2025, and in Safari 26 in September 2025. Bentkowski [wrote](https://bughunters.google.com/blog/5038742869770240/escaping-and-in-attributes-how-it-helps-protect-against-mutation-xss) about it on Google's Bug Hunters blog: "This change will block all mXSS vectors which depend on creating new tags because of unescaped `<` and `>` characters in attributes. We have already received feedback that this change successfully prevented a critical vulnerability in a real-world application!" But does it prevent all mXSS?
+Bentkowski [wrote](https://bughunters.google.com/blog/5038742869770240/escaping-and-in-attributes-how-it-helps-protect-against-mutation-xss) about it on Google's Bug Hunters blog: "This change will block all mXSS vectors which depend on creating new tags because of unescaped `<` and `>` characters in attributes. We have already received feedback that this change successfully prevented a critical vulnerability in a real-world application!" But does it prevent all mXSS?
 
 > The short answer is: "no". Some mXSS vectors depend on another specific behavior of HTML elements, which is the fact that for some HTML tags their text content is not escaped at all.
 

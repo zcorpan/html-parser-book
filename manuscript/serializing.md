@@ -94,7 +94,7 @@ theLink.onclick = function() {
 
 Yes, extremely silly code.
 
-Not escaping `<` and `>` turned out to be bad for security. In 2020, Michał Bentkowski filed [whatwg/html#6235](https://github.com/whatwg/html/issues/6235) after a Twitter exchange with me. HTML sanitizers typically parse the markup, remove what's not allowed, serialize, and then the result is parsed again by the browser, e.g., with `innerHTML`. If the second parse puts the tokenizer in a different state than the first one did, markup hidden in an attribute value can come alive. Escaping `<` and `>` in attribute values means that no tag can hide there. The change shipped in Firefox 139 in May 2025, in Chrome 138 in June 2025, and in Safari 26 in September 2025. This is discussed in more detail in {% ref "security", "Chapter 6. Security implications" %}.
+Not escaping `<` and `>` turned out to be bad for security. In 2020, after a Twitter exchange with me, Michał Bentkowski [filed an issue](https://github.com/whatwg/html/issues/6235) to change it back. HTML sanitizers typically parse the markup, remove what's not allowed, serialize, and then the result is parsed again by the browser, e.g., with `innerHTML`. If the second parse puts the tokenizer in a different state than the first one did, markup hidden in an attribute value can come alive. Escaping `<` and `>` in attribute values means that no tag can hide there. I opened a pull request in 2021, and it [landed](https://github.com/whatwg/html/commit/e21bd3b4a94bfdbc23d863128e0b207be9821a0f) in May 2025. The change shipped in Firefox 139 in May 2025, in Chrome 138 in June 2025, and in Safari 26 in September 2025. This is discussed in more detail in {% ref "security", "Chapter 6. Security implications" %}.
 
 ## APIs
 
