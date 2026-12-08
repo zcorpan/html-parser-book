@@ -21,6 +21,8 @@ The doctype is required because without a doctype, browsers use quirks mode for 
 
 * no-quirks mode.
 
+Limited-quirks mode only differs from no-quirks mode in a couple of quirks for calculating line heights, which, e.g., avoid a gap below an image in a table cell.
+
 [Activating Browser Modes with Doctype](https://hsivonen.fi/doctype/) by Henri Sivonen has more information on doctype switching. The WHATWG [Quirks Mode standard](https://quirks.spec.whatwg.org/) specifies some of the effects of quirks mode.
 
 The doctype can be either:

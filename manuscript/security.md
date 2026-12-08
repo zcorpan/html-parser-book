@@ -629,7 +629,7 @@ It also means that the sanitizer had to learn the adoption agency algorithm. Wha
 element.setHTML("<b><em><div>Text</b>after", { sanitizer: { replaceWithChildrenElements: ["div"] } });
 ```
 
-Without the sanitizer, the `</b>` end tag runs the adoption agency algorithm with the `div` element as the furthest block, and the `b` element is recreated inside the `div` element, around "Text" (see {% ref "parser", "Misnested tags" %}):
+Without the sanitizer, the `</b>` end tag runs the adoption agency algorithm with the `div` element as the furthest block, and the `b` element is recreated inside the `div` element, around "Text" (see {% ref "parser", "Adoption agency algorithm" %}):
 
 ```dom-tree
 #document-fragment
