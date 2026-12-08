@@ -105,7 +105,11 @@ When the prescan has happened and potentially found a tentative encoding to use,
 
 At this stage, we are working with a stream of code points rather than a stream of bytes. This is responsible for normalizing newlines to line feed characters. This is defined as follows:
 
-> U+000D CARRIAGE RETURN (CR) characters and U+000A LINE FEED (LF) characters are treated specially. Any LF character that immediately follows a CR character must be ignored, and all CR characters must then be converted to LF characters. Thus, newlines in HTML DOMs are represented by LF characters, and there are never any CR characters in the input to the tokenization stage.
+> Before the tokenization stage, the input stream must be preprocessed by normalizing newlines. Thus, newlines in HTML DOMs are represented by U+000A LF characters, and there are never any U+000D CR characters in the input to the tokenization stage.
+
+The Infra standard defines *normalize newlines*:
+
+> To normalize newlines in a string, replace every U+000D CR U+000A LF code point pair with a single U+000A LF code point, and then replace every remaining U+000D CR code point with a U+000A LF code point.
 
 Note that scripts can insert text into the input stream using the `document.write()` API. Preprocessing the input stream thus happens for such text as well.
 
@@ -1268,17 +1272,13 @@ The `div` start tag token is handled by the "before html" insertion mode as foll
 
 > Anything else
 >
-> : Create an html element whose node document is the Document object. Append it to the Document object. Put this element in the stack of open elements.
+> : Create an html element whose node document is the Document object. Insert an element at the adjusted insertion location with that element and (the Document, null). Put this element in the stack of open elements.
 >
-> If the Document is being loaded as part of navigation of a browsing context, then: run the application cache selection algorithm with no manifest, passing it the Document object.
->
-> : Switch the insertion mode to "before head", then reprocess the token.
+>   Switch the insertion mode to "before head", then reprocess the token.
 
 Notice the reference to the _stack of open elements_. This stack is used throughout the tree builder, for example when handling an end tag token. When an element is inserted, it is also added to the stack of open elements.
 
-We'll gloss over the application cache stuff, as it's not significant to parsing and the application cache feature is in the process of being removed anyway.
-
-We then switch the insertion mode to "before head" and process the same token again. That insertion mode will insert a `head` element and switch to "in head" and reprocess the token. That insertion mode will pop the `head` element off the stack of open elements, switch to "after head", and again reprocess the same div start tag token. *That* insertion mode will insert a `body` element, switch to "in body", and, you guessed it, reprocess the token.
+We then switch the insertion mode to "before head" and process the same token again. That insertion mode will insert a `head` element and switch to "in head" and reprocess the token. That insertion mode will pop the `head` element off the stack of open elements, switch to "after head", and again reprocess the same `div` start tag token. *That* insertion mode will insert a `body` element, switch to "in body", and, you guessed it, reprocess the token.
 
 At this point the DOM looks like this:
 
@@ -1828,7 +1828,7 @@ First, we parse the table start tag. We insert it as normal and switch to "in ta
 
 Then we get a character token in the "in table" insertion mode.
 
-> A character token, if the current node is `table`, `tbody`, `tfoot`, `thead`, or `tr` element
+> A character token, if the current node is `table`, `tbody`, `template`, `tfoot`, `thead`, or `tr` element
 >
 > : Let the pending table character tokens be an empty list of tokens.
 >
