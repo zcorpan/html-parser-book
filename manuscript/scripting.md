@@ -121,7 +121,7 @@ So `document.write()` returns, with "1" still unparsed in the input stream. The 
 
 ### When `document.write()` blows the page away
 
-The insertion point is defined only while a parser-inserted script is running (or after `document.open()`, more on that below). When the parser is just parsing from the network, the insertion point is undefined. This is what makes `document.write()` behave so differently depending on when it's called. The document write steps say:
+The insertion point is defined only while a parser-inserted script without `async` or `defer` is running (or after `document.open()`, more on that below). When the parser is just parsing from the network, the insertion point is undefined. This is what makes `document.write()` behave so differently depending on when it's called. The document write steps say:
 
 > 6. If |document| is an XML document, then throw an "`InvalidStateError`" `DOMException`.
 >
@@ -143,7 +143,7 @@ So there are four outcomes:
 
 2. **Replace the whole document.** The insertion point is undefined, so the document open steps run, which throw away the document and create a new parser for it. This happens when `document.write()` is called from a timer or an event handler after the document has finished parsing.
 
-3. **Ignored.** The insertion point is undefined, but an external or module script is running.
+3. **Ignored.** The insertion point is undefined, but an external or module script is running, or the document is being unloaded, or its parser was aborted.
 
 4. **Throw an exception.** In an XML document, or in a custom element constructor called by the parser (see {% ref "scripting", "Custom elements during parsing" %}).
 
@@ -353,7 +353,7 @@ The fragment parser (for `innerHTML` and friends) takes the flag from the contex
 
 Parsing `noscript` differently in different documents has also caused security problems, because a sanitizer might parse markup in one mode and the browser in another. See {% ref "security", "Chapter 6. Security implications" %}.
 
-In 2023, I [proposed](https://github.com/whatwg/html/issues/9426) to make the flag only depend on whether the user has disabled scripting, so that `noscript` is parsed the same way in `DOMParser`, `template` contents and sandboxed `iframe`s as in normal documents. In 2026, I checked whether that would be web compatible, with a Firefox build that could switch between the three behaviors, on pages from HTTP Archive. I [concluded](https://github.com/whatwg/html/issues/10879#issuecomment-6440928253):
+In 2023, I [proposed](https://github.com/whatwg/html/issues/9426) to make the flag only depend on whether the user has disabled scripting, so that `noscript` is parsed the same way in `DOMParser`, `template` contents and sandboxed `iframe`s as in normal documents. In 2026, I checked whether that would be web compatible, with a Firefox build that could switch between Firefox's behavior, Chrome's and Safari's, and the proposed one, on pages from HTTP Archive. I [concluded](https://github.com/whatwg/html/issues/10879#issuecomment-6440928253):
 
 > I think #9426 is web compatible. The only visible changes were in sandboxed iframes without `allow-scripts`, where noscript content stops rendering. That broke 2 pages out of the ~1,000 checked.
 

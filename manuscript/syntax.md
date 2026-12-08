@@ -56,7 +56,7 @@ HTML defines the following kinds of elements:
 
 * **The `template` element.** This element has a category of its own.
 
-* **Raw text elements.** The list of conforming elements is: `script`, `style`. The `iframe` element parses and serializes like raw text elements, however, in conforming documents, the `iframe` element must be empty. The non-conforming elements that parse and serialize like raw text elements are: `xmp`, `noembed`, `noframes`, `noscript` (if scripting is enabled). The non-conforming `plaintext` element serializes like raw text element, but it has special parsing rules such that from a parsing perspective, it has a category of its own.
+* **Raw text elements.** The list of conforming elements is: `script`, `style`. The `iframe` element parses and serializes like raw text elements; however, in conforming documents, the `iframe` element must be empty. The non-conforming elements that parse and serialize like raw text elements are: `xmp`, `noembed`, `noframes`. The `noscript` element also does, if scripting is enabled. The non-conforming `plaintext` element serializes like raw text elements, but it has special parsing rules such that from a parsing perspective, it has a category of its own.
 
 * **Escapable raw text elements.** `textarea`, `title`.
 
@@ -238,7 +238,7 @@ Because there is a line feed between the paragraphs, there will be a `Text` node
 
 However, in most cases this makes no difference at all. (It can make a difference if you style the paragraphs as `display: inline-block`, for example.)
 
-Note that both of the above are conforming; the omission rules don't make either of them invalid. What the rules tell you is when omitting a tag keeps the same DOM. The rule for `p` is that the end tag may be omitted if the `p` element is "immediately followed by" one of a list of elements that includes `p`, and with a line feed between "`</p>`" and "`<p>`" the first paragraph is followed by a `Text` node rather than immediately by the second `p`. So if you want to leave out the end tag and keep the line feed where it is, write it inside the paragraph to begin with:
+Note that both of the above are conforming; the omission rules don't make either of them invalid. What the rules tell you is when omitting a tag keeps the same DOM. The rule for `p` is that the end tag may be omitted if the `p` element is "immediately followed by" one of a list of elements that includes `p`, and with a line feed between "`</p>`" and "`<p>`" the first paragraph is followed by a `Text` node rather than immediately by the second `p`. So for the end tag to be omissible, the line feed has to be inside the paragraph to begin with:
 
 ```html
 <p>Can a paragraph be one word long?
@@ -343,7 +343,7 @@ The text is not allowed to contain `<!--` since that is an indicator of a nested
 <!-- <!-- this is an error --> -->
 ```
 
-The text is not allowed to start with `>` or `->` or contain `--!>` because the HTML parser will end the comment at that point.
+The text is not allowed to start with `>` or `->` or contain `--!>` because the HTML parser will end the comment at that point. It is also not allowed to end with `<!-`, since together with the `-->` that ends the comment, that would form `<!--`.
 
 ## Processing instructions
 

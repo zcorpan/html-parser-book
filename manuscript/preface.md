@@ -65,7 +65,7 @@ Markup is shown like this:
             └── (svg) svg
 ```
 
-The first line is the root of the tree: a document, or a document fragment when the markup is parsed with, e.g., `innerHTML`. "(quirks mode)" means that the document is in quirks mode, which is the case when the markup has no doctype (see {% ref "parser", "Determining rendering mode" %} in {% ref "parser", "Chapter 3. The HTML parser" %}). Elements are shown with their name and attributes, e.g., `img src="…"`. Elements in the SVG and MathML namespaces are labeled "(svg)" and "(math)", e.g., an SVG `svg` element is shown as "(svg) `svg`". Whitespace in text is shown with symbols, except a single space between two other characters: `␣` for a space, `⏎` for a newline, and `␉` for a tab. To try an example yourself, paste it into the [DOM viewer](https://zcorpan.github.io/domviewer/).
+The first line is the root of the tree: a document, or a document fragment when the markup is parsed with, e.g., `innerHTML`. "(quirks mode)" means that the document is in quirks mode, which is the case when, e.g., the markup has no doctype (see {% ref "parser", "Determining rendering mode" %} in {% ref "parser", "Chapter 3. The HTML parser" %}). Elements are shown with their name and attributes, e.g., `img src="…"`. Elements in the SVG and MathML namespaces are labeled "(svg)" and "(math)", e.g., an SVG `svg` element is shown as "(svg) `svg`". Whitespace in text is shown with symbols, except a single space between two other characters: `␣` for a space, `⏎` for a newline, and `␉` for a tab. To try an example yourself, paste it into the [DOM viewer](https://zcorpan.github.io/domviewer/).
 
 Some sections start with a quiz that was posted on X (Twitter, at the time). Try to answer it before reading on: the answer comes after the walkthrough.
 
@@ -79,7 +79,7 @@ The following is a non-exhaustive list of things that would be good for most web
 
 * **Implied tags/omitted tags.** Some tags are optional, and some tags are implied without being optional. This explains why, for example, it's not possible to nest an `<ul>` in `<p>`. This is discussed in the {% ref "parser", "Implied tags" %} section in {% ref "parser", "Chapter 3. The HTML parser" %}.
 
-* **`document.body` being null.** A script runs when the parser reaches its end tag, before the rest of the document has been parsed. So in a script in the `head`, `document.body` is null, and elements later in the document don't exist yet. {% ref "scripting", "Chapter 4. Scripting complications" %} covers what else scripts can do while the parser is running.
+* **`document.body` being null.** A classic script without `async` or `defer` runs when the parser reaches its end tag, before the rest of the document has been parsed. So in a script in the `head`, `document.body` is null, and elements later in the document don't exist yet. {% ref "scripting", "Chapter 4. Scripting complications" %} covers what else scripts can do while the parser is running.
 
 * **Performance.** A classic external script without `async` or `defer` blocks the parser until it has been fetched and run, and an inline script after a style sheet waits for the style sheet to load. See the {% ref "scripting", "Blocking the parser" %} section in {% ref "scripting", "Chapter 4. Scripting complications" %}.
 

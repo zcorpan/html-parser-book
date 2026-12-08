@@ -45,7 +45,7 @@ The parser drops the "`/`" of `<br/>` and decodes the character references. Seri
 
 A `template` element is serialized as its template contents, so that `innerHTML` on a `template` gives what you'd expect, rather than the empty string (a `template` element normally has no children).
 
-Shadow roots are left out, unless you ask for them with `getHTML()` (see below) and the shadow root is serializable. Then a shadow root becomes a declarative shadow root, i.e., a `template` element with a `shadowrootmode` attribute, as described in {% ref "parser", "Declarative shadow DOM" %}:
+Shadow roots are left out, unless you ask for them with `getHTML()` (see below): either all serializable shadow roots, or specific shadow roots that you pass in. Then a shadow root becomes a declarative shadow root, i.e., a `template` element with a `shadowrootmode` attribute, as described in {% ref "parser", "Declarative shadow DOM" %} in {% ref "parser", "Chapter 3. The HTML parser" %}:
 
 ```html
 <div><template shadowrootmode="open" shadowrootserializable=""><b>shadow</b></template>light</div>
@@ -98,7 +98,7 @@ Not escaping `<` and `>` turned out to be bad for security. In 2020, Michał Ben
 
 ## APIs
 
-The getters that serialize are `innerHTML`, `outerHTML` and `getHTML()`, on elements and shadow roots.
+The APIs that serialize are `innerHTML` and `getHTML()`, on elements and shadow roots, and `outerHTML`, on elements.
 
 `getHTML()` was [added in 2024](https://github.com/whatwg/html/pull/10139), as the serializing counterpart to `setHTMLUnsafe()`. It takes an options dictionary: `serializableShadowRoots` (include shadow roots that are serializable) and `shadowRoots` (include these shadow roots). Without options, it gives the same result as `innerHTML`, except in XML documents, where `innerHTML` uses the XML serializer and `getHTML()` always uses the HTML serializer.
 

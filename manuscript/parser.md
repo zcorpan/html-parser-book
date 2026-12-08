@@ -295,7 +295,7 @@ Note that that isn't the ASCII "x" but instead U+0445 CYRILLIC SMALL LETTER HA. 
 
 The correct answer is thus a comment node.
 
-Note that the *start tag open* state handles non-ASCII alpha differently; it will emit the `<` and the current input character as character tokens.
+Note that the *tag open state* handles non-ASCII alpha differently; it will emit a `<` character token and reconsume the current input character in the *data state*.
 
 ### Attributes
 
@@ -407,7 +407,7 @@ The second "`/`" is then treated as follows:
 
 *After attribute name state*:
 
-> 002F SOLIDUS (/)
+> U+002F SOLIDUS (/)
 >
 > : Switch to the self-closing start tag state.
 
@@ -491,7 +491,7 @@ Two named character references have changed what they expand to since HTML 4.01:
 
 So now these map to the correct mathematical angle brackets that didn't exist in Unicode when HTML 4.01 was written.
 
-An interesting aspect is parsing of named character references that lack the trailing semicolon. The parser will expand them to the corresponding character even when the next character is an alphanumeric.
+An interesting aspect is parsing of named character references that lack the trailing semicolon (only a fixed set of legacy names, such as `&amp` and `&nbsp`, work without it). The parser will expand them to the corresponding character even when the next character is an alphanumeric.
 
 ```html
 Arts&ampcrafts
@@ -509,7 +509,7 @@ The interesting part is dealing with the `&not` and `&notin` character reference
 >
 > However, if the markup contains the string `I'm &notit; I tell you` in an attribute, no character reference is parsed and string remains intact (and there is no parse error).
 
-The parser will consume characters in the *Named character reference state* so long as there is a prefix match for a name in the table of named character references, until there's only one match, or no match.
+In the *named character reference state*, the parser consumes as many characters as possible such that they form a name in the table of named character references, i.e., it looks for the longest match.
 
 The example above touches on named character references in attributes, which is parsed slightly differently. If there is a match, in an attribute value, the spec says to treat it as follows:
 
@@ -723,7 +723,7 @@ If so, then you have stumbled across a "bogus comment". In HTML, some things cau
 <!DOCTYPE html>
 ```
 
-Apart from `<?xml`, `<?xml-stylesheet`, and `<?` not followed by a valid target (see the next section), the sequence `</` followed by something that is not `a-zA-Z`, or `<!` that is not followed by `doctype` (case-insensitive) or `--` or, in foreign content, `[CDATA[` (case-sensitive), starts a bogus comment.
+Apart from `<?xml`, `<?xml-stylesheet`, and `<?` not followed by a valid target (see the next section), the sequence `</` followed by something that is not `a-zA-Z` or `>`, or `<!` that is not followed by `doctype` (case-insensitive) or `--` or, in foreign content, `[CDATA[` (case-sensitive), starts a bogus comment.
 
 ### Processing instructions
 
@@ -866,7 +866,7 @@ There's the doctype name (`HTML`), the keyword `PUBLIC` (which could also be `SY
 
 Since the doctype is used for {% ref "parser", "determining rendering mode" %}, and since the strings are exposed in the DOM, the tokenizer can't just skip to the first "`>`" and then emit the token; it needs to collect the public and system identifiers.
 
-What happens if you have garbage in the doctype? It depends on where that garbage is; stuff after the system identifier is silently ignored. Unexpected characters elsewhere will set the *force-quirks flag* and switch to the *bogus DOCTYPE state*, which looks for a "`>`" to end the doctype.
+What happens if you have garbage in the doctype? It depends on where that garbage is; stuff after the system identifier is ignored (it's a parse error, but doesn't set the *force-quirks flag*). Unexpected characters elsewhere will set the *force-quirks flag* and switch to the *bogus DOCTYPE state*, which looks for a "`>`" to end the doctype.
 
 Using the "PUBLIC" or "SYSTEM" keywords but omitting the strings will set the *force-quirks flag*.
 
@@ -1161,7 +1161,7 @@ Going back to the quiz, the correct answer is that `<!--<script>x</script>-->` w
 
 * Start tag (script)
 
-* Characters (`<!--<script>x</script>-->`)
+* Characters (`alert('<!--<script>x</script>-->')`)
 
 * End tag (script)
 
@@ -1197,7 +1197,7 @@ The nested `<script>` goes through these states:
 
 * Script data double escaped state
 
-OK, now the tokenizer is in a state that will ignore the next script end tag. Since the embedded end tag is split up, the tokenizer skips past it without changing state. Then, the script end tag goes through these states:
+OK, now the tokenizer is in a state that will ignore the next script end tag. Since the embedded end tag is split up, it doesn't end the double escaping, and the tokenizer ends up back in the *script data double escaped state*. Then, the script end tag goes through these states:
 
 * Script data double escaped less-than sign state
 
@@ -1539,7 +1539,7 @@ Back in 2007, when `noscript` in head was [specified](https://lists.w3.org/Archi
 
 ### Frameset
 
-Frameset is a feature that was introduced in HTML4 and immediately deprecated (and is now obsolete). It's like the `iframe`, but the whole page is a set of frames, in rows and columns. Such pages do not have a `body` element; instead they have a `frameset` element.
+Frameset is a feature that was introduced by Netscape in 1996, standardized in HTML 4 (in its own "Frameset" DTD), and is now obsolete. It's like the `iframe`, but the whole page is a set of frames, in rows and columns. Such pages do not have a `body` element; instead they have a `frameset` element.
 
 A frameset page might look like this:
 
@@ -1583,11 +1583,11 @@ The following things set the frameset-ok flag to "not ok".
 
 * A character token that is not U+0000 or ASCII whitespace.
 
-* One of these start tags: `pre`, `listing`, `li`, `dd`, `dt`, `button`, `applet`, `marquee`, `object`, `table`, `area`, `br`, `embed`, `img`, `keygen`, `wbr`, `input`, `hr`, `textarea`, `xmp`, `iframe`, `select`.
+* One of these start tags: `pre`, `listing`, `li`, `dd`, `dt`, `button`, `applet`, `marquee`, `object`, `table`, `area`, `br`, `embed`, `img`, `keygen`, `wbr`, `input` (unless it has `type=hidden`), `hr`, `textarea`, `xmp`, `iframe`, `select`.
 
 * A `br` end tag.
 
-If the flag is "not ok", then `frameset` start tags are ignored. Otherwise, the parser removes the `body` element and its children from the DOM and inserts a `frameset` element, and switches the insertion mode to "in frameset". This insertion mode only inserts elements for `frameset`, `frame`, and `noframes` start tag tokens, and only inserts `Text` nodes for ASCII whitespace character tokens. Everything else is dropped on the floor.
+If the flag is "not ok", then `frameset` start tags are ignored. Otherwise, the parser removes the `body` element and its children from the DOM and inserts a `frameset` element, and switches the insertion mode to "in frameset". This insertion mode only inserts elements for `frameset`, `frame`, and `noframes` start tag tokens, and only inserts `Text` nodes for ASCII whitespace character tokens and `Comment` nodes for comment tokens. Everything else is dropped on the floor.
 
 ### Forms
 
@@ -1658,7 +1658,7 @@ This results in this DOM:
         └── #text: ⏎␣D⏎
 ```
 
-There's only one form element in the DOM, but otherwise the DOM is as we'd expe—wait, why is the "`D`" text node a child of `body`, and not the `form`? The "`C`" is in the same text node as the "`B`", so the `form` end tag didn't close the `div` and the `form`. What happened?
+There's only one `form` element in the DOM, but otherwise the DOM is as we'd expe—wait, why is the "`D`" text node a child of `body`, and not the `form`? The "`C`" is in the same text node as the "`B`", so the `form` end tag didn't close the `div`. What happened?
 
 Let's back up a bit. Up to and including the "`B`", parsing is straightforward.
 
@@ -2144,7 +2144,7 @@ However, in `template`s, it just works:
     └── body
 ```
 
-If you have unexpected content between the table row and the table cell, it would normally be foster-parented (end up before the table), but here there is no `table` element. Instead it ends up at the end of the `template` element:
+If you have unexpected content between the table row and the table cell, it would normally be foster-parented (end up before the table), but here there is no `table` element. Instead it ends up at the end of the `template` element's *template contents*:
 
 ```html
 <template><tr>orphan<td>X
@@ -2247,7 +2247,9 @@ Autonomous custom elements have a custom element name, with these requirements:
 
 * It needs to contain at least one dash. The dash is required to prevent clashes with future additions to HTML.
 
-These elements parse just like unknown elements, or like some inline elements like abbr, or dfn. Which is to say, they don't implicitly close other elements, or have other special parsing behavior.
+* It can't be one of the names with a dash that SVG and MathML already use: `annotation-xml`, `color-profile`, `font-face`, `font-face-src`, `font-face-uri`, `font-face-format`, `font-face-name`, `missing-glyph`.
+
+These elements parse just like unknown elements, or like some inline elements, such as `abbr` or `dfn`. Which is to say, they don't implicitly close other elements, or have other special parsing behavior.
 
 ```html
 <flag-icon country="nl"></flag-icon>
@@ -2494,7 +2496,7 @@ When seeing an `a` start tag if there's an `a` element in the *list of active fo
                 └── #text: .
 ```
 
-Similarly, a `table` start tag in a `table` (not in a table cell) implies a `table` end tag before it (and this is also a parse error). This also happens for `h1`-`h6` elements; any `h1`-`h6` start tag token implicitly closes an open `h1`-`h6` element, even if the tag names don't match.
+Similarly, a `table` start tag in a `table` (not in a table cell) implies a `table` end tag before it (and this is also a parse error). This also happens for `h1`-`h6` elements; any `h1`-`h6` start tag token implicitly closes an `h1`-`h6` element if it is the current node, even if the tag names don't match.
 
 ```html
 <h1>What is an Open Title?
@@ -2651,7 +2653,7 @@ OK, but what is Noah doing in an HTML parser? Well, in case of a flood, he saves
                             └── #text: He's got the whole world in his hands.
 ```
 
-In the third and fourth paragraphs, three `i` elements are reopened, and they open one more themselves, but the number of reopened `i` elements doesn't continue to increase beyond three. This is to avoid insanely huge DOMs for this kind of markup.
+In the fourth and fifth paragraphs, three `i` elements are reopened, and they open one more themselves, but the number of reopened `i` elements doesn't continue to increase beyond three. This is to avoid insanely huge DOMs for this kind of markup.
 
 The Noah's Ark clause also checks the attributes, not just the tag name.
 
@@ -2716,7 +2718,7 @@ Up to and including the "`X`", nothing surprising happens. The `p` element is in
                 └── #text: X
 ```
 
-When seeing the `em` end tag, the AAA kicks in. It will insert the `p` to the `body`, and insert the `em` to the `p`, and then close the `em` element. The resulting DOM is thus:
+When seeing the `em` end tag, the AAA kicks in. It will move the `p` to the `body`, insert a new `em` element into the `p` (taking over the `p`'s children), and then close the `em` element. The resulting DOM is thus:
 
 ```dom-tree
 #document
@@ -2945,7 +2947,7 @@ When the parser looks for an element to close, it doesn't look past these. The H
 
 Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from "leaking" into tables, buttons, object elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
 
-The SVG and MathML elements were [added](https://github.com/whatwg/html/commit/8693e8ec6dc805d397ef54ec3a9004cd3bb95559) in September 2010, when HTML content in foreign content started to always use the "in body" rules. The commit message says it would "scope HTML in foreign lands so that we won't try to close elements cross-namespace (e.g. `<svg><p><desc><form>` won't imply a `</p>` that closes the `<p>`...; `<td>` won't close all the SVG if the SVG is in a cell)". In W3C [bug 10314](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10314), which prompted it, Ian Hickson noted that `foreignObject` already was in the list:
+The other SVG and MathML elements were [added](https://github.com/whatwg/html/commit/8693e8ec6dc805d397ef54ec3a9004cd3bb95559) in September 2010, when HTML content in foreign content started to always use the "in body" rules. The commit message says it would "scope HTML in foreign lands so that we won't try to close elements cross-namespace (e.g. `<svg><p><desc><form>` won't imply a `</p>` that closes the `<p>`...; `<td>` won't close all the SVG if the SVG is in a cell)". In W3C [bug 10314](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10314), which prompted it, Ian Hickson noted that `foreignObject` was already in the list:
 
 > Hm, `<foreignObject>` is already scoping. Maybe I should make all the other exits scoping as well, rather than make the entrances scoping.
 
@@ -2997,7 +2999,7 @@ I replied:
 
 So, browsers had been doing this since forever, and when the HTML parser was specified, enough web content relied on it to cement the behavior to this day.
 
-I wanted to see how prevalent `image` usage is today, so I ran a new [query in HTTP Archive](https://httparchive.org/faq#how-do-i-use-bigquery-to-write-custom-queries-over-the-data). Since there are now pages using inline SVG in text/html, and SVG has an `image` element, I needed to exclude those in the query. I included only matches that use the `src` attribute, and excluded any matches that use `xlink:href` or `href`, and limited the search to top pages (not including stuff in iframes, scripts or stylesheets):
+In 2021, I wanted to see how prevalent `image` usage was, so I ran a new [query in HTTP Archive](https://httparchive.org/faq#how-do-i-use-bigquery-to-write-custom-queries-over-the-data). Since there are now pages using inline SVG in `text/html`, and SVG has an `image` element, I needed to exclude those in the query. I included only matches that use the `src` attribute, excluded any pages where a match uses `xlink:href` or `href`, and limited the search to top-level documents (not including stuff in iframes, scripts or style sheets):
 
 ```sql
 SELECT
@@ -3019,7 +3021,7 @@ WHERE
 
 This resulted in [5,840 matched pages](https://docs.google.com/spreadsheets/d/18gwAYG7q-HLIj84ET49YHpd9arTiXftC6Zwd1kShKKs/edit?usp=sharing), out of the total dataset of 7,447,270 pages. This amounts to about 0.08%.
 
-The research method I used here is a bit different from what Ian Hickson did back in 2005, so the numbers aren't directly comparable. We can however conclude that usage is still non-zero. It would be possible to query historical data in HTTP Archive, to figure out if there's a trend (does usage decline over time?). This is left as an exercise to the reader.
+The research method I used here is a bit different from what Ian Hickson did back in 2005, so the numbers aren't directly comparable. We can, however, conclude that usage was still non-zero. It would be possible to query historical data in HTTP Archive, to figure out if there's a trend (does usage decline over time?). This is left as an exercise for the reader.
 
 ## Tags that are no longer supported
 
@@ -3038,7 +3040,7 @@ The [first draft of HTML 4.0 marked `isindex` as deprecated](https://www.w3.org/
 When the HTML parser was specified in 2006 (already part of [the initial commit](https://github.com/whatwg/html/commit/c3550d90867392905edbd91c94fec8c89fbfe648)), `isindex` was defined as a parser macro, expanding into:
 
 ```html
-<form><hr><p><label>...text...<input name="isindex" ...attributes...>...text...</label></p></form>
+<form><hr><p><label>...text...<input name="isindex" ...attributes...>...text...</label></p><hr></form>
 ```
 
 The "...text..." depended on the user's preferred language, per spec:

@@ -34,7 +34,7 @@ HTML has several kinds of numbers, and for each, a _format_ (what's valid) and _
 
 ### Integers
 
-The format of a signed integer is an optional "`-`" followed by one or more ASCII digits. The format of non-negative integers is just ASCII digits. The [rules for parsing integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-integers) skip leading ASCII whitespace, allow a "`-`" (or a "`+`", which is ignored and non-conforming), and then collect ASCII digits. Anything after the digits is ignored, so `5px` is 5 and `1e3` is 1. If there are no digits, or something other than whitespace comes before them, the result is an error. The [rules for parsing non-negative integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-negative-integers) are the same, except that a negative value is an error.
+The format of a signed integer is an optional "`-`" followed by one or more ASCII digits. The format of non-negative integers is just ASCII digits. The [rules for parsing integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-integers) skip leading ASCII whitespace, allow a "`-`" (or a "`+`", which is ignored and non-conforming), and then collect ASCII digits. Anything after the digits is ignored, so `5px` is 5 and `1e3` is 1. If there are no digits, or something other than whitespace and a sign comes before them, the result is an error. The [rules for parsing non-negative integers](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#rules-for-parsing-non-negative-integers) are the same, except that a negative value is an error.
 
 ### Floating-point numbers
 
