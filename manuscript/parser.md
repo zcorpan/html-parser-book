@@ -888,7 +888,7 @@ The *markup declaration open state* says:
 
 > Case-sensitive match for the string "[CDATA[" (the five uppercase letters "CDATA" with a U+005B LEFT SQUARE BRACKET character before and after)
 >
-> : Consume those characters. If there is an adjusted current node and it is not an element in the HTML namespace, then switch to the CDATA section state. Otherwise, this is a cdata-in-html-content parse error. Create a comment token whose data is the "[CDATA[" string. Switch to the bogus comment state.
+> : Consume those characters. If there is an adjusted current node and it is not an element in the HTML namespace, then switch to the CDATA section state. Otherwise, this is a cdata-in-html-content parse error. Create a comment token whose data is "`[CDATA[`". Switch to the bogus comment state.
 
 The *adjusted current node* is the current node, except when parsing a fragment (e.g., with `innerHTML`) and only the root `html` element is open; then it's the context element, i.e., the element whose `innerHTML` is being set. So `svgElement.innerHTML = "<![CDATA[x]]>"` gives a text node.
 
@@ -1842,7 +1842,7 @@ Then we get a character token in the "in table" insertion mode.
 >
 > : Let the pending table character tokens be an empty list of tokens.
 >
->   Let the original insertion mode be the current insertion mode.
+>   Set the original insertion mode to the current insertion mode.
 >
 >   Switch the insertion mode to "in table text" and reprocess the token.
 
