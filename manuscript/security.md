@@ -673,7 +673,7 @@ From the parser's point of view, this is what to do:
 
 3. If you need to accept HTML, sanitize it with the browser's parser, in the context where it will be used, and insert the result without parsing it again: `setHTML()`, or DOMPurify with `RETURN_DOM_FRAGMENT`. Don't serialize sanitized content and parse it again, and don't put it in a different context (e.g., in a `textarea` element) than the one it was sanitized for.
 
-4. If you sanitize on the server, use a parser that implements the HTML standard and is kept up to date, and a serializer that escapes `<` and `>` in attribute values. Parse with scripting enabled, and remove `noscript` elements. Store the sanitizer's output, not the original input.
+4. If you sanitize on the server, use a parser that implements the HTML standard and is kept up to date, and a serializer that escapes `<` and `>` in attribute values. Parse with scripting enabled, and remove `noscript` elements. Serve only the sanitizer's output, never the original input, and sanitize stored content again when the sanitizer is updated.
 
 5. Sanitize content as the type it will be used as. Don't sanitize as XML and then use the result as HTML.
 
