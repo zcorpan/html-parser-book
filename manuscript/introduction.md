@@ -236,7 +236,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >                 └── #text: XY
 > ```
 >
-> That is, the p element should be completely inside (that is, a child of) the em element.
+> That is, the `p` element should be completely inside (that is, a child of) the `em` element.
 >
 > No problem so far.
 >
@@ -252,7 +252,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >
 > Windows Internet Explorer
 >
-> The DOM is not a tree. The text node for the "Y" is a child of both the p element and the body element. Violates the DOM Core specifications.
+> The DOM is not a tree. The text node for the "Y" is a child of both the `p` element and the `body` element. Violates the DOM Core specifications.
 >
 > Opera
 >
@@ -291,7 +291,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 > <!DOCTYPE html><em><p>X
 > ```
 >
-> Yet the end result is quite different, with one of the elements (the p) having different parents in the two cases. So when do the browsers decide what to do? They can't be buffering content up and deciding what to do later, since that would break incremental rendering. So what exactly is going on?
+> Yet the end result is quite different, with one of the elements (the `p`) having different parents in the two cases. So when do the browsers decide what to do? They can't be buffering content up and deciding what to do later, since that would break incremental rendering. So what exactly is going on?
 >
 > Well, let's check. What do Mozilla and Safari do for that truncated piece of markup?
 >
@@ -353,7 +353,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >             └── #text:
 > ```
 >
-> Exactly as we'd expect. The parentNode of the p element as shown in the DOM tree view is the same as shown in the title attribute value, namely, the `em` element.
+> Exactly as we'd expect. The `parentNode` of the `p` element as shown in the DOM tree view is the same as shown in the `title` attribute value, namely, the `em` element.
 >
 > Now let's try the bad markup case:
 >
@@ -432,9 +432,9 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >             └── #text:
 > ```
 >
-> ...which is to say, the parent changes half way through! (Compare the a and b attributes.)
+> ...which is to say, the parent changes half way through! (Compare the `a` and `b` attributes.)
 >
-> What actually happens is that Safari notices that something bad has happened, and moves the element around in the DOM. After the fact. (If you remove the p element from the DOM in that first script block, then [Safari crashes](https://bugs.webkit.org/show_bug.cgi?id=6778).)
+> What actually happens is that Safari notices that something bad has happened, and moves the element around in the DOM. After the fact. (If you remove the `p` element from the DOM in that first script block, then [Safari crashes](https://bugs.webkit.org/show_bug.cgi?id=6778).)
 >
 > How about Mozilla? Let's try the same trick. The result:
 >
@@ -458,7 +458,7 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >
 > It doesn't reparent the node. So what does Mozilla do?
 >
-> It turns out that Mozilla does a pre-parse of the source, and if a part of it is well-formed, it creates a well-formed tree for it, but if the markup isn't well-formed, or if there are any script blocks, or, for that matter, if the TCP/IP packet boundary happens to fall in the wrong place, or if you write the document out in two document.write()s instead of one, then it'll make the more thorough nesting that handles ill-formed content.
+> It turns out that Mozilla does a pre-parse of the source, and if a part of it is well-formed, it creates a well-formed tree for it, but if the markup isn't well-formed, or if there are any `script` blocks, or, for that matter, if the TCP/IP packet boundary happens to fall in the wrong place, or if you write the document out in two `document.write()`s instead of one, then it'll make the more thorough nesting that handles ill-formed content.
 >
 > Who would have thought that you would find Heisenberg-like quantum effects in an HTML parser. I mean, I knew they were obscure, but this is just taking the biscuit.
 >
