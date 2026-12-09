@@ -276,7 +276,7 @@ Chromium also had a *threaded* HTML parser, which tokenized on a background thre
 
 Gecko does something rather different from WebKit's and Chromium's preload scanner: instead of a side tokenizer that only collects URLs, it speculatively parses for real. Its HTML parser, which got speculative parsing in [2009](https://github.com/mozilla-firefox/firefox/commit/e5e8f90558a59f9ac084bb35bb683b1873e46bb7) and shipped in Firefox 4, parses the HTML from the network on a separate thread, with the real tokenizer and tree builder. When it reaches a parser-blocking script, the parser thread continues parsing, speculatively, and stores the resulting changes to the DOM as "tree operations", while the main thread waits for the script. When the script has run, Gecko checks whether the script's `document.write()` calls (if any) left the parser in the same state as the parser thread assumed. Henri Sivonen's [documentation](https://web.archive.org/web/20210612234716/https://developer.mozilla.org/en-US/docs/Mozilla/Gecko/HTML_parser_threading) for the parser described the check like this:
 
-> If the last character seen by the document.write() tokenizer was not a carriage return, if the document.write() tokenizer is in the 'data' state and if the tree builder state snapshot on the speculation matches the state of the document.write() tree builder, the speculation has succeeded. Otherwise it has failed.
+> If the last character seen by the `document.write()` tokenizer was not a carriage return, if the `document.write()` tokenizer is in the "data" state and if the tree builder state snapshot on the speculation matches the state of the `document.write()` tree builder, the speculation has succeeded. Otherwise it has failed.
 
 If the speculation succeeded, the stored tree operations are applied to the DOM. If it failed, they are thrown away, and the parser starts over from where the speculation started, with the state from the main thread. So in Gecko, a failed speculation wastes the parsing work, and not just some fetches. Firefox logs "An unbalanced tree was written using document.write() causing data from the network to be reparsed." to the console when this happens. MDN's page on [speculative parsing](https://developer.mozilla.org/en-US/docs/Glossary/Speculative_parsing) translates the check into advice for authors, e.g., "Don't write unbalanced trees." (like `document.write("<div>")`), "Don't write an unfinished token." (like `document.write("<div></div")`) and "Don't finish your writing with a carriage return."
 
@@ -421,7 +421,7 @@ The fragment parsing algorithm steps then call the [HTML fragment parsing algori
 
 > 15. If |node| is an `html` element, run these substeps:
 >
->     1. If the head element pointer is null, switch the insertion mode to "before head" and return. (fragment case)
+>     1. If the `head` element pointer is null, switch the insertion mode to "before head" and return. (fragment case)
 
 So when this parser parses the markup given (the empty string), it starts in the "before head" insertion mode. It immediately reaches EOF, so it steps through the usual insertion modes and appends a `head` and a `body` element.
 
@@ -523,7 +523,7 @@ The `<?marker?>` processing instruction is replaced with the `option` elements f
 
 ## DOM manipulation
 
-Scripts don't just insert markup into the parser; they can also change the DOM while the parser is building it. The parser keeps references to elements (in the stack of open elements, the head element pointer, the form element pointer, and so on), and it doesn't look them up in the DOM again. So if a script moves or removes an element that the parser is still using, the parser keeps inserting into it, wherever it is now.
+Scripts don't just insert markup into the parser; they can also change the DOM while the parser is building it. The parser keeps references to elements (in the stack of open elements, the `head` element pointer, the `form` element pointer, and so on), and it doesn't look them up in the DOM again. So if a script moves or removes an element that the parser is still using, the parser keeps inserting into it, wherever it is now.
 
 ### Modifying the DOM during parsing
 
@@ -572,7 +572,7 @@ The spec for [`appendChild()`](https://dom.spec.whatwg.org/#dom-node-appendchild
 
 When an `iframe` is removed from a document, its [browsing context](https://html.spec.whatwg.org/multipage/browsers.html#windows) disappears. So the child document does not have a browsing context when the `iframe` element is inserted into it. Therefore the `iframe`, after the move, does not have a new child browsing context (there's no infinite recursion happening). The [spec for the `iframe` element](https://html.spec.whatwg.org/multipage/embedded-content.html#the-iframe-element) says:
 
-> The iframe HTML element removing steps, given |removedNode|, are to destroy a child navigable given |removedNode|.
+> The `iframe` HTML element removing steps, given |removedNode|, are to destroy a child navigable given |removedNode|.
 
 If the script had [saved a reference](https://software.hixie.ch/utilities/js/live-dom-viewer/saved/4461) to the `iframe`'s `window`, the script would still be able to access it, its document, and the moved `iframe` element, after the move.
 

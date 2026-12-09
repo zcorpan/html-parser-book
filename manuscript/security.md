@@ -135,7 +135,7 @@ In 2013, Mario Heiderich and others published the paper [mXSS Attacks: Attacking
 
 The backtick case was IE's serializer leaving out the quotes around an attribute value that started with a backtick, which IE's parser then read as the end of the value. Those were serializer bugs in one engine, and the HTML standard's serializer, which always uses double quotes, doesn't have them. But mXSS didn't go away. The HTML standard's own serializer section [warns](https://html.spec.whatwg.org/multipage/parsing.html#serialising-html-fragments) about it:
 
-> This can enable cross-site scripting attacks. An example of this would be a page that lets the user enter some font family names that are then inserted into a CSS style block via the DOM and which then uses the `innerHTML` IDL attribute to get the HTML serialization of that style element: if the user enters "`</style><script>attack</script>`" as a font family name, `innerHTML` will return markup that, if parsed in a different context, would contain a `script` node, even though no `script` node existed in the original DOM.
+> This can enable cross-site scripting attacks. An example of this would be a page that lets the user enter some font family names that are then inserted into a CSS `style` block via the DOM and which then uses the `innerHTML` IDL attribute to get the HTML serialization of that `style` element: if the user enters "`</style><script>attack</script>`" as a font family name, `innerHTML` will return markup that, if parsed in a different context, would contain a `script` node, even though no `script` node existed in the original DOM.
 
 Every modern mXSS case needs two things: a place where markup can sit inertly as text in the first parse and that the serializer writes out as is, and something that makes the second parse read that text as markup. Text in a `style` element is one such place: it's not escaped when serialized. Attribute values were another, until 2025 (see {% ref "serializing", "`<` and `>` in attribute values" %}). Comments and processing instructions are more. And what makes the second parse different is usually a namespace change: the text was in an HTML element the first time, and is in an SVG or MathML element the second time, or the other way around. The namespace can also change an element's name: outside of foreign content, the parser renames an `image` start tag to `img` (see {% ref "parser", "The `image` parser macro" %}), so an SVG `image` element that ends up in HTML on the second parse comes back as an HTML `img` element. Let's look at some real cases.
 
@@ -193,15 +193,15 @@ A year later, in September 2020, Bentkowski [found](http://web.archive.org/web/2
 
 Let's walk through the first parse.
 
-1. `<form>`: Insert an HTML `form` element, and set the form element pointer to it.
+1. `<form>`: Insert an HTML `form` element, and set the `form` element pointer to it.
 
 2. `<math>`: Insert a MathML `math` element.
 
 3. `<mtext>`: Insert a MathML `mtext` element. This is a MathML text integration point.
 
-4. `</form>`: This goes to the "in body" insertion mode's `form` end tag handling, which first sets the form element pointer to null, and then checks if the `form` element is in scope. It isn't, because `mtext` is in the list of elements that end the scope (see {% ref "parser", "The foreign lands: SVG and MathML" %}). So the token is ignored, but the form element pointer is already null.
+4. `</form>`: This goes to the "in body" insertion mode's `form` end tag handling, which first sets the `form` element pointer to null, and then checks if the `form` element is in scope. It isn't, because `mtext` is in the list of elements that end the scope (see {% ref "parser", "The foreign lands: SVG and MathML" %}). So the token is ignored, but the `form` element pointer is already null.
 
-5. `<form>`: The current node is a MathML text integration point, so this is handled as HTML. The form element pointer is null, so a second `form` element is inserted, inside the `mtext` element (see {% ref "parser", "Forms" %}).
+5. `<form>`: The current node is a MathML text integration point, so this is handled as HTML. The `form` element pointer is null, so a second `form` element is inserted, inside the `mtext` element (see {% ref "parser", "Forms" %}).
 
 6. `<mglyph>`: The current node is now an HTML `form` element, so this is an HTML `mglyph` element.
 
@@ -231,7 +231,7 @@ Now the second parse:
 
 1. `<form>`, `<math>`, `<mtext>`: As before.
 
-2. `<form>`: The form element pointer is not null this time, so the start tag is ignored. Nested forms can't be created this way.
+2. `<form>`: The `form` element pointer is not null this time, so the start tag is ignored. Nested forms can't be created this way.
 
 3. `<mglyph>`: The current node is the `mtext` element, and `mglyph` is one of the two exceptions (with `malignmark`) that stay MathML in a MathML text integration point. So it's a MathML `mglyph` element.
 
@@ -537,7 +537,7 @@ IE8 introduced the [XSS Filter](https://learn.microsoft.com/en-us/archive/blogs/
 
 [Content Security Policy](https://w3c.github.io/webappsec-csp/) (CSP) was introduced by Mozilla in 2009 and shipped in Firefox 4. A policy, usually sent in a `Content-Security-Policy` HTTP header, tells the browser what the page is allowed to load and run. A policy like `script-src 'nonce-abc123' 'strict-dynamic'` only allows scripts whose `nonce` attribute has the right value, a random string that the server generates anew for every response, and scripts that those scripts load. Since the attacker doesn't know the nonce, injected `script` elements and event handler attributes don't run. Early policies used allowlists of hosts instead, which turned out to be mostly useless: a 2016 study [found](https://research.google.com/pubs/archive/45542.pdf) bypasses "in 94.72% of all distinct policies".
 
-CSP has some interesting interactions with the HTML parser. With `'strict-dynamic'`, a script element that was inserted by the parser needs its own nonce, and since `document.write()` creates parser-inserted script elements, scripts written that way are blocked (see {% ref "scripting", "The `script` element's state" %} in {% ref "scripting", "Chapter 4. Scripting complications" %}).
+CSP has some interesting interactions with the HTML parser. With `'strict-dynamic'`, a `script` element that was inserted by the parser needs its own nonce, and since `document.write()` creates parser-inserted `script` elements, scripts written that way are blocked (see {% ref "scripting", "The `script` element's state" %} in {% ref "scripting", "Chapter 4. Scripting complications" %}).
 
 And an attacker who can inject markup but not a script with a nonce can try to *steal* the nonce of a script that comes later in the page, with dangling markup. The CSP specification's own example injects `<script src='https://evil.com/evil.js' </p>` into a page, right before a legitimate script:
 
@@ -546,14 +546,14 @@ And an attacker who can inject markup but not a script with a nonce can try to *
 <script nonce=abc src=/good.js></script>
 ```
 
-According to the specification, the parser ends up with "a script element with a src attribute pointing to a malicious payload, an attribute named `</p>`, an attribute named "`<script`", a nonce attribute, and a second src attribute which is helpfully discarded as duplicate by the parser." Not quite. In a start tag, `</p>` is not one attribute name: "`<`" is an attribute named "`<`", the "`/`" is skipped since it's not followed by "`>`", "`p`" is an attribute named "`p`", and the "`>`" ends the start tag. The legitimate script's start tag becomes text in the injected `script` element, which doesn't have the nonce. I [filed an issue](https://github.com/w3c/webappsec-csp/issues/835). Without the `</p>`, it works:
+According to the specification, the parser ends up with "a `script` element with a `src` attribute pointing to a malicious payload, an attribute named `</p>`, an attribute named "`<script`", a `nonce` attribute, and a second `src` attribute which is helpfully discarded as duplicate by the parser." Not quite. In a start tag, `</p>` is not one attribute name: "`<`" is an attribute named "`<`", the "`/`" is skipped since it's not followed by "`>`", "`p`" is an attribute named "`p`", and the "`>`" ends the start tag. The legitimate script's start tag becomes text in the injected `script` element, which doesn't have the nonce. I [filed an issue](https://github.com/w3c/webappsec-csp/issues/835). Without the `</p>`, it works:
 
 ```html
 <p>Hello, <script src='https://evil.com/evil.js'
 <script nonce=abc src=/good.js></script>
 ```
 
-This is a `script` element with the attacker's `src` attribute, an attribute named "`<script`", and the `nonce` attribute. The second `src` attribute is dropped, since it's a duplicate. To prevent this, a script element with an attribute whose name or value contains "`<script`" or "`<style`" is not nonceable, and neither is one that had a duplicate-attribute parse error. The HTML standard doesn't record that parse error anywhere (an [issue](https://github.com/whatwg/html/issues/3257) about it has been open since 2017), but Chrome, Firefox and Safari all implement the check anyway.
+This is a `script` element with the attacker's `src` attribute, an attribute named "`<script`", and the `nonce` attribute. The second `src` attribute is dropped, since it's a duplicate. To prevent this, a `script` element with an attribute whose name or value contains "`<script`" or "`<style`" is not nonceable, and neither is one that had a duplicate-attribute parse error. The HTML standard doesn't record that parse error anywhere (an [issue](https://github.com/whatwg/html/issues/3257) about it has been open since 2017), but Chrome, Firefox and Safari all implement the check anyway.
 
 The parser could have stopped this particular form of the attack. Where Gecko's old parser expected an attribute name, a "`<`" [ended](https://github.com/mozilla-firefox/firefox/blob/9a107e4d3d20ce6b7dea12863c01c40b01197aa6/parser/htmlparser/src/nsHTMLTokenizer.cpp#L668) the start tag, so the injected tag would have ended at the next tag's "`<`", without taking its attributes. The early drafts of the HTML standard did the same. In April 2007, I [reported](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053300.html) that IE7, Gecko, Opera and WebKit all appended a "`<`" in an *unquoted attribute value* to the value, unlike the spec, and Anne van Kesteren [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053310.html) that IE also allows "`<`" in attribute and element names, which "basically means less exceptions in the tokenizer for the '<' character". Jonas Sicking [objected](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-April/053335.html) to "`<`" in names, partly for security reasons. In June 2007, Hixie [removed](https://github.com/whatwg/html/commit/8ca655f502171ed10ef815d233fa6d426234add8) "the magic that < characters do inside tags" anyway, matching IE, and [replied](https://lists.whatwg.org/pipermail/whatwg-whatwg.org/2007-June/054164.html) that "that's the advantage of having a single, well-defined tokeniser, you don't have to worry about differences in opinion."
 

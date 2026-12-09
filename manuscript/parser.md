@@ -120,7 +120,7 @@ For implementations that support `document.write()`, it is important that this i
 y
 ```
 
-Without running script, the input stream just has one line feed. When the document is loaded with scripting enabled, there will be a CRLF pair; the script writes a CR character, which appears in the input stream after the script end tag, and then the source markup has a LF as the next character.
+Without running script, the input stream just has one line feed. When the document is loaded with scripting enabled, there will be a CRLF pair; the script writes a CR character, which appears in the input stream after the `script` end tag, and then the source markup has a LF as the next character.
 
 However, the newline needs to be present in the DOM while the script runs, because the script is able to observe what the DOM tree looks like, or it might do another `document.write()`. So it can't wait for the following LF before inserting the LF in the DOM.
 
@@ -699,7 +699,7 @@ Reparsing is something that was carefully avoided in the standard. Apart from be
 >      Oh well. There's no way they could aCONNECTION TERMINATED BY PEER
 > ```
 
-Browsers also did reparsing in some other situations, such as an unclosed `title` element and, in particular, an unclosed `<!--` in a script element (which looks like a comment but is actually text). More on this in the {% ref "parser", "Script states" %} section. The switch away from reparsing was not without web compatibility problems. In March 2008, I sent the following [email](https://lists.w3.org/Archives/Public/public-html/2008Mar/0249.html) to the public-html mailing list:
+Browsers also did reparsing in some other situations, such as an unclosed `title` element and, in particular, an unclosed `<!--` in a `script` element (which looks like a comment but is actually text). More on this in the {% ref "parser", "Script states" %} section. The switch away from reparsing was not without web compatibility problems. In March 2008, I sent the following [email](https://lists.w3.org/Archives/Public/public-html/2008Mar/0249.html) to the public-html mailing list:
 
 > We were fixing our bugs regarding reparsing, but were a bit scared to fix reparsing of comments and escaped text spans, so I asked in #whatwg if someone could be kind enough to provide some data on the matter...
 >
@@ -950,7 +950,7 @@ Effectively, the rest of the document is unconditionally treated as plain text.
 >
 > * `<!--<script>x</script>-->`
 
-Tokenizing script elements is complicated. The following states govern how to tokenize script elements:
+Tokenizing `script` elements is complicated. The following states govern how to tokenize `script` elements:
 
 * Script data state
 
@@ -990,9 +990,9 @@ Tokenizing script elements is complicated. The following states govern how to to
 
 "Script data double escaped dash dash state"?! Well, let's start from the beginning, shall we?
 
-Before the HTML parser was specified, browsers would parse script elements similarly to how they parsed style elements. It was raw text, until the right end tag was found. But there was a twist: what looked like an HTML comment, i.e., `<!-- -->`, would allow `</script>` to be embedded inside without closing the script. (And similarly for `style`, and also `xmp`, `title`, `textarea`, etc.)
+Before the HTML parser was specified, browsers would parse `script` elements similarly to how they parsed `style` elements. It was raw text, until the right end tag was found. But there was a twist: what looked like an HTML comment, i.e., `<!-- -->`, would allow `</script>` to be embedded inside without closing the script. (And similarly for `style`, and also `xmp`, `title`, `textarea`, etc.)
 
-Now, there was also a complication on top of that. Remember how unclosed comments would cause browsers to rewind the input stream and reparse in a different state? That applied here as well. If you reached end-of-file while in an "escaped text span", browsers would rewind and close the script on the first script end tag even if it was after a `<!--`.
+Now, there was also a complication on top of that. Remember how unclosed comments would cause browsers to rewind the input stream and reparse in a different state? That applied here as well. If you reached end-of-file while in an "escaped text span", browsers would rewind and close the script on the first `script` end tag even if it was after a `<!--`.
 
 As it turns out, there were web pages that relied on both of these features.
 
@@ -1187,7 +1187,7 @@ document.write('<script></scr'+'ipt>');
 After
 ```
 
-After emitting the script start tag, the tree builder switches the tokenizer's state to the *script data state*. For the `<!--`, we step through these states:
+After emitting the `script` start tag, the tree builder switches the tokenizer's state to the *script data state*. For the `<!--`, we step through these states:
 
 * Script data less-than sign state
 
@@ -1197,7 +1197,7 @@ After emitting the script start tag, the tree builder switches the tokenizer's s
 
 * Script data escaped dash dash state
 
-The newline then switches to the *script data escaped state*. Then we stay in that state for the "document.write('" part.
+The newline then switches to the *script data escaped state*. Then we stay in that state for the "`document.write('`" part.
 
 The nested `<script>` goes through these states:
 
@@ -1207,7 +1207,7 @@ The nested `<script>` goes through these states:
 
 * Script data double escaped state
 
-OK, now the tokenizer is in a state that will ignore the next script end tag. Since the embedded end tag is split up, it doesn't end the double escaping, and the tokenizer ends up back in the *script data double escaped state*. Then, the script end tag goes through these states:
+OK, now the tokenizer is in a state that will ignore the next `script` end tag. Since the embedded end tag is split up, it doesn't end the double escaping, and the tokenizer ends up back in the *script data double escaped state*. Then, the `script` end tag goes through these states:
 
 * Script data double escaped less-than sign state
 
@@ -1237,7 +1237,7 @@ The resulting DOM is:
             └── #text: <!--⏎document.write('<script></scr'+'ipt>');⏎</script>⏎After
 ```
 
-Since there is no actual script end tag, the script will not be executed. Executing scripts is, apart from constructing the DOM, part of the tree construction stage.
+Since there is no actual `script` end tag, the script will not be executed. Executing scripts is, apart from constructing the DOM, part of the tree construction stage.
 
 ## Tree construction
 
@@ -1282,7 +1282,7 @@ The `div` start tag token is handled by the "before html" insertion mode as foll
 
 > Anything else
 >
-> : Create an html element whose node document is the Document object. Insert an element at the adjusted insertion location with that element and (the Document, null). Put this element in the stack of open elements.
+> : Create an `html` element whose node document is the `Document` object. Insert an element at the adjusted insertion location with that element and (the `Document`, null). Put this element in the stack of open elements.
 >
 >   Switch the insertion mode to "before head", then reprocess the token.
 
@@ -1304,7 +1304,7 @@ The "in body" insertion mode is the mode that handles most of the tags in a typi
 
 > A start tag whose tag name is one of: "address", "article", "aside", "blockquote", "center", "details", "dialog", "dir", "div", "dl", "fieldset", "figcaption", "figure", "footer", "header", "hgroup", "main", "menu", "nav", "ol", "p", "search", "section", "summary", "ul"
 >
-> : If the stack of open elements has a p element in button scope, then close a p element.
+> : If the stack of open elements has a `p` element in button scope, then close a `p` element.
 >
 >   Insert an HTML element for the token.
 
@@ -1365,7 +1365,7 @@ Are we done? Not quite. There is an end-of-file token, too.
 >
 >   Otherwise, follow these steps:
 >
->   1. If there is a node in the stack of open elements that is not either a dd element, a dt element, an li element, an optgroup element, an option element, a p element, an rb element, an rp element, an rt element, an rtc element, a tbody element, a td element, a tfoot element, a th element, a thead element, a tr element, the body element, or the html element, then this is a parse error.
+>   1. If there is a node in the stack of open elements that is not either a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, an `rtc` element, a `tbody` element, a `td` element, a `tfoot` element, a `th` element, a `thead` element, a `tr` element, the `body` element, or the `html` element, then this is a parse error.
 >
 >   2. Stop parsing.
 
@@ -1373,7 +1373,7 @@ The template stuff is about handling unclosed `template` elements.
 
 Step 1 says that there is a parse error if there's still an open element other than those that have optional end tags.
 
-"Stop parsing" will, among other things, execute deferred scripts, fire the `DOMContentLoaded` event, and wait until there is nothing that *delays the load event* (like images), at which point it will fire the `load` event on the Window.
+"Stop parsing" will, among other things, execute deferred scripts, fire the `DOMContentLoaded` event, and wait until there is nothing that *delays the load event* (like images), at which point it will fire the `load` event on the `Window`.
 
 And now we're done.
 
@@ -1442,7 +1442,7 @@ The following cases trigger limited-quirks mode:
 
 * The system identifier is neither missing nor the empty string, and the public identifier starts with: "`-//W3C//DTD HTML 4.01 Transitional//`"
 
-If the document is "an iframe srcdoc document", then the mode is no-quirks mode regardless of the doctype, and the doctype is optional in such a document.
+If the document is "an `iframe` `srcdoc` document", then the mode is no-quirks mode regardless of the doctype, and the doctype is optional in such a document.
 
 Other doctypes leave the rendering mode as no-quirks mode.
 
@@ -1525,7 +1525,7 @@ It's ignored. The final tag, the `base` start tag, is handled under the "anythin
 >
 > : Parse error.
 >
->   Pop the current node (which will be a noscript element) from the stack of open elements; the new current node will be a head element.
+>   Pop the current node (which will be a `noscript` element) from the stack of open elements; the new current node will be a `head` element.
 >
 >   Switch the insertion mode to "in head".
 >
@@ -1638,9 +1638,9 @@ It turns out that it can't. The association needs to happen even if the `form` e
 
 The `input` is not a descendant of the `form`, but it is still associated with it. How?
 
-The parser has a _form element pointer_, which is set to the `form` element when handling a `form` start tag token (if it creates an element). This pointer is only reset to null when seeing an explicit `form` end tag, even if it is in the "wrong" place.
+The parser has a _`form` element pointer_, which is set to the `form` element when handling a `form` start tag token (if it creates an element). This pointer is only reset to null when seeing an explicit `form` end tag, even if it is in the "wrong" place.
 
-The parser ignores a `form` start tag token if the *form element pointer* is not null. That is, nesting forms doesn't work.
+The parser ignores a `form` start tag token if the *`form` element pointer* is not null. That is, nesting forms doesn't work.
 
 ```html
 <form>
@@ -1679,7 +1679,7 @@ Let's back up a bit. Up to and including the "`B`", parsing is straightforward.
   B
 ```
 
-Then we have the `form` start tag. Since the *form element pointer* is not null, we ignore that tag. Very well. What about the inner `form` *end* tag?
+Then we have the `form` start tag. Since the *`form` element pointer* is not null, we ignore that tag. Very well. What about the inner `form` *end* tag?
 
 Let's see.
 
@@ -1687,9 +1687,9 @@ Let's see.
 >
 > : If the parser is not parsing template contents:
 >
->   1. Let |node| be the element that the form element pointer is set to, or null if it is not set to an element.
+>   1. Let |node| be the element that the `form` element pointer is set to, or null if it is not set to an element.
 >
->   2. Set the form element pointer to null.
+>   2. Set the `form` element pointer to null.
 >
 >   3. If |node| is null or if the stack of open elements does not have |node| in scope, then this is a parse error; return and ignore the token.
 >
@@ -1701,7 +1701,7 @@ Let's see.
 >
 >   Otherwise: [...]
 
-|node| is the element that the form element pointer points to, i.e., the outer `form`. We clear the form element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the current node is the `div`, not |node|. The stack of open elements is:
+|node| is the element that the `form` element pointer points to, i.e., the outer `form`. We clear the `form` element pointer, step 3 doesn't apply (|node| is in scope), and we don't have any implied end tags to generate (see {% ref "parser", "Implied tags" %}). Step 5 applies, since the current node is the `div`, not |node|. The stack of open elements is:
 
 * `html`
 
@@ -1789,7 +1789,7 @@ The document's DOM, and the `template` element's *template contents* (more on th
 
 There's a nested `form`! And the "`D`" `Text` node is where we'd expect (child of the outer `form`).
 
-In `template`s, `form`s are parsed more like `div`s, and don't use the form element pointer.
+In `template`s, `form`s are parsed more like `div`s, and don't use the `form` element pointer.
 
 ### Tables and foster parenting
 
@@ -2795,7 +2795,7 @@ The AAA also has a limit on the outer loop: it runs at most eight times, and the
 
 The AAA also doesn't look past _markers_ in the list of active formatting elements. The HTML standard says:
 
-> The markers are inserted when entering applet, object, marquee, template, td, th, and caption elements, and are used to prevent formatting from "leaking" into applet, object, marquee, template, td, th, and caption elements.
+> The markers are inserted when entering `applet`, `object`, `marquee`, `template`, `td`, `th`, and `caption` elements, and are used to prevent formatting from "leaking" into `applet`, `object`, `marquee`, `template`, `td`, `th`, and `caption` elements.
 
 So a `b` end tag in a table cell can't close a `b` element that was opened outside the table:
 
@@ -2979,9 +2979,9 @@ When the parser looks for an element to close, it doesn't look past these. The H
 
 > Scoping
 >
-> : The following HTML elements introduce new scopes for various parts of the parsing: button, caption, html, marquee, object, table, td and th.
+> : The following HTML elements introduce new scopes for various parts of the parsing: `button`, `caption`, `html`, `marquee`, `object`, `table`, `td` and `th`.
 
-Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from 'leaking' into tables, buttons, object elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
+Mostly the same elements also put a marker on the list of active formatting elements (see {% ref "parser", "Misnested tags" %}), which the 2006 draft said "are used to prevent formatting from 'leaking' into tables, buttons, `object` elements, and marquees". Since then, `applet` was added, `button` [moved](https://github.com/whatwg/html/commit/740612e159bc8f0b387d6fb405c4710d0c13eefa) to its own *button scope* in 2010 (W3C [bug 10223](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10223)), `template` came with the `template` element, and `select` came with customizable `select` in 2025 (see {% ref "parser", "The `select` element" %}).
 
 The other SVG and MathML elements were [added](https://github.com/whatwg/html/commit/8693e8ec6dc805d397ef54ec3a9004cd3bb95559) in September 2010, when HTML content in foreign content started to always use the "in body" rules. The commit message says it would "scope HTML in foreign lands so that we won't try to close elements cross-namespace (e.g. `<svg><p><desc><form>` won't imply a `</p>` that closes the `<p>`...; `<td>` won't close all the SVG if the SVG is in a cell)". In W3C [bug 10314](https://www.w3.org/Bugs/Public/show_bug.cgi?id=10314), which prompted it, Ian Hickson noted that `foreignObject` was already in the list:
 
