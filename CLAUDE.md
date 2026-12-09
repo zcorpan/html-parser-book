@@ -119,6 +119,15 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 
 One branch per issue, starting from a fresh `main`: `git switch main && git pull`, branch, research what the issue actually needs, fix it, commit. Don't stack a second issue onto the same branch, and don't branch from whatever happens to be checked out.
 
+## Editorial review
+
+Before opening a PR, and before committing to `main` directly, review changes to `manuscript/`:
+
+- Non-trivial changes (new or rewritten passages, technical claims, walkthroughs, DOM trees, history): run the `editorial-review` skill ([zcorpan-ai/book-skills](https://github.com/zcorpan-ai/book-skills)) on the change, e.g., with `--change main`, and fix what it finds before the checkpoint.
+- Trivial changes (a typo, a link, a one-sentence wording fix): skip the skill and review the diff yourself against the writing style above.
+
+The reviewers' rules are in `editorial-review.md`. Its body is given to reviewers, so keep secrets out of it.
+
 ## Commits
 
 Subject line and nothing else. Don't describe the change; the diff shows it. Add a body only for something the diff can't hold, such as a measurement, a constraint, or an option that was rejected and why, and keep it to a sentence or two.
