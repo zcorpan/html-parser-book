@@ -614,6 +614,6 @@ When the parser creates an element for which a custom element definition exists 
 
 So a custom element constructor is another way for a script to run during parsing. What if it calls `document.write()`? That throws, because the parser increments a counter around the constructor call:
 
-> `Document` objects have a _throw-on-dynamic-markup-insertion counter_, which is used in conjunction with the create an element for the token algorithm to prevent custom element constructors from being able to use `document.open()`, `document.close()`, and `document.write()` when they are invoked by the parser. Initially, the counter must be set to zero.
+> `Document` objects have a _throw-on-dynamic-markup-insertion counter_, which is used in conjunction with the create an element for the token and prepare content patching algorithms to prevent script that runs synchronously during them (such as custom element constructors, or event listeners that run when nodes are removed) from being able to use `document.open()`, `document.close()`, and `document.write()`. Initially, the counter must be set to zero.
 
 This was the fourth outcome of `document.write()` in {% ref "scripting", "When `document.write()` blows the page away" %}. Custom elements that are defined after their elements have been parsed are upgraded later instead, outside of the parser.
