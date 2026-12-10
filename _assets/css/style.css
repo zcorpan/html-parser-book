@@ -63,12 +63,14 @@ ol.toc > li { list-style-type: none; display: flex; margin-block-end: 1em; borde
 ol.toc > li span { flex-grow: 1; text-align: end; font-variant-numeric: tabular-nums; }
 ol.toc > li > a { text-decoration: none; }
 
+p.meta { color: var(--accent-text); font-size: small; float: inline-end; margin: 0 }
+
 details.toc li { list-style-type: none; }
 details.toc ol { margin-inline-start: 0; padding-inline-start: 0; }
 .toc-level-3 { margin-inline-start: 2em; }
 .toc-level-4 { margin-inline-start: 4em; }
-details.toc summary { color: var(--accent-text); font-size: small; text-align: center; border-block-end: 0.25em solid var(--accent); user-select: none; }
-summary { font-weight: bold; cursor: default; }
+details.toc summary { color: var(--accent-text); font-size: small; border-block-end: 0.25em solid var(--accent); user-select: none; }
+summary { cursor: default; }
 
 @media (prefers-reduced-motion: no-preference) {
   details[open] > summary ~ * { animation: fade-in .25s ease-in; }
