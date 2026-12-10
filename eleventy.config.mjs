@@ -9,6 +9,13 @@ import { nvdChart } from "./tools/nvd-chart.mjs";
 const bookTitle = "Idiosyncrasies of the HTML parser";
 const bookFile = path.join("manuscript", "Book.txt");
 
+// The average rate of silent reading of English non-fiction, from Brysbaert,
+// M. (2019). How many words do we read per minute? A review and meta-analysis
+// of reading rate. Journal of Memory and Language, 109, 104047.
+// https://doi.org/10.1016/j.jml.2019.104047
+// It was measured on prose, so code examples and DOM trees aren't counted.
+const WORDS_PER_MINUTE = 238;
+
 // Ids never need escaping in a URL: no "%", "?", "#", and nothing that could
 // look like ":~:" or the end of a URL in prose. Latin letters lose their
 // accents ("é" -> "e"), "<" and ">" are spelled out, letters and digits in
@@ -549,6 +556,59 @@ export default function (eleventyConfig) {
 
   eleventyConfig.setLibrary("md", md);
   eleventyConfig.addPassthroughCopy("_assets");
+
+  // Words in the prose of a chapter's source: text and code spans, including
+  // block quotes, but not code fences (code examples, DOM trees) or raw HTML.
+  function countWords(source) {
+    const text = source
+      .replace(/^---\n[\s\S]*?\n---\n/, "")
+      .replace(/\{%\s*ref\s+"[^"]*",\s*"([^"]*)"\s*%\}/g, "$1")
+      .replace(/\{%[\s\S]*?%\}/g, "");
+    let words = 0;
+
+    for (const token of md.parse(text, {})) {
+      if (token.type !== "inline") {
+        continue;
+      }
+
+      // Join the pieces as rendered, so that "*foo*bar" or "|x|." is one word.
+      const prose = token.children
+        .map((child) =>
+          child.type === "text" || child.type === "code_inline"
+            ? child.content
+            : child.type === "softbreak" || child.type === "hardbreak"
+              ? " "
+              : ""
+        )
+        .join("");
+      words += prose.match(/\S+/g)?.length ?? 0;
+    }
+
+    return words;
+  }
+
+  eleventyConfig.addGlobalData("bookStats", () => {
+    const minutes = (words) => Math.round(words / WORDS_PER_MINUTE);
+    const chapters = {};
+    let words = 0;
+
+    for (const fileName of readBookOrder()) {
+      const count = countWords(fs.readFileSync(path.join("manuscript", fileName), "utf8"));
+      chapters[path.parse(fileName).name] = { words: count, minutes: minutes(count) };
+      words += count;
+    }
+
+    return { wordsPerMinute: WORDS_PER_MINUTE, words, minutes: minutes(words), chapters };
+  });
+
+  eleventyConfig.addFilter("number", (value) => Number(value).toLocaleString("en-US"));
+  eleventyConfig.addFilter("duration", (totalMinutes) => {
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    const unit = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    const parts = [hours && unit(hours, "hour"), (minutes || !hours) && unit(minutes, "minute")];
+    return parts.filter(Boolean).join(" and ");
+  });
 
   eleventyConfig.addGlobalData("bookTitle", bookTitle);
 

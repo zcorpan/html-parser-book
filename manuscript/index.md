@@ -64,6 +64,8 @@ HTML is not only used by basically all of the web, but it is also part of many m
 
 This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub).
 
+The book is {{ bookStats.words | number }} words long, which takes {{ bookStats.minutes | duration }} to read at {{ bookStats.wordsPerMinute }} wpm.
+
 You can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub.
 
 ## Table of Contents

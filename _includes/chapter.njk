@@ -16,6 +16,10 @@
 <meta name="twitter:image:alt" content="The book 'Idiosyncrasies of the HTML parser' by Simon Pieters.">
 
 {%- if toc %}
+{%- set stats = bookStats.chapters[page.fileSlug] %}
+{%- if stats %}
+<p class=meta>{{ stats.words | number }} words, {{ stats.minutes | duration }} at {{ bookStats.wordsPerMinute }} wpm</p>
+{%- endif %}
 <details class=toc>
   <summary>Table of Contents</summary>
   <nav>
