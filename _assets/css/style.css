@@ -33,7 +33,7 @@ h1 = text height (3 * 1.1 * 2)rem + margins (3 * 1.5 * 2)rem = 6.6 + 9 rem = 15.
 total = 18.85rem (Preface 15.55rem)
 img height = min(body max-width (50rem), (img max-width (100%) - html margin-inline (5%)) = 90vw)
 */
-h1 + p:has(img) { margin-block-end: 4.5em; }
+h1 + p:has(img) { margin-block-end: 4.5em; break-after: always; }
 details.toc:not([open]) + h1 + p:has(img) { margin-block-end: max(4.5em, 100vh - min(50em, 90vw) - 18.85em); }
 details.toc:not([open]) + h1#preface + p:has(img) { margin-block-end: max(4.5em, 100vh - min(50em, 90vw) - 15.55em); }
 
