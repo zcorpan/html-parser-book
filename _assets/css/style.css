@@ -29,11 +29,14 @@ The margin-block-end below is calculated as follows:
 body padding-top = 2rem
 toc height ~= 1.25rem
 h1 = text height (3 * 1.1 * 2)rem + margins (3 * 1.5 * 2)rem = 6.6 + 9 rem = 15.6rem
-total = 18.85rem
+  except Preface is 1 line, so 15.6rem - (3 * 1.1 * 1)rem = 12.6rem
+total = 18.85rem (Preface 15.55rem)
 img height = min(body max-width (50rem), (img max-width (100%) - html margin-inline (5%)) = 90vw)
 */
 h1 + p:has(img) { margin-block-end: 4.5em; }
 details.toc:not([open]) + h1 + p:has(img) { margin-block-end: max(4.5em, 100vh - min(50em, 90vw) - 18.85em); }
+details.toc:not([open]) + h1#preface + p:has(img) { margin-block-end: max(4.5em, 100vh - min(50em, 90vw) - 15.55em); }
+
 h1 { white-space: pre-line; margin-block: 1.5em; scroll-margin-block-start: 1.5em; font-size: 3em; line-height: 1.1; font-weight: 800; }
 h2 { font-size: 1.5em; margin-block: 3em 0.83em; scroll-margin-block-start: 1em; }
 h3 { font-size: 1.17em; margin-block: 3em 1em; scroll-margin-block-start: 1em; }
