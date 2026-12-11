@@ -105,6 +105,7 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 - A `var` core rule turns `|foo|` into `<var>foo</var>`. The pipes have to hug the content, so the pipes in "HTML 6 | Rubber Duck Engineering" are left alone; code spans are skipped, and so are table cells, since the table rule splits them before this runs. There is no escape for a hugging literal pipe: put it in a code span.
 - A `dfn` core rule renders `_`-delimited emphasis as `<dfn>` instead of `<em>` (markdown-it keeps the delimiter in `token.markup`).
 - The `bookStats` global data counts the words of the prose in the `Book.txt` files (code fences, DOM trees and raw HTML are left out) for the word count and reading time on the home page and at the top of each chapter page. The reading speed, 238 wpm, is `WORDS_PER_MINUTE`.
+- The `lastUpdated` global data gives the built commit's UTC committer date, URL and branch (`null` on `main`) for the end of About this book. On Cloudflare it uses `WORKERS_CI_COMMIT_SHA` and `WORKERS_CI_BRANCH`, since the checkout may be a detached `HEAD`. If git can't date the commit, it falls back to the GitHub API, and if that fails too the paragraph is left out.
 - Quiz blocks are block quotes of the original X posts; `#` is escaped as `\#`.
 
 ## EPUB generation

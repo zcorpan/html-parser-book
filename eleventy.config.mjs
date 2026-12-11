@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -8,6 +9,7 @@ import { nvdChart } from "./tools/nvd-chart.mjs";
 
 const bookTitle = "Idiosyncrasies of the HTML parser";
 const bookFile = path.join("manuscript", "Book.txt");
+const repoUrl = "https://github.com/zcorpan/html-parser-book";
 
 // The average rate of silent reading of English non-fiction, from Brysbaert,
 // M. (2019). How many words do we read per minute? A review and meta-analysis
@@ -599,6 +601,51 @@ export default function (eleventyConfig) {
     }
 
     return { wordsPerMinute: WORDS_PER_MINUTE, words, minutes: minutes(words), chapters };
+  });
+
+  // The commit the site is built from. Cloudflare Workers Builds sets
+  // WORKERS_CI_COMMIT_SHA and WORKERS_CI_BRANCH (it may build a detached HEAD);
+  // locally, ask git. The date comes from git, or from the GitHub API if the
+  // build has no usable git history.
+  eleventyConfig.addGlobalData("lastUpdated", async () => {
+    const git = (...args) =>
+      execFileSync("git", args, { encoding: "utf8", env: { ...process.env, TZ: "UTC" }, stdio: ["ignore", "pipe", "ignore"] }).trim();
+    const tryGit = (...args) => {
+      try {
+        return git(...args);
+      } catch {
+        return "";
+      }
+    };
+
+    const sha = process.env.WORKERS_CI_COMMIT_SHA || tryGit("rev-parse", "HEAD");
+    const branch = process.env.WORKERS_CI_BRANCH || tryGit("branch", "--show-current");
+
+    if (!sha) {
+      console.warn("[lastUpdated] No commit found; leaving out the last-updated date.");
+      return null;
+    }
+
+    let date = tryGit("log", "-1", "--date=format-local:%Y-%m-%d", "--format=%cd", sha);
+    let source = "git";
+
+    if (!date) {
+      source = "GitHub API";
+      try {
+        const response = await fetch(`https://api.github.com/repos/zcorpan/html-parser-book/commits/${sha}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        date = (await response.json()).commit.committer.date.slice(0, 10);
+      } catch (error) {
+        console.warn(`[lastUpdated] No date for ${sha} (${error.message}); leaving out the last-updated date.`);
+        return null;
+      }
+    }
+
+    const shownBranch = branch && branch !== "main" ? branch : null;
+    console.log(`[lastUpdated] ${date} ${sha.slice(0, 7)} (${branch || "no branch"}, via ${source})`);
+    return { date, sha, url: `${repoUrl}/commit/${sha}`, branch: shownBranch };
   });
 
   eleventyConfig.addFilter("number", (value) => Number(value).toLocaleString("en-US"));

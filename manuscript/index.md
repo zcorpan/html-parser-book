@@ -70,6 +70,8 @@ This book is also available as [single-page HTML](/book/) and [in EPUB format](/
 
 You can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub.
 
+{% if lastUpdated %}Last updated: {{ lastUpdated.date }} ([commit]({{ lastUpdated.url }}){% if lastUpdated.branch %}, branch `{{ lastUpdated.branch }}`{% endif %}).{% endif %}
+
 ## Table of Contents
 
 {% include "book-toc.njk" %}
