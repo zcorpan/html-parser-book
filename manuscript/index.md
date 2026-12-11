@@ -64,9 +64,9 @@ HTML is not only used by basically all of the web, but it is also part of many m
 
 The book also looks at the parser from an attacker's point of view. XSS, which MITRE ranked as the most dangerous software weakness of 2024 and 2025, often comes down to markup that the parser reads differently than expected.
 
-This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub).
-
 The book is {{ bookStats.words | number }} words long, which takes {{ bookStats.minutes | duration }} to read at {{ bookStats.wordsPerMinute }} wpm.
+
+This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub).
 
 You can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub.
 
