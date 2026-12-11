@@ -111,7 +111,7 @@ The font used on the front cover is [Archistico](https://www.fontsquirrel.com/fo
 
 > You can use the font for commercial purposes, but not sell it! Every once in a comment on the page would be nice.
 
-This book contains quotes from the [WHATWG HTML standard](https://html.spec.whatwg.org/multipage/), and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which has the following copyright and license:
+This book contains quotes from the [WHATWG HTML standard](https://html.spec.whatwg.org/multipage/), its `ruby` rendering example in {% ref "parser", "Chapter 3. The HTML parser" %}, and its parsing model diagram in {% ref "scripting", "Chapter 4. Scripting complications" %}, which have the following copyright and license:
 
 > Copyright © WHATWG (Apple, Google, Mozilla, Microsoft). This work is licensed under a [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). To the extent portions of it are incorporated into source code, such portions in the source code are licensed under the [BSD 3-Clause License](https://opensource.org/licenses/BSD-3-Clause) instead.
 
@@ -135,7 +135,7 @@ Thanks to my family, Mathilda, Selma, Levi, Amalia and Ingrid, for putting up wi
 
 ## Contribute
 
-The source code for this book is [available on GitHub](https://github.com/zcorpan/html-parser-book/). This book and the source code are [licensed under CC-BY-4.0](https://github.com/zcorpan/html-parser-book/blob/main/LICENSE). Feel free to report issues or submit pull requests!
+The source code for this book is [available on GitHub](https://github.com/zcorpan/html-parser-book/). The text of this book is licensed under CC-BY-4.0 and the code under the MIT License, with some exceptions; see [the license section in the README](https://github.com/zcorpan/html-parser-book/blob/main/README.md#license). Feel free to report issues or submit pull requests!
 
 In the [web version of this book](https://htmlparser.info/), there is a feedback link in the bottom-right corner. You can select some text and click the feedback link to create a new issue about the selected text in the GitHub repository. The link has `accesskey="1"` so it can be activated with the keyboard — how to activate it depends on the browser and OS; see [documentation on MDN about `accesskey`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/accesskey).
 
