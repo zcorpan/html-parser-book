@@ -125,7 +125,7 @@ Thanks to Ingvar Stepanyan for letting me use some of his X quizzes in this book
 
 Thanks to Mike Smith for providing a raw log from a validator instance, which was the basis for the first version of the {% ref "conformance-checkers", "Most common errors" %} section in {% ref "conformance-checkers", "Appendix B. Conformance checkers" %} and a useful starting point for the research behind the current one.
 
-Thanks to Marcos Caceres, Sam Sneddon, Taylor Hunt, Mike Smith, Anne van Kesteren, Marie Staver, Ian Hickson, Mathias Bynens, Henri Sivonen, and Philip Jägenstedt for reviewing this book.
+Thanks to Marcos Caceres, Sam Sneddon, Taylor Hunt, Mike Smith, Anne van Kesteren, Marie Staver, Ian Hickson, Mathias Bynens, Henri Sivonen, and Philip Jägenstedt for reviewing an early draft of this book, when it was about half-finished.
 
 Thanks to Jens Oliver Meiert for contributing fixes for this book.
 
