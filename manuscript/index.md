@@ -64,14 +64,15 @@ HTML is not only used by basically all of the web, but it is also part of many m
 
 The book also looks at the parser from an attacker's point of view. XSS, which MITRE ranked as the most dangerous software weakness of 2024 and 2025, often comes down to markup that the parser reads differently than expected.
 
-The book is {{ bookStats.words | number }} words long, which takes {{ bookStats.minutes | duration }} to read at {{ bookStats.wordsPerMinute }} wpm.
-
-This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub).
-
-You can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub.
-
-{% if lastUpdated %}Last updated: {{ lastUpdated.date }} ([commit]({{ lastUpdated.url }}){% if lastUpdated.branch %}, branch `{{ lastUpdated.branch }}`{% endif %}).{% endif %}
+This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub), and you can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub.
 
 ## Table of Contents
 
 {% include "book-toc.njk" %}
+
+<footer>
+<p>{{ bookStats.words | number }} words, {{ bookStats.minutes | duration }} at {{ bookStats.wordsPerMinute }} wpm</p>
+{%- if lastUpdated %}
+<p>Last updated: {{ lastUpdated.date }} (<a href="{{ lastUpdated.url }}">commit</a>{% if lastUpdated.branch %}, branch <code>{{ lastUpdated.branch }}</code>{% endif %})</p>
+{%- endif %}
+</footer>
