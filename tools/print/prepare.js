@@ -144,6 +144,226 @@ function setPageNumbers() {
   }
 }
 
+// Widows and orphans: Paged.js ignores the widows and orphans properties, so
+// this moves its page breaks instead. A paragraph (or list item, code block,
+// and so on) that would leave one line at the bottom of a page moves to the
+// next page, with a heading right before it; one that would leave one line at
+// the top of the next page breaks a line earlier.
+const minLines = 2;
+
+const isInline = (el) => /^inline|^contents$|^ruby/.test(getComputedStyle(el).display);
+
+// The lines of a block, from the boxes of its text, in the column they're
+// laid out in: Paged.js lays out what overflows the page in a second column.
+function lineBoxes(block, columnEnd) {
+  const rects = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  for (let text; (text = walker.nextNode()); ) {
+    if (!text.data.trim() || text.parentElement.closest(".link-note")) {
+      continue;
+    }
+    range.selectNodeContents(text);
+    for (const r of range.getClientRects()) {
+      if (r.width > 0 && r.height > 0) {
+        rects.push({ column: r.left >= columnEnd ? 1 : 0, top: r.top, bottom: r.bottom });
+      }
+    }
+  }
+  rects.sort((a, b) => a.column - b.column || a.top - b.top);
+  const lines = [];
+  for (const r of rects) {
+    const line = lines.at(-1);
+    if (line && line.column === r.column && (r.top + r.bottom) / 2 < line.bottom) {
+      line.bottom = Math.max(line.bottom, r.bottom);
+    } else {
+      lines.push({ ...r });
+    }
+  }
+  return lines;
+}
+
+// The first character of a line, as a text node and an offset.
+function lineStart(block, line, columnEnd) {
+  const range = document.createRange();
+  const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  for (let text; (text = walker.nextNode()); ) {
+    if (text.parentElement.closest(".link-note")) {
+      continue;
+    }
+    for (let i = 0; i < text.length; i++) {
+      if (/\s/.test(text.data[i])) {
+        continue;
+      }
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      const r = range.getClientRects()[0];
+      if (r && r.height > 0 && r.left < columnEnd && r.top >= line.top - 0.5 && r.bottom <= line.bottom + 0.5) {
+        return { node: text, offset: i };
+      }
+    }
+  }
+}
+
+// Text without the footnotes, which Paged.js moves out of the page content.
+function textOf(el) {
+  const clone = el.cloneNode(true);
+  for (const note of clone.querySelectorAll(".link-note")) {
+    note.remove();
+  }
+  return clone.textContent.trimEnd();
+}
+
+function registerWidowsHandler() {
+  class Widows extends Paged.Handler {
+    onOverflow(overflow, rendered, bounds) {
+      if (!overflow) {
+        return;
+      }
+      const { startContainer, startOffset } = overflow;
+      const node = startContainer.nodeType === Node.TEXT_NODE ? startContainer : startContainer.childNodes[startOffset];
+      // A break between blocks: nothing to do.
+      if (!node || !rendered.contains(node) || (node.nodeType === Node.ELEMENT_NODE && !isInline(node))) {
+        return;
+      }
+      let block = node.parentElement;
+      while (block !== rendered && isInline(block)) {
+        block = block.parentElement;
+      }
+      if (block === rendered || block.closest("td, th, .dom-tree")) {
+        return;
+      }
+
+      const columnEnd = bounds.right;
+      const lines = lineBoxes(block, columnEnd);
+      const before = lines.filter((line) => line.column === 0).length;
+      const after = lines.length - before;
+      if (before === 0 || after === 0) {
+        return;
+      }
+      let widows = after < minLines;
+      if (widows) {
+        // Paged.js may not have laid out the whole block yet.
+        const source = this.chunker.source.querySelector(`[data-ref="${block.dataset.ref}"]`);
+        widows = !source || textOf(source).endsWith(textOf(block));
+      }
+      if (before >= minLines && !widows) {
+        return;
+      }
+
+      const range = document.createRange();
+      range.setEndAfter(rendered.lastChild);
+      if (widows && before - (minLines - after) >= minLines) {
+        const start = lineStart(block, lines[before - (minLines - after)], columnEnd);
+        if (!start) {
+          return;
+        }
+        range.setStart(start.node, start.offset);
+        return range;
+      }
+
+      // Move the whole block, and a heading right before it, unless the page
+      // would be left empty.
+      let first = block;
+      while (/^H[1-6]$/.test(first.previousElementSibling?.tagName)) {
+        first = first.previousElementSibling;
+      }
+      if (first.dataset.splitFrom) {
+        return;
+      }
+      const earlier = document.createRange();
+      earlier.setStart(rendered, 0);
+      earlier.setEndBefore(first);
+      if (!earlier.toString().trim()) {
+        return;
+      }
+      range.setStartBefore(first);
+      return range;
+    }
+
+    // Paged.js finds the text node to continue from in the source as the
+    // first one in its parent that contains the rendered text, so a break in
+    // " element, a " in "a <code>dd</code> element, a <code>dt</code> element"
+    // can continue from the wrong one. Find it from the elements next to it.
+    onBreakToken(token, overflow) {
+      const text = overflow?.startContainer;
+      if (!token || text?.nodeType !== Node.TEXT_NODE) {
+        return;
+      }
+      const source = this.chunker.source;
+      const counterpart = (direction) => {
+        let steps = 1;
+        let sibling = text[direction];
+        while (sibling && !sibling.dataset?.ref) {
+          steps++;
+          sibling = sibling[direction];
+        }
+        let node = sibling && source.querySelector(`[data-ref="${sibling.dataset.ref}"]`);
+        const back = direction === "previousSibling" ? "nextSibling" : "previousSibling";
+        for (let i = 0; node && i < steps; i++) {
+          node = node[back];
+        }
+        return node;
+      };
+      const node = counterpart("previousSibling") ?? counterpart("nextSibling");
+      // The rendered text node is the source one, or its end when it
+      // continues from the previous page.
+      if (node?.nodeType !== Node.TEXT_NODE || !node.data.endsWith(text.data)) {
+        return;
+      }
+      token.node = node;
+      token.offset = node.data.length - text.data.length + overflow.startOffset;
+      return token;
+    }
+  }
+  Paged.registerHandlers(Widows);
+}
+
+// Report widows and orphans that are left, such as in a block that is the
+// only thing on its page.
+function checkWidows() {
+  const problems = [];
+  const pages = [...document.querySelectorAll(".pagedjs_page")];
+  pages.forEach((page, index) => {
+    const content = page.querySelector(".pagedjs_page_content");
+    if (!content) {
+      return;
+    }
+    const columnEnd = page.querySelector(".pagedjs_area").getBoundingClientRect().right;
+    for (const el of content.querySelectorAll("[data-split-to], [data-split-from]")) {
+      // Only blocks that hold the text themselves, not containers of blocks.
+      if (isInline(el) || [...el.children].some((child) => !isInline(child) && !child.matches(".link-note"))) {
+        continue;
+      }
+      const lines = lineBoxes(el, columnEnd).filter((line) => line.column === 0).length;
+      if (lines > 0 && lines < minLines) {
+        const kind = el.dataset.splitTo ? "orphan" : "widow";
+        problems.push(`page index ${index + 1}: ${kind} (${el.localName}: "${el.textContent.trim().slice(0, 40)}")`);
+      }
+    }
+  });
+  return problems;
+}
+
+// Report text that the pages lose or repeat, compared to the source (letters
+// and digits only, since breaks add hyphens).
+function checkText() {
+  const letters = (el) => {
+    const clone = el.cloneNode(true);
+    for (const note of clone.querySelectorAll(".link-note, .pagedjs_footnote_area")) {
+      note.remove();
+    }
+    return clone.textContent.replace(/[^A-Za-z0-9]/g, "");
+  };
+  const source = letters(PagedPolyfill.chunker.source);
+  const pages = [...document.querySelectorAll(".pagedjs_page_content")].map(letters).join("");
+  let i = 0;
+  while (i < source.length && source[i] === pages[i]) {
+    i++;
+  }
+  return i === source.length && i === pages.length ? [] : [`the pages' text differs from the source at "${source.slice(Math.max(0, i - 30), i + 30)}"`];
+}
+
 // CJK characters with a glyph in tools/print/fonts/ (the Latin fonts have none).
 const cjkWithGlyphs = new Set("漢字かんじ（）");
 
@@ -177,6 +397,8 @@ function checkOverflow() {
       }
     }
   });
+  problems.push(...checkWidows());
+  problems.push(...checkText());
   problems.push(...checkGlyphs());
   for (const problem of problems) {
     console.log(`[print] warning: ${problem}`);
@@ -187,6 +409,7 @@ function checkOverflow() {
 window.PagedConfig = {
   auto: true,
   async before() {
+    registerWidowsHandler();
     prepare();
     await Promise.all([...document.images].map((img) => img.decode().catch(() => {})));
     await document.fonts.ready;
