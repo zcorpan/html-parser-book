@@ -81,8 +81,8 @@ pre, code { font-size: 0.86em; }
 /* Code wraps only at spaces and before the ">" of a tag (see prepare.js). */
 pre, code { hyphens: manual; }
 code.nobreak { white-space: nowrap; }
-code.language-html { background: var(--code-bg); color: var(--code-text); margin-inline: 0; padding: 0.45em 0.9em; border-radius: 0; border: 0.5pt solid #b4b4b4; }
-pre:has(> code.language-html) { break-inside: avoid; }
+pre > code { background: var(--code-bg); color: var(--code-text); margin-inline: 0; padding: 0.45em 0.9em; border-radius: 0; border: 0.5pt solid #b4b4b4; }
+pre { break-inside: avoid; }
 .dom-tree { margin: 0.9em 0 0.9em 0.5em; break-inside: avoid; font-size: 0.86em; }
 ul.domTree span { font-family: var(--serif); }
 ul.domTree .t2, ul.domTree span.ns { font-family: var(--mono); }

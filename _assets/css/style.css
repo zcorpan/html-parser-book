@@ -51,7 +51,7 @@ pre, code { font-family: var(--mono); font-size: 0.875em; white-space: pre-wrap;
 pre code { display: block; font-size: inherit; }
 pre { margin: 1em; }
 dfn { font-style: italic; }
-code.language-html { background: var(--code-bg); color: var(--code-text); padding: 0.5em 1em; margin-inline: -1em; border-radius: 5px; }
+pre > code { background: var(--code-bg); color: var(--code-text); padding: 0.5em 1em; margin-inline: -1em; border-radius: 5px; }
 
 table { border-collapse: collapse; border: hidden; margin-block: 1em; }
 th, td { border: 1px solid gray; padding: 0.25em 0.5em; vertical-align: baseline; text-align: start; }
