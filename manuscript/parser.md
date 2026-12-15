@@ -79,9 +79,21 @@ Originally, `<meta http-equiv>` was a feature intended for web servers, not for 
 
 Also note the absurdity of encoding the character encoding in the character encoding of the document that you're trying to decode, especially when it's not the very first thing in the file (unlike in, e.g., CSS and XML).
 
-Before the HTML parser starts, a prescan of the byte stream can take place in an attempt to find a character encoding declaration. This prescan is essentially a simplified HTML parser. The prescan is usually done on the first 1024 bytes, and there is a conformance requirement for documents to include the encoding declaration within the first 1024 bytes.
+Before the HTML parser starts, a prescan of the byte stream can take place in an attempt to find a character encoding declaration. In the HTML standard, this prescan is essentially a simplified HTML parser. The prescan is usually done on the first 1024 bytes, and there is a conformance requirement for documents to include the encoding declaration within the first 1024 bytes.
 
 The prescan supports skipping comments and bogus comments, but doesn't make any effort to skip, e.g., `style` elements. So something that looks like an encoding declaration inside a `style` element will be picked up as an encoding declaration by the prescan.
+
+Only Gecko implemented this prescan, though. WebKit and Chromium run their real tokenizer instead, keeping WebKit's behavior from before the spec's prescan. In August 2021, Henri Sivonen [opened an issue](https://github.com/whatwg/html/issues/6962) to change the spec to match them:
+
+> AFAICT, WebKit and Blink use the real tokenizer for their `meta` prescan and don't use the real tree builder, but the behavior could be as-if explained by running the real tree builder in the scripting disabled mode.
+
+He proposed to run the real tokenizer and tree builder on the first 1024 bytes, without exposing the resulting tree, and to keep going after that until the `head` element is popped off the stack of open elements or a `template` element is inserted. Gecko had run into the difference in [bug 1701828](https://bugzilla.mozilla.org/show_bug.cgi?id=1701828), where Firefox, unlike Chrome, reloaded E\*TRADE's login page (more on reloading below). Henri explained:
+
+> This shouldn't be a recent Gecko-side regression; we've had the reload behavior approximately forever (strictly at one kilobyte since Firefox 4). The site is a classic case of having excessive IE conditional comments that push `<meta charset="utf-8">` beyond the first kilobyte.
+
+Firefox switched to the new approach in version 97. [The pull request](https://github.com/whatwg/html/pull/7205) to change the spec was opened in October 2021, and as of December 2026, it's still open. With it, the contents of an HTML `style` element are text to the prescan, as they are to the real parser, but the contents of an SVG `style` element are still markup, so an encoding declaration in there is still honored (see {% ref "security", "Closing the namespace-confusion class" %}). The prescan also has to use the same scripting flag as the real parse, and parse `svg` and `math` as foreign content, so that an encoding declaration in a `noscript` element (when scripting is enabled) or in a CDATA section is ignored, for security reasons (see {% ref "security", "Changing the encoding" %}).
+
+The pull request also changes the conformance requirements: the `meta` element must be "in a `head` element as its first child", and the requirements to be within the first 1024 bytes and to be written without character references are dropped.
 
 If the prescan doesn't find an encoding declaration, there is one more place to look: an XML declaration at the very start of the document. So a document that starts with `<?xml version="1.0" encoding="windows-1251"?>` gets the `windows-1251` encoding, even though the tokenizer turns the same bytes into a bogus comment (see {% ref "parser", "Bogus comments" %}). The HTML standard says:
 
@@ -89,7 +101,7 @@ If the prescan doesn't find an encoding declaration, there is one more place to 
 
 WebKit and Chromium already did this when it was [specified in 2021](https://github.com/whatwg/html/pull/1752), and Firefox followed in version 89 ([bug 673087](https://bugzilla.mozilla.org/show_bug.cgi?id=673087)). In 2026, the spec was [changed](https://github.com/whatwg/html/pull/12967) to stop looking for `encoding` at the first "`>`", so that text after the XML declaration can't select the encoding, matching browsers.
 
-The encoding that is picked up by the prescan, if any, is only tentative. The actual HTML parser can find an encoding declaration with a different value (uncommon but possible), and if it does, the parser will change the encoding to the newly found value, either on the fly (if possible), or by reloading the document with the new encoding.
+The encoding that is picked up by the prescan, if any, is only tentative. In the current spec, the actual HTML parser can find an encoding declaration with a different value (uncommon but possible), and if it does, the parser will change the encoding to the newly found value, either on the fly (if possible), or by reloading the document with the new encoding. This is what happened to E\*TRADE's login page in Firefox. Since version 97, Firefox ignores such a late encoding declaration, and logs a message in the console instead. With the pull request, the encoding found by the prescan is certain, and the spec ignores late declarations, too.
 
 If the document is encoded in a UTF-16 encoding, then any inline encoding declaration is ignored, since UTF-16 will be detected as such by its bit pattern (usually by the initial byte order mark). The prescan assumes an ASCII-compatible encoding, so it will not find an encoding declaration in a UTF-16 document (assuming the declaration is encoded in UTF-16). The exception is the XML declaration: a document without a byte order mark that starts with "`<?x`" encoded in UTF-16 is detected as UTF-16 by the prescan. The HTML parser can find an encoding declaration in a UTF-16 document, but if it says anything but the same variant of UTF-16, it must be incorrect and therefore it is ignored.
 
