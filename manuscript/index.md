@@ -73,6 +73,6 @@ This book is also available as [single-page HTML](/book/) and [in EPUB format](/
 <footer>
 <p>{{ bookStats.words | number }} words, {{ bookStats.minutes | duration }} at {{ bookStats.wordsPerMinute }} wpm</p>
 {%- if lastUpdated %}
-<p>Last updated: {{ lastUpdated.date }} (<a href="{{ lastUpdated.url }}">commit</a>{% if lastUpdated.branch %}, branch <code>{{ lastUpdated.branch }}</code>{% endif %})</p>
+<p>Last updated: {{ lastUpdated.date }} (<a href="{{ lastUpdated.url }}">commit {{ lastUpdated.sha.slice(0, 12) }}</a>{% if lastUpdated.branch %}, branch <code>{{ lastUpdated.branch }}</code>{% endif %})</p>
 {%- endif %}
 </footer>
