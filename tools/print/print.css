@@ -65,6 +65,7 @@ h2 { font-size: 14pt; margin-block: 1.6em 0.6em; string-set: section content(tex
 h3 { font-size: 11.5pt; margin-block: 1.4em 0.5em; }
 h4 { font-size: 10pt; margin-block: 1.2em 0.4em; }
 h2, h3, h4 { break-after: avoid; break-inside: avoid; }
+dt { break-after: avoid; break-inside: avoid; }
 h2 + p, h3 + p { break-before: avoid; }
 
 /* Chapter openers: the title and the drawing on a recto page of their own. */

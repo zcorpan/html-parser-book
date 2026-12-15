@@ -202,7 +202,8 @@ function setPageNumbers() {
 // and so on) that would leave one line at the bottom of a page moves to the
 // next page, with a heading right before it; one that would leave one line at
 // the top of the next page breaks a line earlier. A short paragraph that
-// introduces what follows it, and a list's first item, don't end a page.
+// introduces what follows it, a list's first item, and a quote's first line
+// don't end a page.
 const minLines = 2;
 // The longest paragraph that stays with what it introduces ("…:").
 const maxIntroLines = 3;
@@ -295,8 +296,10 @@ function registerWidowsHandler() {
       range.setEndAfter(rendered.lastChild);
 
       // A break before el that also takes what belongs with it to the next
-      // page: the list item, list or quote that el starts, a heading right
-      // before it, and a short paragraph that introduces it ("…:"). Unless
+      // page: the list item, list or quote that el starts, a heading (or
+      // anything with break-after: avoid, such as a dt, which Paged.js turns
+      // into a data-break-after attribute) right before it, and
+      // a short paragraph that introduces it ("…:"). Unless
       // that would leave the page empty, in which case it takes less.
       const isIntro = (el) => el.localName === "p" && textOf(el).endsWith(":") && lineBoxes(el, columnEnd).length <= maxIntroLines;
       const breakBefore = (el) => {
@@ -306,7 +309,7 @@ function registerWidowsHandler() {
           const previous = first.previousElementSibling;
           if (!previous && parent !== rendered && !parent.matches("section, main") && !parent.dataset.splitFrom) {
             first = parent;
-          } else if (previous && (/^H[1-6]$/.test(previous.tagName) || isIntro(previous))) {
+          } else if (previous && (/^H[1-6]$/.test(previous.tagName) || previous.dataset.breakAfter === "avoid" || isIntro(previous))) {
             first = previous;
           } else {
             break;
@@ -333,10 +336,12 @@ function registerWidowsHandler() {
 
       // A break between blocks.
       if (node.nodeType === Node.ELEMENT_NODE && !isInline(node)) {
-        // A list that would leave only its first item on the page.
-        const list = node.parentElement;
-        if (/^(LI|DT|DD)$/.test(node.tagName) && !list.dataset.splitFrom && node.previousElementSibling && !node.previousElementSibling.previousElementSibling) {
-          return breakBefore(list);
+        // A list that would leave only its first item on the page, or a quote
+        // (and so on) only a first paragraph of one line.
+        const container = node.parentElement;
+        const only = node.previousElementSibling?.previousElementSibling ? null : node.previousElementSibling;
+        if (only && container !== rendered && !container.matches("section, main") && !container.dataset.splitFrom && (/^(LI|DT|DD)$/.test(node.tagName) || lineBoxes(only, columnEnd).length < minLines)) {
+          return breakBefore(container);
         }
         const moved = breakBefore(node);
         return moved && range.startContainer === node.parentNode && range.startOffset === [...node.parentNode.childNodes].indexOf(node) ? undefined : moved;
