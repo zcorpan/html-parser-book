@@ -455,6 +455,30 @@ Bentkowski [wrote](https://bughunters.google.com/blog/5038742869770240/escaping-
 
 The nested forms case and the `noscript` `style` case above are examples. Also note that this only helps where the serializer has been updated. A server-side sanitizer whose serializer still writes `<` and `>` in attribute values is still vulnerable; Ruby's Nokogiri [changed](https://github.com/sparklemotion/nokogiri/releases/tag/v1.19.5) its HTML serializer in November 2026.
 
+## Changing the encoding
+
+Most of the cases so far are about which characters are text and which are markup. But before the parser sees any characters, the browser decodes the bytes, and whoever controls the encoding controls the characters.
+
+In 2017, Henri Sivonen filed a Firefox bug titled ["Decoding as ISO-2022-JP unless declared is an XSS hazard"](https://bugzilla.mozilla.org/show_bug.cgi?id=1362365). ISO-2022-JP is an encoding for Japanese that switches between character sets with escape sequences, which start with the ESC character (0x1B): ESC `(B` switches to ASCII, ESC `(J` to JIS X 0201 Roman (which is ASCII except for two characters), and ESC `$B` to the two-byte JIS X 0208. In ISO-2022-JP, an escape sequence decodes to nothing. In other encodings, it's a control character followed by ASCII characters. Henri's proof of concept was user-supplied text with an escape sequence between every two characters (here with ␛ for ESC):
+
+```
+␛(J<␛(Bs␛(Jc␛(Br␛(Ji␛(Bp␛(Jt␛(B>␛(Ja␛(Bl␛(Je␛(Br␛(Jt␛(B(␛(J"␛(BX␛(JS␛(BS␛(J"␛(B)␛(J;␛(B<␛(J/␛(Bs␛(Jc␛(Br␛(Ji␛(Bp␛(Jt␛(B>
+```
+
+Decoded as windows-1252 or UTF-8, every "`<`" is followed by ESC, so the tokenizer sees text, and so would a site that only escapes "`<`" where it looks like it starts a tag. As Henri noted about the proof of concept: "(In the PoC, it's not followed by any ASCII letter byte, which is the typical prerequisite for less-than to be starting a tag.)" Decoded as ISO-2022-JP, the escape sequences disappear, and what's left is `<script>alert("XSS");</script>`. Back then, a user could pick ISO-2022-JP from the encoding menu, and Firefox's Japanese detector, on by default in the Japanese locale, could pick it for a page that didn't declare its encoding.
+
+In 2024, Stefan Schiller at Sonar showed in [Encoding Differentials: Why Charset Matters](https://www.sonarsource.com/blog/encoding-differentials-why-charset-matters/) that this works without the site escaping "`<`" carelessly. For a page that doesn't declare its encoding, browsers don't just go with the locale's default (see {% ref "parser", "Detecting character encoding" %}), but also guess the encoding from the bytes: Firefox with chardetng, and Chrome with ced, the Compact Encoding Detector. A single escape sequence in user content was usually enough for either of them to detect ISO-2022-JP. After ESC `(J`, the byte 0x5C is decoded as "¥" instead of "`\`", so a site that escapes `"` as `\"` in a JavaScript string now has a `"` that ends the string. And after ESC `$B`, the bytes are decoded two at a time as JIS X 0208, until another escape sequence switches back, so the `"` that ends an attribute value can be consumed as part of a Japanese character. Then the attribute value goes on, and user content that the site escaped for a later attribute value ends up outside of one, as markup. Henri [commented](https://bugzilla.mozilla.org/show_bug.cgi?id=1362365#c19) on the bug: "the material difference is that the number of bytes needed to convince chardetng or ced that the encoding is ISO-2022-JP is very small."
+
+Chrome stopped detecting ISO-2022-JP for HTML in [version 139](https://chromestatus.com/feature/6576566521561088), and Firefox followed in version 151, 9 years after the bug was filed. Firefox also stopped letting a frame inherit ISO-2022-JP from its parent document. Both still detect it for plain text, which has no markup. [Pull request 7205](https://github.com/whatwg/html/pull/7205), which changes how the encoding is detected, puts this in the spec.
+
+A page can still declare ISO-2022-JP, though, so an attacker who can inject an encoding declaration can still use these tricks. Injecting a `meta` element normally means that the attacker can already inject markup, but not if the prescan reads text as markup. In December 2026, while reviewing pull request 7205, I [pointed out](https://github.com/whatwg/html/pull/7205#issuecomment-7587739499) that "Content in `noscript` (with scripting enabled) or in a CDATA section in `svg` or `math` is text in the real parse, so a site might put untrusted input there and only escape `</noscript` or `]]>`." Take this markup, where the user content is `><meta charset="iso-2022-jp">`:
+
+```html
+<svg><![CDATA[><meta charset="iso-2022-jp">]]></svg>
+```
+
+The real parse sees a CDATA section with the user content as text. Chromium and WebKit's prescan parses `svg` as a normal element and `<![CDATA[` as a bogus comment that ends at the first "`>`", and then sees a `meta` element, so the rest of the page is decoded as ISO-2022-JP. The same goes for a `meta` element in a `noscript` element, since their prescan has scripting disabled. The pull request now requires the prescan to parse like the real parse.
+
 ## When the parser changes
 
 In 2019, in a discussion about letting custom elements use "`/>`" to close themselves, Ryosuke Niwa [said](https://github.com/w3c/webcomponents/issues/624#issuecomment-502309229) that "every HTML parser implementation in the world would have to update the parser or else we'd get XSS vulnerability everywhere :(". The follow-up question was a fair one: "Could you, or someone else, please explain how adding support for self-closing elements, i.e. `<foo/>`, would actually introduce an XSS vulnerability?"
