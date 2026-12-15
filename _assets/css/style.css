@@ -95,6 +95,8 @@ summary { cursor: default; }
 nav { border-block-end: 0.25em solid var(--accent); }
 nav.next { margin-block-start: 3em; border-block-start: 0.25em solid var(--accent); text-align: end; }
 html:not(.home) footer { text-align: center; }
+html:not(.home) footer p:first-child :any-link { margin-inline: 0.5em; }
+html:not(.home) footer p:last-child { line-height: 4; }
 .home footer { font-size: smaller; margin-top: 4rem; }
 footer p { margin-block: 2em; }
 .home footer p { margin-block: 0; }
