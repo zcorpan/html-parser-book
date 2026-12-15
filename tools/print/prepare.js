@@ -201,8 +201,11 @@ function setPageNumbers() {
 // this moves its page breaks instead. A paragraph (or list item, code block,
 // and so on) that would leave one line at the bottom of a page moves to the
 // next page, with a heading right before it; one that would leave one line at
-// the top of the next page breaks a line earlier.
+// the top of the next page breaks a line earlier. A short paragraph that
+// introduces what follows it, and a list's first item, don't end a page.
 const minLines = 2;
+// The longest paragraph that stays with what it introduces ("…:").
+const maxIntroLines = 3;
 
 const isInline = (el) => /^inline|^contents$|^ruby/.test(getComputedStyle(el).display);
 
@@ -284,27 +287,62 @@ function registerWidowsHandler() {
       }
       const { startContainer, startOffset } = overflow;
       const node = startContainer.nodeType === Node.TEXT_NODE ? startContainer : startContainer.childNodes[startOffset];
+      if (!node || !rendered.contains(node)) {
+        return;
+      }
+      const columnEnd = bounds.right;
       const range = document.createRange();
       range.setEndAfter(rendered.lastChild);
 
-      // Paged.js only honors break-inside: avoid on an element that starts
-      // below the page, not on one that the page ends in.
-      let avoid = node?.parentElement;
-      while (avoid && avoid !== rendered && getComputedStyle(avoid).breakInside !== "avoid") {
-        avoid = avoid.parentElement;
-      }
-      if (avoid && avoid !== rendered && rendered.contains(avoid)) {
-        if (avoid.dataset.splitFrom || !hasContentBefore(avoid, rendered)) {
+      // A break before el that also takes what belongs with it to the next
+      // page: the list item, list or quote that el starts, a heading right
+      // before it, and a short paragraph that introduces it ("…:"). Unless
+      // that would leave the page empty, in which case it takes less.
+      const isIntro = (el) => el.localName === "p" && textOf(el).endsWith(":") && lineBoxes(el, columnEnd).length <= maxIntroLines;
+      const breakBefore = (el) => {
+        const candidates = [el];
+        for (let first = el; ; ) {
+          const parent = first.parentElement;
+          const previous = first.previousElementSibling;
+          if (!previous && parent !== rendered && !parent.matches("section, main") && !parent.dataset.splitFrom) {
+            first = parent;
+          } else if (previous && (/^H[1-6]$/.test(previous.tagName) || isIntro(previous))) {
+            first = previous;
+          } else {
+            break;
+          }
+          candidates.push(first);
+        }
+        const first = candidates.reverse().find((candidate) => !candidate.dataset.splitFrom && hasContentBefore(candidate, rendered));
+        if (!first) {
           return;
         }
-        range.setStartBefore(avoid);
+        range.setStartBefore(first);
         return range;
+      };
+
+      // Paged.js only honors break-inside: avoid on an element that starts
+      // below the page, not on one that the page ends in.
+      let avoid = node.parentElement;
+      while (avoid !== rendered && getComputedStyle(avoid).breakInside !== "avoid") {
+        avoid = avoid.parentElement;
+      }
+      if (avoid !== rendered) {
+        return breakBefore(avoid);
       }
 
-      // A break between blocks: nothing to do.
-      if (!node || !rendered.contains(node) || (node.nodeType === Node.ELEMENT_NODE && !isInline(node))) {
-        return;
+      // A break between blocks.
+      if (node.nodeType === Node.ELEMENT_NODE && !isInline(node)) {
+        // A list that would leave only its first item on the page.
+        const list = node.parentElement;
+        if (/^(LI|DT|DD)$/.test(node.tagName) && !list.dataset.splitFrom && node.previousElementSibling && !node.previousElementSibling.previousElementSibling) {
+          return breakBefore(list);
+        }
+        const moved = breakBefore(node);
+        return moved && range.startContainer === node.parentNode && range.startOffset === [...node.parentNode.childNodes].indexOf(node) ? undefined : moved;
       }
+
+      // A break in the text of a block.
       let block = node.parentElement;
       while (block !== rendered && isInline(block)) {
         block = block.parentElement;
@@ -312,8 +350,6 @@ function registerWidowsHandler() {
       if (block === rendered || block.closest("td, th, .dom-tree")) {
         return;
       }
-
-      const columnEnd = bounds.right;
       const lines = lineBoxes(block, columnEnd);
       const before = lines.filter((line) => line.column === 0).length;
       const after = lines.length - before;
@@ -329,7 +365,6 @@ function registerWidowsHandler() {
       if (before >= minLines && !widows) {
         return;
       }
-
       if (widows && before - (minLines - after) >= minLines) {
         const start = lineStart(block, lines[before - (minLines - after)], columnEnd);
         if (!start) {
@@ -338,18 +373,7 @@ function registerWidowsHandler() {
         range.setStart(start.node, start.offset);
         return range;
       }
-
-      // Move the whole block, and a heading right before it, unless the page
-      // would be left empty.
-      let first = block;
-      while (/^H[1-6]$/.test(first.previousElementSibling?.tagName)) {
-        first = first.previousElementSibling;
-      }
-      if (first.dataset.splitFrom || !hasContentBefore(first, rendered)) {
-        return;
-      }
-      range.setStartBefore(first);
-      return range;
+      return breakBefore(block);
     }
 
     // Paged.js finds the text node to continue from in the source as the
