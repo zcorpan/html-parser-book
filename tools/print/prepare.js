@@ -33,8 +33,61 @@ function printableUrl(href) {
   return fragment;
 }
 
+// Line break opportunities in a code block: only at spaces, and in HTML and
+// XML before the ">" that ends a tag, which doesn't change how the markup is
+// parsed (unlike a break after "</"). Word joiners keep the rest of each run
+// together, and spaces in attribute values become no-break spaces, except in
+// runs longer than maxRun, which keep the browser's own break opportunities
+// so they can't overflow the page. (Spans with text-wrap-mode: nowrap would
+// need text nodes of only spaces between them, which Paged.js drops when it
+// continues a code block on the next page.)
+function wrapCode(code) {
+  const maxRun = 60;
+  const markup = /\blanguage-(html|xml)\b/.test(code.className);
+  const text = code.textContent;
+  const fragment = document.createDocumentFragment();
+  let out = "";
+  let run = "";
+  const flush = () => {
+    out += run.length > maxRun ? run : Array.from(run).join("⁠");
+    run = "";
+  };
+  const letter = (i) => /[A-Za-z]/.test(text[i] ?? "");
+  let inTag = false;
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    let ch = text[i];
+    if (inTag && quote) {
+      quote = ch === quote ? null : quote;
+      // Firefox breaks at spaces even next to a word joiner.
+      ch = ch === " " ? "\u00a0" : ch;
+    } else if (inTag && (ch === '"' || ch === "'")) {
+      quote = ch;
+    } else if (inTag && ch === ">") {
+      flush();
+      fragment.append(...(out ? [out] : []), document.createElement("wbr"));
+      out = "";
+      inTag = false;
+    } else if (/\s/.test(ch)) {
+      flush();
+      out += ch;
+      continue;
+    } else if (markup && ch === "<" && (letter(i + 1) || (/[\/!]/.test(text[i + 1]) && letter(i + 2)))) {
+      inTag = true;
+    }
+    run += ch;
+  }
+  flush();
+  fragment.append(out);
+  code.replaceChildren(fragment);
+}
+
 function prepare() {
   const book = document.getElementById("book");
+
+  for (const code of book.querySelectorAll("pre > code")) {
+    wrapCode(code);
+  }
 
   // Expanded <details>, as plain blocks: Paged.js may split a <details>
   // across pages, and Firefox gives the continuation a default "Details"
@@ -391,7 +444,7 @@ function checkOverflow() {
     for (const el of page.querySelectorAll(".pagedjs_page_content pre, .pagedjs_page_content table, .pagedjs_page_content .dom-tree, .pagedjs_page_content img, .pagedjs_page_content svg")) {
       // The first fragment: an element that Paged.js splits across pages also
       // has a fragment in a hidden overflow column, which the bounding box covers.
-      const right = el.getClientRects()[0]?.right ?? 0;
+      const right = (el.getClientRects()[0]?.left ?? 0) + Math.max(el.scrollWidth, el.getClientRects()[0]?.width ?? 0);
       if (right > area.right + 2 * pt) {
         problems.push(`page index ${index + 1}: ${el.localName}.${el.className} overflows the text width by ${((right - area.right) / pt).toFixed(1)}pt`);
       }
