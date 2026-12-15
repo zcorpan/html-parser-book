@@ -129,7 +129,7 @@ Thanks to Marcos Caceres, Sam Sneddon, Taylor Hunt, Mike Smith, Anne van Kestere
 
 Thanks to Jens Oliver Meiert for contributing fixes for this book.
 
-Thanks to everyone who bought this book on [Leanpub](https://leanpub.com/html-parser-book/) while it was half-finished for about eight years, and to everyone who has shared or recommended it.
+Thanks to everyone who bought this book on [Leanpub](https://leanpub.com/html-parser-book/) while it was half-finished for about [eight years](https://youtu.be/d-BfjHbHj60), and to everyone who has shared or recommended it.
 
 Thanks to my family, Mathilda, Selma, Levi, Amalia and Ingrid, for putting up with me staying up late to work on this book.
 
