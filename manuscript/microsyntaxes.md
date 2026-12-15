@@ -293,6 +293,14 @@ In 2011, Tab Atkins [proposed](https://lists.whatwg.org/pipermail/whatwg-whatwg.
 
 As part of writing this book, I noticed that web-platform-tests barely covered this algorithm, and [wrote tests](https://github.com/web-platform-tests/wpt/pull/65856) for it.
 
+The tests found two places where browsers disagree. The spec truncates the value to 128 characters before it removes a leading "`#`", which is what Firefox does, but Chrome and Safari remove the "`#`" first. So `"#" + "0".repeat(127) + "ff"` is `#0000f0` in Chrome and Safari, where the truncation cuts off the last "`f`", but black in Firefox, where it cuts off both. And the empty string is a failure, but a single space isn't: the spec strips whitespace after the check for the empty string, so the space becomes the empty string, which the padding step (which also pads an empty string) turns into "`000`", black. Chrome and Safari follow the spec here, while Firefox strips the whitespace first and returns failure. Anne van Kesteren, reviewing the tests, [commented](https://github.com/web-platform-tests/wpt/pull/65856#discussion_r4736727683): "It seems weird that the empty string and spaces are different."
+
+So in November 2026, I [filed an issue](https://github.com/whatwg/html/issues/13337) to swap the steps for the 128 characters and the "`#`", so that only Firefox would need to change. I wrote:
+
+> IIRC, this was intentionally specced this way to match IE, but I think that doesn't matter now.
+
+I then suggested also swapping the check for the empty string and the whitespace stripping, which would match Firefox, so Chrome and Safari would change instead. The issue got the number 13337, confirming that the simulation is real.
+
 ## Meta refresh
 
 `<meta http-equiv="refresh" content="5; url=next.html">` loads `next.html` after 5 seconds. Its `content` attribute (and the `Refresh` HTTP header) has a microsyntax that was never designed: it was first [specified](https://github.com/whatwg/html/commit/d9d20c39fa74550cd16c3cee21086a4d04348aeb) in 2007 ("behold: the world's first actual meta refresh specification"), and the [current steps](https://html.spec.whatwg.org/multipage/semantics.html#shared-declarative-refresh-steps) still show it:
