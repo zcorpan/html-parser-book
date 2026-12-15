@@ -246,6 +246,38 @@ function lineBoxes(block, columnEnd) {
   return lines;
 }
 
+// A break inside a word (where Firefox hyphenated the line), moved to the
+// start of the word so that the word isn't split across pages, as a container
+// and an offset. A word, or a break, at the start of an inline element breaks
+// before the element: Paged.js would add a hyphen to an empty text node.
+const wordChar = /[\p{L}\p{N}\u00ad'\u2019]/u;
+function wordStart(node, offset, block) {
+  if (node.nodeType !== Node.TEXT_NODE) {
+    return [node, offset];
+  }
+  let start = offset;
+  if (offset > 0) {
+    if (!wordChar.test(node.data[offset - 1]) || !wordChar.test(node.data[offset] ?? "")) {
+      return [node, offset];
+    }
+    while (start > 0 && wordChar.test(node.data[start - 1])) {
+      start--;
+    }
+    if (start > 0) {
+      return [node, start];
+    }
+  }
+  let el = node;
+  while (el.parentElement !== block && isInline(el.parentElement) && el.parentElement.firstChild === el) {
+    el = el.parentElement;
+  }
+  // The word goes on from before the element.
+  if (offset > 0 && wordChar.test(el.previousSibling?.textContent.at(-1) ?? "")) {
+    return [node, offset];
+  }
+  return [el.parentNode, [...el.parentNode.childNodes].indexOf(el)];
+}
+
 // The first character of a line, as a text node and an offset.
 function lineStart(block, line, columnEnd) {
   const range = document.createRange();
@@ -375,14 +407,24 @@ function registerWidowsHandler() {
         widows = !source || textOf(source).endsWith(textOf(block));
       }
       if (before >= minLines && !widows) {
-        return;
+        const [container, offset] = wordStart(startContainer, startOffset, block);
+        if (container === startContainer && offset === startOffset) {
+          return;
+        }
+        range.setStart(container, offset);
+        // The word may be all of the last line.
+        const last = lineStart(block, lines[before - 1], columnEnd);
+        if (last && range.comparePoint(last.node, last.offset) >= 0 && before - 1 < minLines) {
+          return breakBefore(block);
+        }
+        return range;
       }
       if (widows && before - (minLines - after) >= minLines) {
         const start = lineStart(block, lines[before - (minLines - after)], columnEnd);
         if (!start) {
           return;
         }
-        range.setStart(start.node, start.offset);
+        range.setStart(...wordStart(start.node, start.offset, block));
         return range;
       }
       return breakBefore(block);
