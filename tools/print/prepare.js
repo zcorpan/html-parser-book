@@ -57,6 +57,12 @@ function wrapCode(code) {
   let quote = null;
   for (let i = 0; i < text.length; i++) {
     let ch = text[i];
+    // ␛ (ESC in Control Pictures) starts an escape sequence: break before it.
+    if (ch === "␛" && (run || out)) {
+      flush();
+      fragment.append(out, document.createElement("wbr"));
+      out = "";
+    }
     if (inTag && quote) {
       quote = ch === quote ? null : quote;
       // Firefox breaks at spaces even next to a word joiner.
