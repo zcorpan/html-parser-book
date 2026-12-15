@@ -162,7 +162,8 @@ async function interiorHtml(ed) {
       toc.push({ level: 2, id, html: html.replace(/<\/?a\b[^>]*>/g, "") });
     }
 
-    chapters[i] = chapters[i].replace(' headingoffset="1"', "");
+    const appendix = /^Appendix\b/.test(textOf(title));
+    chapters[i] = chapters[i].replace('<section class="book-chapter" headingoffset="1">', `<section class="book-chapter${appendix ? " appendix" : ""}">`);
   }
   book = chapters.join("");
 

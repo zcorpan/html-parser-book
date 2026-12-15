@@ -60,7 +60,7 @@ a.xref::after { content: "\00a0(p.\00a0" attr(data-page-ref) ")"; }
 }
 
 /* Headings. */
-h1 { font-size: 26pt; line-height: 1.1; margin-block: 0 0.8in; break-before: auto; string-set: chapter content(text), section content(text); }
+h1 { font-size: 32pt; line-height: 1.1; margin-block: 0 0.8in; break-before: auto; string-set: chapter content(text), section content(text); }
 h2 { font-size: 14pt; margin-block: 1.6em 0.6em; string-set: section content(text); }
 h3 { font-size: 11.5pt; margin-block: 1.4em 0.5em; }
 h4 { font-size: 10pt; margin-block: 1.2em 0.4em; }
@@ -70,8 +70,9 @@ h2 + p, h3 + p { break-before: avoid; }
 /* Chapter openers: the title and the drawing on a recto page of their own. */
 .book-chapter { page: chapter; break-before: right; }
 .book-chapter h1 { padding-block-start: 0.6in; }
+.book-chapter:not(.appendix) h1 { width: max-content; margin-inline: auto; }
 h1 + p:has(img) { margin: 0; text-align: center; break-after: page; }
-h1 + p > img { width: 3.75in; filter: none; border-radius: 6px; }
+h1 + p > img { width: 4.5in; filter: none; border-radius: 6px; }
 
 /* Code and DOM trees. */
 pre { margin: 0.9em 0; }
