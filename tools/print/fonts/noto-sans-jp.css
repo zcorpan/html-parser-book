@@ -1,0 +1,26 @@
+/* Subsets of Noto Sans JP (SIL Open Font License 1.1, see OFL.txt) with the
+   CJK characters that the book uses, from @fontsource/noto-sans-jp 5.3.2. */
+@font-face {
+  font-family: "Noto Sans JP";
+  font-weight: 400;
+  src: url(../tools/print/fonts/noto-sans-jp-91-subset.woff2) format("woff2");
+  unicode-range: U+6f22;
+}
+@font-face {
+  font-family: "Noto Sans JP";
+  font-weight: 400;
+  src: url(../tools/print/fonts/noto-sans-jp-109-subset.woff2) format("woff2");
+  unicode-range: U+5b57;
+}
+@font-face {
+  font-family: "Noto Sans JP";
+  font-weight: 400;
+  src: url(../tools/print/fonts/noto-sans-jp-117-subset.woff2) format("woff2");
+  unicode-range: U+ff08,U+ff09;
+}
+@font-face {
+  font-family: "Noto Sans JP";
+  font-weight: 400;
+  src: url(../tools/print/fonts/noto-sans-jp-119-subset.woff2) format("woff2");
+  unicode-range: U+304b,U+3093,U+3058;
+}

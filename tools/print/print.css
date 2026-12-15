@@ -1,0 +1,171 @@
+/* The printed book. Applied on top of _assets/css/style.css by
+   tools/build-print.mjs, and paginated by Paged.js. The trim size and the
+   margins are set by build-print.mjs as custom properties on :root and in the
+   generated @page rules. */
+
+:root {
+  color-scheme: light;
+  --mono: "DejaVu Mono", "Noto Sans Symbols 2", "Noto Sans JP", monospace;
+  --serif: "Source Serif 4", "DejaVu Sans", "Noto Sans JP", serif;
+  --sans: Inter, "DejaVu Sans", "Noto Sans Symbols 2", "Noto Sans JP", sans-serif;
+  /* No light tints: Lulu's Standard Color is a wet-ink process, and tints
+     under 20% print unevenly. Block quotes and code keep their rules. */
+  --quote-bg: transparent;
+  --code-bg: transparent;
+  --code-text: #1e1e1e;
+  --heading: #33312f;
+}
+
+html { font-family: var(--sans); font-weight: 400; font-size: 10pt; line-height: 1.45; margin: 0; background: none; scrollbar-gutter: auto; }
+body { max-width: none; margin: 0; padding: 0; }
+p, li, dd, td, th, figcaption, blockquote { hyphens: auto; orphans: 2; widows: 2; }
+p { margin-block: 0 0.75em; }
+li > p { margin-block: 0.4em; }
+ul, ol { padding-inline-start: 1.5em; }
+/* A string marker is set in the text font; a disc would use a font of the browser's own. */
+ul { list-style-type: "\2022\2002"; }
+
+/* Links can't be followed on paper: no link styling. External links get a
+   footnote with the URL; internal links get a page reference. */
+:link, :visited { color: inherit; text-decoration: none; }
+a.xref::after { content: "\00a0(p.\00a0" attr(data-page-ref) ")"; }
+
+.link-note {
+  float: footnote;
+  font-family: var(--mono);
+  font-size: 7pt;
+  line-height: 9.75pt;
+  color: #3c3c3c;
+  font-style: normal;
+  font-weight: normal;
+  text-align: start;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  text-indent: 0;
+}
+.link-note::footnote-call {
+  content: counter(footnote);
+  font-family: var(--sans);
+  font-size: 0.65em;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--accent-text);
+  font-weight: 600;
+  font-style: normal;
+}
+.link-note::footnote-marker {
+  content: counter(footnote-marker) "\00a0";
+  color: var(--accent-text);
+  font-weight: bold;
+}
+
+/* Headings. */
+h1 { font-size: 26pt; line-height: 1.1; margin-block: 0 0.8in; break-before: auto; string-set: chapter content(text), section content(text); }
+h2 { font-size: 14pt; margin-block: 1.6em 0.6em; string-set: section content(text); }
+h3 { font-size: 11.5pt; margin-block: 1.4em 0.5em; }
+h4 { font-size: 10pt; margin-block: 1.2em 0.4em; }
+h2, h3, h4 { break-after: avoid; break-inside: avoid; }
+h2 + p, h3 + p { break-before: avoid; }
+
+/* Chapter openers: the title and the drawing on a recto page of their own. */
+.book-chapter { page: chapter; break-before: right; }
+.book-chapter h1 { padding-block-start: 0.6in; }
+h1 + p:has(img) { margin: 0; text-align: center; break-after: page; }
+h1 + p > img { width: 3.75in; filter: none; border-radius: 6px; }
+h1 + p:has(img):has(+ .chapter-online) { break-after: auto; }
+.chapter-online { break-after: page; display: flex; gap: 0.15in; align-items: center; justify-content: center; margin-block-start: 0.7in; font-size: 8.5pt; color: #555; }
+.chapter-online svg { width: 0.75in; height: 0.75in; flex: none; }
+.chapter-online p { margin: 0; max-width: 2.6in; }
+.chapter-online strong { color: inherit; font-weight: 600; }
+.book-chapter.appendix h1 + .chapter-online { justify-content: start; margin-block: -0.4in 0.5in; break-after: auto; }
+
+/* Code and DOM trees. */
+pre { margin: 0.9em 0; }
+pre, code { font-size: 0.86em; }
+code.language-html { background: var(--code-bg); color: var(--code-text); margin-inline: 0; padding: 0.45em 0.9em; border-radius: 0; border: 0.5pt solid #b4b4b4; border-inline-start: 2.5pt solid var(--accent); }
+pre:has(> code.language-html) { break-inside: avoid; }
+.dom-tree { margin: 0.9em 0 0.9em 0.5em; break-inside: avoid; font-size: 0.86em; }
+ul.domTree span { font-family: var(--serif); }
+ul.domTree .t2, ul.domTree span.ns { font-family: var(--mono); }
+
+blockquote { margin-inline: 0.5em 0; padding-inline: 0.9em 0; padding-block: 0.1em; }
+blockquote > :last-child { margin-block-end: 0; }
+blockquote > :first-child { margin-block-start: 0; }
+
+table { font-size: 0.9em; break-inside: auto; }
+tr { break-inside: avoid; }
+figure.chart { margin-block: 1.5em 0.75em; break-inside: avoid; }
+/* Solid gridlines, so that the PDF has no transparency. */
+figure.chart line[stroke-opacity="0.6"] { stroke: #666; stroke-opacity: 1; }
+figure.chart line[stroke-opacity="0.2"] { stroke: #ccc; stroke-opacity: 1; }
+.chart + .details { margin-block-end: 1.5em; }
+img { break-inside: avoid; }
+
+/* <details> are expanded into plain blocks (see prepare.js); the summary
+   becomes a caption. */
+.details-summary { font-weight: 600; color: var(--heading); margin-block: 0.5em; break-after: avoid; }
+
+/* The ruby rendering sample is set as text instead of the low-resolution image. */
+.ruby-sample { font-family: "Noto Sans JP", var(--sans); font-size: 22pt; line-height: 2; margin-block: 0.25em 0.5em; padding-inline-start: 0.5em; }
+.ruby-sample rt { font-size: 45%; }
+
+/* Front matter. */
+.front { page: front; }
+.title-page { break-after: page; text-align: center; padding-block-start: 1.6in; }
+.title-page .book-title { font-family: Archistico, var(--serif); font-weight: normal; font-size: 34pt; line-height: 1.25; margin: 0; padding: 0; }
+.title-page .author { font-family: Archistico, var(--serif); font-size: 17pt; margin-block-start: 0.5in; }
+.title-page img { width: 2in; margin-block-start: 0.6in; }
+.copyright-page { break-before: left; break-after: page; font-size: 8.5pt; color: #333; padding-block-start: 3.6in; }
+.copyright-page p { margin-block: 0 0.8em; hyphens: manual; }
+.copyright-page .online { display: flex; gap: 0.15in; align-items: center; margin-block-end: 1.5em; }
+.copyright-page .online svg { width: 0.9in; height: 0.9in; flex: none; }
+.copyright-page .online p { margin: 0; }
+.print-toc { break-before: right; border: none; }
+.print-toc h2 { font-size: 20pt; margin-block: 0.3in 0.3in; string-set: none; }
+.print-toc ol { list-style: none; margin: 0; padding: 0; }
+.print-toc li.chapter { margin-block-start: 0.75em; font-weight: 600; color: var(--heading); }
+.print-toc li.section { padding-inline-start: 1.5em; font-size: 9pt; }
+.print-toc a { display: flex; align-items: baseline; gap: 0.4em; }
+.print-toc a .leader { flex: 1; border-block-end: 0.6pt dotted #999; translate: 0 -0.25em; min-width: 1em; }
+.print-toc a::after { content: attr(data-page-ref); font-variant-numeric: tabular-nums; }
+
+/* Pages. */
+@page {
+  @footnote {
+    border-block-start: 0.5pt solid #b5b5b5;
+    padding-block-start: 0.06in;
+    margin-block-start: 0.12in;
+  }
+}
+@page :left {
+  @top-left { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-center { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+}
+@page :right {
+  @top-center { content: string(section); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+}
+@page front {
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: counter(page, lower-roman); font-size: 8pt; color: #555; vertical-align: top; padding-block-start: 0.14in; }
+}
+@page front:first {
+  @bottom-center { content: none; }
+}
+@page chapter:first {
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+}
+@page :blank {
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+/* Paged.js sizes the footnote area without the separator rule, which would clip
+   the last note by a fraction of a point. prepare.js reports real overflows. */
+.pagedjs_footnote_content { overflow: visible !important; }

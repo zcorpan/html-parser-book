@@ -22,6 +22,14 @@ Outputs:
 - `_site/book/` — single-page HTML version
 - `_site/downloads/html-parser-book.epub` — EPUB generated from the single-page HTML
 
+Build the print edition (for Lulu) with Firefox:
+
+```sh
+npm run build:print
+```
+
+This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. It uses `/Applications/Firefox.app` (or Firefox Nightly); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
+
 Development server:
 
 ```sh
@@ -43,4 +51,5 @@ Exceptions:
 - The platypus sketch (`_assets/img/Platypus_sketch_by_Hmich176.png`) is [by Hmich176](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmich176.gif), licensed under [CC-BY-SA-3.0](https://creativecommons.org/licenses/by-sa/3.0/) or the GFDL. The cover images that include it (`book-cover-small.png`, `card.png`, `favicon.png`, `leanpub-book-cover.svg`, `sticker.png`, `title_page.png`, and the cover in `manuscript/index.md`) are licensed under CC-BY-SA-3.0.
 - The Archistico font (`_assets/fonts/`) is [by Archistico](https://www.fontsquirrel.com/fonts/archistico) and has [its own license](_assets/fonts/Archistico.txt), which doesn't allow selling it.
 - Quotes from and images taken from the [WHATWG HTML standard](https://html.spec.whatwg.org/multipage/) (`parsing-model-overview.svg`, `parsing-model-overview-flat.svg`, `sample-ruby-ja.png`) are © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under CC-BY-4.0.
+- The Noto Sans JP subsets (`tools/print/fonts/`) are licensed under the [SIL Open Font License 1.1](tools/print/fonts/OFL.txt).
 - Other quoted material (emails, blog posts, X posts, and so on) remains under the copyright of its authors and isn't covered by these licenses.
