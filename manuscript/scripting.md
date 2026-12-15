@@ -208,7 +208,7 @@ Back to scripts that write scripts that write scripts. How deep can we go? The H
 Browsers do have a limit, though, and it is the same in Firefox, Chrome and Safari. It started with a crash. In March 2003, [Mozilla bug 197052](https://bugzilla.mozilla.org/show_bug.cgi?id=197052) was filed with this test case:
 
 ```html
-<div id="uniqid"><script>document.write(">"+document.getElementById('uniqid').innerHTML+"<");</script></div>
+<div id="uniqid"><script>document.write(">" + document.getElementById('uniqid').innerHTML + "<");</script></div>
 ```
 
 The script writes a copy of the `div`'s contents, including the script itself, which then writes another copy, and so on. Two days later, Johnny Stenback commented:
