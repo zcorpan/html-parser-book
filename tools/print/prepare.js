@@ -205,7 +205,7 @@ function setPageNumbers() {
 // introduces what follows it, a list's first item, and a quote's first line
 // don't end a page.
 const minLines = 2;
-// The longest paragraph that stays with what it introduces ("…:").
+// The longest paragraph that stays with what it introduces.
 const maxIntroLines = 3;
 
 const isInline = (el) => /^inline|^contents$|^ruby/.test(getComputedStyle(el).display);
@@ -299,9 +299,10 @@ function registerWidowsHandler() {
       // page: the list item, list or quote that el starts, a heading (or
       // anything with break-after: avoid, such as a dt, which Paged.js turns
       // into a data-break-after attribute) right before it, and
-      // a short paragraph that introduces it ("…:"). Unless
+      // a short paragraph that introduces it ("…:", or any before a code
+      // block or DOM tree). Unless
       // that would leave the page empty, in which case it takes less.
-      const isIntro = (el) => el.localName === "p" && textOf(el).endsWith(":") && lineBoxes(el, columnEnd).length <= maxIntroLines;
+      const isIntro = (el, next) => el.localName === "p" && (textOf(el).endsWith(":") || next.matches("pre, .dom-tree")) && lineBoxes(el, columnEnd).length <= maxIntroLines;
       const breakBefore = (el) => {
         const candidates = [el];
         for (let first = el; ; ) {
@@ -309,7 +310,7 @@ function registerWidowsHandler() {
           const previous = first.previousElementSibling;
           if (!previous && parent !== rendered && !parent.matches("section, main") && !parent.dataset.splitFrom) {
             first = parent;
-          } else if (previous && (/^H[1-6]$/.test(previous.tagName) || previous.dataset.breakAfter === "avoid" || isIntro(previous))) {
+          } else if (previous && (/^H[1-6]$/.test(previous.tagName) || previous.dataset.breakAfter === "avoid" || isIntro(previous, first))) {
             first = previous;
           } else {
             break;
