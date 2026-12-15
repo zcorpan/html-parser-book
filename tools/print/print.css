@@ -130,8 +130,8 @@ img { break-inside: avoid; }
 @page {
   @footnote {
     border-block-start: 0.5pt solid #b5b5b5;
-    padding-block-start: 0.06in;
-    margin-block-start: 0.12in;
+    padding-block-start: 0.04in;
+    margin-block-start: 0.08in;
   }
 }
 @page :left {
@@ -143,6 +143,8 @@ img { break-inside: avoid; }
   @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
 }
 @page front {
+  /* Room for the page number below the text, inside Lulu's 0.5in safety margin. */
+  margin-bottom: 0.8in;
   @top-left { content: none; }
   @top-center { content: none; }
   @top-right { content: none; }

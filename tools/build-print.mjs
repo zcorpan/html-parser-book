@@ -37,7 +37,7 @@ const args = Object.fromEntries(
 // margin of 1in (400 to 600 pages: 1.125in).
 const trim = { width: 7, height: 10 };
 const bleed = 0.125;
-const margins = { top: 0.85, bottom: 0.8, inside: 1, outside: 0.7 };
+const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 
 // Lulu's paperback spine formula: pages / 444 + 0.06 in.
 const spineWidth = (pages) => pages / 444 + 0.06;
