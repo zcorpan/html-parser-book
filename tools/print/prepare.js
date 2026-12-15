@@ -95,6 +95,14 @@ function prepare() {
     wrapCode(code);
   }
 
+  // Emoticons such as ":(" stay together and with the word before them.
+  const walker = document.createTreeWalker(book, NodeFilter.SHOW_TEXT);
+  for (let text; (text = walker.nextNode()); ) {
+    if (!text.parentElement.closest("pre, code")) {
+      text.data = text.data.replace(/\s([:;]-?[()])(?=[\s)\]"'.,!?]|$)/g, (_, emoticon) => " " + Array.from(emoticon).join("⁠"));
+    }
+  }
+
   // Expanded <details>, as plain blocks: Paged.js may split a <details>
   // across pages, and Firefox gives the continuation a default "Details"
   // summary.
