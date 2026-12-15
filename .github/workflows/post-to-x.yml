@@ -69,6 +69,11 @@ jobs:
             --data-urlencode "grant_type=refresh_token" \
             --data-urlencode "refresh_token=$REFRESH_TOKEN")
 
+          if ! echo "$RESPONSE" | jq -e . > /dev/null 2>&1; then
+            echo "Token endpoint returned non-JSON:"
+            echo "$RESPONSE" | head -c 500
+            exit 1
+          fi
           ACCESS_TOKEN=$(echo "$RESPONSE" | jq -r '.access_token')
           NEW_REFRESH_TOKEN=$(echo "$RESPONSE" | jq -r '.refresh_token // empty')
 
