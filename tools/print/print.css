@@ -72,12 +72,6 @@ h2 + p, h3 + p { break-before: avoid; }
 .book-chapter h1 { padding-block-start: 0.6in; }
 h1 + p:has(img) { margin: 0; text-align: center; break-after: page; }
 h1 + p > img { width: 3.75in; filter: none; border-radius: 6px; }
-h1 + p:has(img):has(+ .chapter-online) { break-after: auto; }
-.chapter-online { break-after: page; display: flex; gap: 0.15in; align-items: center; justify-content: center; margin-block-start: 0.7in; font-size: 8.5pt; color: #555; }
-.chapter-online svg { width: 0.75in; height: 0.75in; flex: none; }
-.chapter-online p { margin: 0; max-width: 2.6in; }
-.chapter-online strong { color: inherit; font-weight: 600; }
-.book-chapter.appendix h1 + .chapter-online { justify-content: start; margin-block: -0.4in 0.5in; break-after: auto; }
 
 /* Code and DOM trees. */
 pre { margin: 0.9em 0; }
@@ -117,9 +111,7 @@ img { break-inside: avoid; }
 .title-page img { width: 2in; margin-block-start: 0.6in; }
 .copyright-page { break-before: left; break-after: page; font-size: 8.5pt; color: #333; padding-block-start: 3.6in; }
 .copyright-page p { margin-block: 0 0.8em; hyphens: manual; }
-.copyright-page .online { display: flex; gap: 0.15in; align-items: center; margin-block-end: 1.5em; }
-.copyright-page .online svg { width: 0.9in; height: 0.9in; flex: none; }
-.copyright-page .online p { margin: 0; }
+.copyright-page .online { margin-block-end: 1.5em; }
 .print-toc { break-before: right; border: none; }
 .print-toc h2 { font-size: 20pt; margin-block: 0.3in 0.3in; string-set: none; }
 .print-toc ol { list-style: none; margin: 0; padding: 0; }

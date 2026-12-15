@@ -20,7 +20,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import QRCode from "qrcode";
 
 const root = path.resolve(import.meta.dirname, "..");
 const site = path.join(root, "_site");
@@ -68,10 +67,6 @@ function edition() {
     console.warn("build-print: uncommitted changes; the printed commit doesn't match the content.");
   }
   return { sha, short: sha.slice(0, 12), date, firstYear, year: date.slice(0, 4), dirty };
-}
-
-async function qr(url, { light = "#ffffff", margin = 0 } = {}) {
-  return QRCode.toString(url, { type: "svg", margin, errorCorrectionLevel: "M", color: { dark: "#000000", light } });
 }
 
 // @font-face rules from the @fontsource packages, with URLs relative to _print/.
@@ -153,8 +148,7 @@ async function interiorHtml(ed) {
     die("couldn't inline parsing-model-overview.svg");
   }
 
-  // Table of contents (chapters and their sections), and a QR code on each
-  // chapter opener that points to the web version, where the links work.
+  // Table of contents (chapters and their sections).
   const toc = [];
   const chapters = book.split(/(?=<section class="book-chapter")/);
   for (let i = 0; i < chapters.length; i++) {
@@ -168,12 +162,7 @@ async function interiorHtml(ed) {
       toc.push({ level: 2, id, html: html.replace(/<\/?a\b[^>]*>/g, "") });
     }
 
-    const appendix = /^Appendix\b/.test(textOf(title));
-    const url = `${bookUrl}${slug}/`;
-    const online = `<aside class="chapter-online">${await qr(url)}<p>Read this ${appendix ? "appendix" : "chapter"} online, with working links: <strong>${escapeHtml(url.replace(/^https:\/\//, ""))}</strong></p></aside>`;
-    chapters[i] = chapters[i]
-      .replace('<section class="book-chapter" headingoffset="1">', `<section class="book-chapter${appendix ? " appendix" : ""}">`)
-      .replace(/(<h1 id="[^"]+">[\s\S]*?<\/h1>\s*(?:<p><img [^>]*><\/p>)?)/, `$1\n${online}`);
+    chapters[i] = chapters[i].replace(' headingoffset="1"', "");
   }
   book = chapters.join("");
 
@@ -209,7 +198,7 @@ async function interiorHtml(ed) {
 <img src="../_site/_assets/img/Platypus_sketch_by_Hmich176.png" alt="Sketch of a platypus.">
 </section>
 <section class="copyright-page" id="copyright">
-<div class="online">${await qr(bookUrl)}<p><strong>Read it online, with working links:</strong><br>htmlparser.info</p></div>
+<p class="online"><strong>Read it online, with working links:</strong><br>htmlparser.info</p>
 <p><strong>${title}</strong><br>by Simon Pieters</p>
 <p>Copyright © ${ed.firstYear}–${ed.year} Simon Pieters. The text and images are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), except as follows. The platypus sketch is by Hmich176, licensed under CC BY-SA 3.0, and so is the cover, which includes it. Quotes from and images taken from the WHATWG HTML standard are © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under CC BY 4.0. Other quoted material (emails, blog posts, X posts, and so on) remains under the copyright of its authors.</p>
 <p>The cover and title page are set in Archistico. The text is set in Inter, DejaVu Sans Mono, Source Serif 4 and Noto Sans JP.</p>
@@ -311,8 +300,7 @@ body { width: ${width}in; height: ${height}in; position: relative; overflow: hid
 .back h2 { position: absolute; left: 0; top: ${((120 - viewBox.y) * inPerUnit - 0.6).toFixed(3)}in; translate: 0 -80%; font-family: Archistico, serif; font-weight: normal; font-size: 24pt; line-height: 1; margin: 0; }
 .back .about { margin-top: ${(bandHeight - bleed - 0.6 + 0.35).toFixed(3)}in; font-size: 11.5pt; line-height: 1.5; hyphens: auto; }
 .back .about p { margin: 0 0 0.8em; }
-.back .colophon { margin-top: auto; display: flex; align-items: end; gap: 0.18in; font-size: 8.5pt; line-height: 1.45; }
-.back .colophon svg { width: 0.95in; height: 0.95in; flex: none; }
+.back .colophon { margin-top: auto; font-size: 8.5pt; line-height: 1.45; }
 .back .colophon p { margin: 0; }
 .back .colophon strong { font-size: 10.5pt; }
 </style>
@@ -324,7 +312,6 @@ body { width: ${width}in; height: ${height}in; position: relative; overflow: hid
 ${about.map((p) => `      <p>${p}</p>`).join("\n")}
     </div>
     <div class="colophon">
-      ${await qr(bookUrl, { margin: 2 })}
       <p><strong>Read it online: htmlparser.info</strong><br>This printing was made from commit ${ed.short}${ed.dirty ? "+" : ""}, ${ed.date}.<br>github.com/zcorpan/html-parser-book</p>
     </div>
   </div>

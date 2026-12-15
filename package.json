@@ -36,7 +36,6 @@
     "markdown-it-anchor": "9.2.0",
     "markdown-it-deflist": "3.0.0",
     "pagedjs": "0.4.3",
-    "puppeteer-core": "26.1.0",
-    "qrcode": "1.5.4"
+    "puppeteer-core": "26.1.0"
   }
 }
