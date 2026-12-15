@@ -10,6 +10,9 @@
 <main id="book">
   <header>
     <h1>{{ bookTitle }}</h1>
+{%-   if lastUpdated %}
+    <p>This version was made from commit <a href="{{ lastUpdated.url }}">{{ lastUpdated.sha.slice(0, 12) }}</a>, {{ lastUpdated.date }}.</p>
+{%-   endif %}
     <nav id="table-of-contents" aria-labelledby="toc-heading">
       <h2 id="toc-heading">Table of Contents</h2>
 {%-       set singlePage = true %}
