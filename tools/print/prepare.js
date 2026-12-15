@@ -95,6 +95,13 @@ function prepare() {
     wrapCode(code);
   }
 
+  // Short inline code doesn't break at "/" or "-", as in "/>" or "-->".
+  for (const code of book.querySelectorAll(":not(pre) > code")) {
+    if (code.textContent.length <= 20 && !/\s/.test(code.textContent)) {
+      code.classList.add("nobreak");
+    }
+  }
+
   // Emoticons such as ":(" stay together and with the word before them.
   const walker = document.createTreeWalker(book, NodeFilter.SHOW_TEXT);
   for (let text; (text = walker.nextNode()); ) {
