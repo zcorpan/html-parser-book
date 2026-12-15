@@ -252,30 +252,30 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >
 > Windows Internet Explorer
 >
-> The DOM is not a tree. The text node for the "Y" is a child of both the `p` element and the `body` element. Violates the DOM Core specifications.
+> : The DOM is not a tree. The text node for the "Y" is a child of both the `p` element and the `body` element. Violates the DOM Core specifications.
 >
 > Opera
 >
-> The DOM is a simple tree, the same as for the first case, but the "Y" is not emphasised. Violates the CSS specifications.
+> : The DOM is a simple tree, the same as for the first case, but the "Y" is not emphasised. Violates the CSS specifications.
 >
 > Mozilla and Safari
 >
-> The DOM looks like this:
+> : The DOM looks like this:
 >
-> ```dom-tree
-> #document
-> ├── DOCTYPE: html
-> └── html
->     ├── head
->     └── body
->         ├── em
->         └── p
->             ├── em
->             │   └── #text: X
->             └── #text: Y
-> ```
+>   ```dom-tree
+>   #document
+>   ├── DOCTYPE: html
+>   └── html
+>       ├── head
+>       └── body
+>           ├── em
+>           └── p
+>               ├── em
+>               │   └── #text: X
+>               └── #text: Y
+>   ```
 >
-> ...which basically means that malformed invalid markup gets handled differently than well-formed invalid markup.
+>   ...which basically means that malformed invalid markup gets handled differently than well-formed invalid markup.
 >
 > In the past, I would have stopped here, made some wry comment about the insanity that is the Web, and called it a day.
 >
@@ -297,28 +297,28 @@ In early 2006, Firefox was at version 1.5. Its HTML parser had its own interesti
 >
 > Mozilla
 >
-> ```dom-tree
-> #document
-> ├── DOCTYPE: html
-> └── html
->     ├── head
->     └── body
->         ├── em
->         └── p
->             └── em
->                 └── #text: X
-> ```
+> : ```dom-tree
+>   #document
+>   ├── DOCTYPE: html
+>   └── html
+>       ├── head
+>       └── body
+>           ├── em
+>           └── p
+>               └── em
+>                   └── #text: X
+>   ```
 >
 > Safari
 >
-> ```dom-tree
-> #document
-> └── html
->     └── body
->         └── em
->             └── p
->                 └── #text: X
-> ```
+> : ```dom-tree
+>   #document
+>   └── html
+>       └── body
+>           └── em
+>               └── p
+>                   └── #text: X
+>   ```
 >
 > Hrm. They disagree. Mozilla is using the "malformed" version, and Safari is using the "well-formed" version. Why? How do they decide?
 >
