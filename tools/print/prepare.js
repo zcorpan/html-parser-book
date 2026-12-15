@@ -267,6 +267,15 @@ function textOf(el) {
   return clone.textContent.trimEnd();
 }
 
+// Whether the page has content before an element, so that a break before it
+// doesn't leave the page empty.
+function hasContentBefore(el, rendered) {
+  const range = document.createRange();
+  range.setStart(rendered, 0);
+  range.setEndBefore(el);
+  return Boolean(range.toString().trim());
+}
+
 function registerWidowsHandler() {
   class Widows extends Paged.Handler {
     onOverflow(overflow, rendered, bounds) {
@@ -275,6 +284,23 @@ function registerWidowsHandler() {
       }
       const { startContainer, startOffset } = overflow;
       const node = startContainer.nodeType === Node.TEXT_NODE ? startContainer : startContainer.childNodes[startOffset];
+      const range = document.createRange();
+      range.setEndAfter(rendered.lastChild);
+
+      // Paged.js only honors break-inside: avoid on an element that starts
+      // below the page, not on one that the page ends in.
+      let avoid = node?.parentElement;
+      while (avoid && avoid !== rendered && getComputedStyle(avoid).breakInside !== "avoid") {
+        avoid = avoid.parentElement;
+      }
+      if (avoid && avoid !== rendered && rendered.contains(avoid)) {
+        if (avoid.dataset.splitFrom || !hasContentBefore(avoid, rendered)) {
+          return;
+        }
+        range.setStartBefore(avoid);
+        return range;
+      }
+
       // A break between blocks: nothing to do.
       if (!node || !rendered.contains(node) || (node.nodeType === Node.ELEMENT_NODE && !isInline(node))) {
         return;
@@ -304,8 +330,6 @@ function registerWidowsHandler() {
         return;
       }
 
-      const range = document.createRange();
-      range.setEndAfter(rendered.lastChild);
       if (widows && before - (minLines - after) >= minLines) {
         const start = lineStart(block, lines[before - (minLines - after)], columnEnd);
         if (!start) {
@@ -321,13 +345,7 @@ function registerWidowsHandler() {
       while (/^H[1-6]$/.test(first.previousElementSibling?.tagName)) {
         first = first.previousElementSibling;
       }
-      if (first.dataset.splitFrom) {
-        return;
-      }
-      const earlier = document.createRange();
-      earlier.setStart(rendered, 0);
-      earlier.setEndBefore(first);
-      if (!earlier.toString().trim()) {
+      if (first.dataset.splitFrom || !hasContentBefore(first, rendered)) {
         return;
       }
       range.setStartBefore(first);
