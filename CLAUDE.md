@@ -14,6 +14,7 @@ npm run build        # clean + build:html + build:epub
 npm run build:html   # Eleventy -> _site/
 npm run build:epub   # tools/build-epub.mjs -> _site/downloads/html-parser-book.epub
 npm run build:print  # build:html + tools/build-print.mjs -> _print/*.pdf (Lulu print edition, needs Firefox)
+npm run build:covers # tools/build-covers.mjs: cover SVGs in _assets/img/ -> their PNGs (needs Firefox)
 python3 tools/optimize-pngs.py [FILE...]  # squoosh-like lossy PNG shrinking (needs pngquant and oxipng)
 npm run serve        # dev server with watch
 npm run debug        # Eleventy with DEBUG=*
