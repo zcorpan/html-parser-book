@@ -395,8 +395,8 @@ function firefoxPath() {
   const candidates = [
     args.firefox,
     process.env.FIREFOX,
-    "/Applications/Firefox.app/Contents/MacOS/firefox",
     "/Applications/Firefox Nightly.app/Contents/MacOS/firefox",
+    "/Applications/Firefox.app/Contents/MacOS/firefox",
   ].filter((candidate) => typeof candidate === "string");
   return candidates.find((candidate) => fs.existsSync(candidate)) ?? die("Firefox not found; pass --firefox=PATH.");
 }
@@ -418,7 +418,10 @@ if (args.html) {
 }
 
 const { default: puppeteer } = await import("puppeteer-core");
-const browser = await puppeteer.launch({ browser: "firefox", executablePath: firefoxPath(), headless: true });
+// Don't let Firefox apply a pending update at startup: it restarts to do so
+// (and asks for an admin password if the app isn't owned by the user), which
+// puppeteer sees as the browser exiting.
+const browser = await puppeteer.launch({ browser: "firefox", executablePath: firefoxPath(), headless: true, env: { ...process.env, MOZ_DISABLE_UPDATE_PROCESSING: "1" } });
 try {
   const { pages } = await printPdf(browser, interiorFile, path.join(out, "html-parser-book-interior.pdf"), {
     width: trim.width + 2 * bleed,

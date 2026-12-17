@@ -141,7 +141,7 @@ A commit that touches `manuscript/` has its subject line posted to [@htmlparserb
 
 ## Print edition
 
-`tools/build-print.mjs` builds the paperback for Lulu (Lulu Bookstore only, Standard Color, 7 x 10 in "Executive" trim) from `_site/book/index.html`, into `_print/` (gitignored). It writes `_print/interior.html`, which Paged.js paginates in the browser (`tools/print/prepare.js`, `tools/print/print.css` on top of `style.css`), and `_print/cover.html` (back, spine and front in one page, sized from the page count), then prints both with the installed Firefox through `puppeteer-core` over WebDriver BiDi. `--html` stops before printing, to preview the pages in a browser.
+`tools/build-print.mjs` builds the paperback for Lulu (Lulu Bookstore only, Standard Color, 7 x 10 in "Executive" trim) from `_site/book/index.html`, into `_print/` (gitignored). It writes `_print/interior.html`, which Paged.js paginates in the browser (`tools/print/prepare.js`, `tools/print/print.css` on top of `style.css`), and `_print/cover.html` (back, spine and front in one page, sized from the page count), then prints both with Firefox Nightly (or Firefox, or `--firefox=PATH`) through `puppeteer-core` over WebDriver BiDi. `--html` stops before printing, to preview the pages in a browser.
 
 - External links become per-page footnotes with the URL; internal links get "(p. N)". The copyright page and the back cover point to the web version and carry the commit and its date.
 - Page numbers and page references are set by `prepare.js` after pagination, not with `target-counter()` or a page `counter-reset`: in Paged.js, the footnote counter reset on the page box clobbers both.
