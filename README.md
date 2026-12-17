@@ -28,7 +28,7 @@ Build the print edition (for Lulu) with Firefox:
 npm run build:print
 ```
 
-This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. It uses `/Applications/Firefox.app` (or Firefox Nightly); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
+This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. It uses `/Applications/Firefox Nightly.app` (or Firefox); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
 
 Development server:
 
