@@ -7,7 +7,7 @@ toc: true
 ---
 # Chapter 1. Introduction
 
-![A drawing of an upside-down tree.](/_assets/img/upside-down-tree.jpg)
+![A drawing of an upside-down tree.](/_assets/img/upside-down-tree.png)
 
 ## The DOM, parsing, and serialization
 

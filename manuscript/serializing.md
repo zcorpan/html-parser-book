@@ -7,7 +7,7 @@ toc: true
 ---
 # Chapter 5. Serializing
 
-![A drawing of a hand writing HTML markup on a sheet of paper.](/_assets/img/serializing.jpg)
+![A drawing of a hand writing HTML markup on a sheet of paper.](/_assets/img/serializing.png)
 
 Serializing is the opposite of parsing: you start with a DOM tree and turn it into a string of markup. It's what you get when you read `innerHTML`. After the previous chapters, you may expect another state machine with dozens of states. It's not. The parser has 84 tokenizer states and 21 insertion modes; the serializer is one walk over the tree, with a case for each of the five kinds of node that can show up in it.
 

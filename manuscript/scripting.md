@@ -7,7 +7,7 @@ toc: true
 ---
 # Chapter 4. Scripting complications
 
-![A drawing of a spinning top.](/_assets/img/totem.jpg)
+![A drawing of a spinning top.](/_assets/img/totem.png)
 
 Implementations of HTML that do not need to support executing scripts are exempt from various complications, in particular the necessary hoops for `document.write()`. Browsers that wish to be compatible with the vast majority of the web will have to support scripting, and jump through the hoops with elegance.
 
