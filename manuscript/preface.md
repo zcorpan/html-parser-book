@@ -101,7 +101,7 @@ Simon started contributing to the WHATWG in 2005, worked at Opera Software betwe
 
 Thanks to Mathias Bynens for suggesting the platypus for the front cover (I asked on X "If the HTML parser were an animal, what would it be?").
 
-The [platypus sketch](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmich176.gif) on the front cover is from Wikipedia, by Hmich176, with the following licenses:
+The [platypus sketch](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmich176.gif) on the front cover is from Wikipedia, by Hmich176, upscaled from the original using ChatGPT, with the following licenses:
 
 > GNU Free Documentation License
 >

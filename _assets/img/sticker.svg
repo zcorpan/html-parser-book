@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-38 -332.3 1090.91 1090.91" id="book-cover-svg" width="2400" height="2400">
+  <style>
+    /*
+    font    https://www.fontsquirrel.com/fonts/archistico
+    licence https://www.fontsquirrel.com/license/archistico
+    */
+    @font-face {
+        font-family: Archistico;
+        src: url('../fonts/Archistico_Bold.woff') format('woff'),
+             url('../fonts/Archistico_Bold.ttf') format('truetype');
+    }
+    #book-cover-svg #book-title {
+      font-size: 100px;
+    }
+    #book-cover-svg text {
+      font-family: Archistico, sans-serif;
+      font-weight: normal;
+    }
+    #book-cover-svg #book-author {
+      font-size: 50px;
+    }
+    #book-cover-svg image { mix-blend-mode: multiply }
+  </style>
+  <rect fill="white" x="-38" y="-332.3" width="1090.91" height="1090.91"/>
+  <rect fill="darkseagreen" x="-38" y="195" width="1090.91" height="563.61"/>
+  <image role="img" aria-label="Sketch of a platypus." xlink:href="Platypus_sketch_by_Hmich176_upscaled.png" x="378.5" y="-6" width="580.5" height="580.5"/>
+  <g text-anchor="end" id="book-title" role="heading" aria-level="1">
+    <text x="820" y="120">Idiosyncrasies</text>
+    <text x="720" y="220">of the</text>
+    <text x="620" y="320">HTML</text>
+    <text x="520" y="420">parser</text>
+  </g>
+</svg>

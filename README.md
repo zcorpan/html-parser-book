@@ -48,7 +48,7 @@ The code (`eleventy.config.mjs`, `tools/`, `_includes/`, `_assets/css/`, `_asset
 
 Exceptions:
 
-- The platypus sketch (`_assets/img/Platypus_sketch_by_Hmich176.png`) is [by Hmich176](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmich176.gif), licensed under [CC-BY-SA-3.0](https://creativecommons.org/licenses/by-sa/3.0/) or the GFDL. The cover images that include it (`book-cover-small.png`, `card.png`, `favicon.png`, `leanpub-book-cover.svg`, `sticker.png`, `title_page.png`, and the cover in `manuscript/index.md`) are licensed under CC-BY-SA-3.0.
+- The platypus sketch (`_assets/img/Platypus_sketch_by_Hmich176.png`) is [by Hmich176](https://en.wikipedia.org/wiki/File:Platypus_sketch_by_Hmich176.gif), licensed under [CC-BY-SA-3.0](https://creativecommons.org/licenses/by-sa/3.0/) or the GFDL, and so is `Platypus_sketch_by_Hmich176_upscaled.png`, upscaled from it using ChatGPT. The cover images that include it (`leanpub-book-cover.svg`, `card.svg`, `favicon.svg`, `sticker.svg`, the PNGs rendered from them, and the cover in `manuscript/index.md`) are licensed under CC-BY-SA-3.0.
 - The Archistico font (`_assets/fonts/`) is [by Archistico](https://www.fontsquirrel.com/fonts/archistico) and has [its own license](_assets/fonts/Archistico.txt), which doesn't allow selling it.
 - Quotes from and images taken from the [WHATWG HTML standard](https://html.spec.whatwg.org/multipage/) (`parsing-model-overview.svg`, `parsing-model-overview-flat.svg`, `sample-ruby-ja.png`) are © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under CC-BY-4.0.
 - The Noto Sans JP subsets (`tools/print/fonts/`) are licensed under the [SIL Open Font License 1.1](tools/print/fonts/OFL.txt).

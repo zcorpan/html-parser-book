@@ -39,7 +39,7 @@ toc: false
     </linearGradient>
   </defs>
   <rect fill="url(#book-cover-bg)" x="0" y="-300" width="1000" height="1500" rx="10" filter="url(#book-cover-shadow)"></rect>
-  <image role="img" aria-label="Sketch of a platypus." xlink:href="/_assets/img/Platypus_sketch_by_Hmich176.png" x="382" y="0" width="568" height="574"></image>
+  <image role="img" aria-label="Sketch of a platypus." xlink:href="/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png" x="378.5" y="-6" width="580.5" height="580.5"></image>
   <g text-anchor="end" id="book-title" role="heading" aria-level="1">
     <text x="820" y="120">Idiosyncrasies</text>
     <text x="720" y="220">of the</text>

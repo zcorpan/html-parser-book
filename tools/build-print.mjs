@@ -196,7 +196,7 @@ async function interiorHtml(ed) {
 <section class="title-page" id="title-page">
 <p class="book-title">Idiosyncrasies<br>of the<br>HTML parser</p>
 <p class="author">Simon Pieters</p>
-<img src="../_site/_assets/img/Platypus_sketch_by_Hmich176.png" alt="Sketch of a platypus.">
+<img src="../_site/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png" alt="Sketch of a platypus.">
 </section>
 <section class="copyright-page" id="copyright">
 <p class="online"><strong>Read it online:</strong><br>htmlparser.info</p>
@@ -322,7 +322,7 @@ ${about.map((p) => `      <p>${p}</p>`).join("\n")}
 </div>
 <div class="panel front">
   <svg viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" role="img" aria-label="Idiosyncrasies of the HTML parser, by Simon Pieters">
-    <image id="platypus" x="382" y="0" width="568" height="574" href="../_site/_assets/img/Platypus_sketch_by_Hmich176.png"></image>
+    <image id="platypus" x="378.5" y="-6" width="580.5" height="580.5" href="../_site/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png"></image>
     <g text-anchor="end" font-size="100">
       <text x="820" y="120">Idiosyncrasies</text>
       <text x="720" y="220">of the</text>
@@ -346,7 +346,7 @@ ${about.map((p) => `      <p>${p}</p>`).join("\n")}
   const box = image.getBoundingClientRect();
   const pxPerIn = document.querySelector(".band").getBoundingClientRect().height / ${bandHeight};
   const splitY = (${bandHeight} * pxPerIn - box.top) / box.height;
-  const scale = 4;
+  const scale = 2;
   const canvas = document.createElement("canvas");
   canvas.width = img.naturalWidth * scale;
   canvas.height = img.naturalHeight * scale;
