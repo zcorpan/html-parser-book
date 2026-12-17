@@ -7,7 +7,7 @@ toc: true
 ---
 # Chapter 2. The HTML syntax
 
-![Drawing of paper tags.](/_assets/img/tags.jpg)
+![Drawing of paper tags.](/_assets/img/tags.png)
 
 This chapter covers the syntax of HTML, i.e., how to write HTML. This chapter is similar to the [Writing HTML documents](https://html.spec.whatwg.org/multipage/syntax.html#writing) section of the HTML standard.
 

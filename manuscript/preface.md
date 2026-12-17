@@ -7,7 +7,7 @@ toc: true
 ---
 # Preface
 
-![A drawing of a person reading a book.](/_assets/img/person-reading-a-book.jpg)
+![A drawing of a person reading a book.](/_assets/img/person-reading-a-book.png)
 
 ## Intended audience
 

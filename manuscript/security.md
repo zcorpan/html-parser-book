@@ -7,7 +7,7 @@ toc: true
 ---
 # Chapter 6. Security implications
 
-![A drawing of a wasp crawling out of a hole in a chrysalis on a thorny twig.](/_assets/img/trogus.jpg)
+![A drawing of a wasp crawling out of a hole in a chrysalis on a thorny twig.](/_assets/img/trogus.png)
 
 In September 2024, CISA (the US Cybersecurity and Infrastructure Security Agency) and the FBI published a "Secure by Design" alert about cross-site scripting. It [says](https://www.cisa.gov/resources-tools/resources/secure-design-alert-eliminating-cross-site-scripting-vulnerabilities):
 
