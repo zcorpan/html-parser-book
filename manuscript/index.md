@@ -64,7 +64,19 @@ HTML is not only used by basically all of the web, but it is also part of many m
 
 The book also looks at the parser from an attacker's point of view. XSS, which MITRE ranked as the most dangerous software weakness of 2024 and 2025, often comes down to markup that the parser reads differently than expected.
 
-This book is also available as [single-page HTML](/book/) and [in EPUB format](/downloads/html-parser-book.epub), and you can [buy the eBook](https://leanpub.com/html-parser-book/) on Leanpub or [the paperback](https://www.lulu.com/shop/simon-pieters/idiosyncrasies-of-the-html-parser/paperback/product-657r5yw.html), at print cost, on Lulu.
+## Available Formats
+
+The whole book is free to read, in whichever form suits you:
+
+* **On this site.** One chapter per page, starting from the table of contents below, or all of it as [a single page](/book/).
+
+* **EPUB.** [Download it](/downloads/html-parser-book.epub) for your e-reader.
+
+If you'd like to pay for a copy:
+
+* **eBook (PDF and EPUB).** [Buy it on Leanpub](https://leanpub.com/html-parser-book/), where the author gets a share of each sale.
+
+* **Paperback.** [Order it from Lulu](https://www.lulu.com/shop/simon-pieters/idiosyncrasies-of-the-html-parser/paperback/product-657r5yw.html), sold at print cost.
 
 ## Table of Contents
 
