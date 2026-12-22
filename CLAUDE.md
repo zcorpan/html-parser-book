@@ -23,7 +23,7 @@ npm run serve        # dev server with watch
 npm run debug        # Eleventy with DEBUG=*
 ```
 
-Node >= 22 (`.nvmrc` pins 24). There is no test suite and no lint script; the automated checks are the `naked-url` and `curly-quote` linters inside `eleventy.config.mjs`, which print warnings during the build but never fail it. `build:epub` reads `_site/book/index.html`, so `build:html` must run first.
+Node >= 22 (`.nvmrc` pins 24). The print builds need Firefox, and `build:bw` (so also `build:all`) needs Ghostscript; npm can't declare those, so the README lists them. There is no test suite and no lint script; the automated checks are the `naked-url` and `curly-quote` linters inside `eleventy.config.mjs`, which print warnings during the build but never fail it. `build:epub` reads `_site/book/index.html`, so `build:html` must run first.
 
 Cloudflare Workers Builds runs `npm run build`, then `npx wrangler deploy` publishes `_site` as static assets (`wrangler.jsonc`).
 
