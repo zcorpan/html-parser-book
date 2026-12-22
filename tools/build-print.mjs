@@ -431,7 +431,7 @@ body { width: ${width}in; height: ${height}in; position: relative; overflow: hid
 ${about.map((p) => `      <p>${p}</p>`).join("\n")}
     </div>
     <div class="colophon">
-      <p><strong>Read it online: htmlparser.info</strong><br>This printing was made from commit ${ed.short}${ed.dirty ? "+" : ""}, ${ed.date}.<br>github.com/zcorpan/html-parser-book</p>
+      <p><strong>Read it online: htmlparser.info</strong><br>This printing was made from${withBarcode ? "<br>" : " "}commit ${ed.short}${ed.dirty ? "+" : ""}, ${ed.date}.<br>github.com/zcorpan/html-parser-book</p>
     </div>
   </div>
   ${barcode}
