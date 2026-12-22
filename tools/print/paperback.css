@@ -1,0 +1,9 @@
+/* The paperback (build-print.mjs --edition=paperback-color), on top of
+   print.css: chapters and the table of contents start on a right-hand page,
+   and the copyright page is on the back of the title page. The digital PDF
+   doesn't override these (see pdf.css): Paged.js keeps right where a named
+   page starts, and with auto there, Firefox drops the links from the rest of
+   the book when it prints. */
+
+.book-chapter, .print-toc { break-before: right; }
+.copyright-page { break-before: left; }
