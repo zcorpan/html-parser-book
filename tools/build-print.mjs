@@ -370,6 +370,9 @@ async function coverHtml(ed, pages, printerName) {
   const printer = printers[printerName];
   const bleed = printer.bleed;
   const spine = args.spine ? Number(args.spine) : printer.spine(pages);
+  // The spine text is sized for the narrowest spine for this page count, so it
+  // is the same on every printer's cover.
+  const textSpine = Math.min(spine, ...Object.values(printers).map((p) => p.spine(pages)));
   const width = 2 * bleed + 2 * trim.width + spine;
   const height = 2 * bleed + trim.height;
   const back = bleed;
@@ -408,8 +411,8 @@ body { width: ${width}in; height: ${height}in; position: relative; overflow: hid
 .front svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .front text { font-family: Archistico, serif; }
 .spine-text { position: absolute; top: 0; left: 50%; width: ${trim.height}in; height: ${spine}in; transform-origin: 0 0; transform: rotate(90deg) translateY(-50%); display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding-inline: 0.6in; font-family: Archistico, serif; white-space: nowrap; }
-.spine-text .title { font-size: ${Math.min(20, spine * 26).toFixed(1)}pt; }
-.spine-text .author { font-size: ${Math.min(15, spine * 19).toFixed(1)}pt; }
+.spine-text .title { font-size: ${Math.min(20, textSpine * 29).toFixed(1)}pt; }
+.spine-text .author { font-size: ${Math.min(15, textSpine * 21.5).toFixed(1)}pt; }
 .back-content { position: absolute; inset: 0.6in ${contentInset}in 0.6in ${contentInset}in; display: flex; flex-direction: column; }
 .back h2 { position: absolute; left: 0; top: ${((120 - viewBox.y) * inPerUnit - 0.6).toFixed(3)}in; translate: 0 -80%; font-family: Archistico, serif; font-weight: normal; font-size: 24pt; line-height: 1; margin: 0; }
 .back .about { margin-top: ${(bandHeight - bleed - 0.6 + 0.35).toFixed(3)}in; font-size: 11.5pt; line-height: 1.5; hyphens: auto; }
