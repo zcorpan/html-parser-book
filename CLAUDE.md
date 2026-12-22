@@ -13,9 +13,10 @@ npm install
 npm run build        # clean + build:html + build:epub
 npm run build:html   # Eleventy -> _site/
 npm run build:epub   # tools/build-epub.mjs -> _site/downloads/html-parser-book.epub
-npm run build:print  # build:html + tools/build-print.mjs -> _print/*.pdf (Lulu print edition, needs Firefox)
+npm run build:print  # build:html + tools/build-print.mjs -> _print/*.pdf (Lulu color paperback, needs Firefox)
+npm run build:bw     # build:html + tools/build-print.mjs --edition=paperback-bw -> _print/html-parser-book-bw-*.pdf (KDP, Lulu, Publit)
 npm run build:pdf    # build:html + tools/build-print.mjs --edition=pdf -> _print/html-parser-book.pdf (Leanpub, needs Firefox)
-npm run build:all    # build + the print edition + the digital PDF
+npm run build:all    # build + both paperbacks + the digital PDF
 npm run build:covers # tools/build-covers.mjs: cover SVGs in _assets/img/ -> their PNGs (needs Firefox)
 python3 tools/optimize-pngs.py [FILE...]  # squoosh-like lossy PNG shrinking (needs pngquant and oxipng)
 npm run serve        # dev server with watch
@@ -159,6 +160,7 @@ A commit that touches `manuscript/` has its subject line posted to [@htmlparserb
 - The PDFs must have only embedded, openly licensed fonts and no transparency: Firefox embeds variable fonts as Type 3 (so the fonts are static `@fontsource` instances), and any CJK character needs a glyph in `tools/print/fonts/` (`prepare.js` warns otherwise). No light tints either: Standard Color prints tints under 20% unevenly.
 - The front cover is `_assets/img/leanpub-book-cover.svg`'s layout, scaled to the trim box; the platypus is flattened onto the background in a canvas instead of `mix-blend-mode`.
 - `--edition=pdf` builds the digital PDF for Leanpub from the same pipeline into `_print/digital.html` and `_print/html-parser-book.pdf`, with `tools/print/pdf.css` on top of `print.css`: no bleed, the same margins and running head on every page, chapters on the next page rather than the next right-hand one, clickable links instead of URL footnotes and page references, and the front cover (with its background in the SVG) as the first page. `prepare.js` tells it apart by the `edition-pdf` class on the root. The paperback's right- and left-page breaks are in `tools/print/paperback.css` rather than overridden in `pdf.css`: Paged.js keeps a break where a named page starts, and `break-before: auto` there makes Firefox drop the links and images from the rest of the printed PDF. Paged.js also replaces a margin box's declarations as a whole, so an override restates all of them.
+- `--edition=paperback-bw` builds the black-and-white paperback, one interior for KDP, Lulu and Publit (`tools/print/bw.css`: all text black, since gray or colored text prints as a halftone screen; the images are grayscale already) and a cover for each printer (`printers` in `build-print.mjs`: bleed and spine formula). The interior has no bleed, since nothing reaches the page edge and KDP's bleed (no inside edge) and Lulu's (all four sides) differ. With its ISBN set, the Lulu and Publit covers get an EAN-13 barcode (`tools/ean13.mjs`) in a white box at the bottom of the back cover next to the spine; KDP adds its own, so its cover only keeps that area clear. `--printer=NAME` makes only one cover.
 - Lulu specs (Book Creation Guide): 0.125 in bleed on all sides (Paged.js `bleed`), 0.5 in safety margin, 1 in total inside margin for 151 to 400 pages (1.125 in above), spine = pages / 444 + 0.06 in. If Lulu's cover template gives a different spine width, pass `--spine=IN`.
 
 ## Other
