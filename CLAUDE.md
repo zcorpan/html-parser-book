@@ -122,7 +122,7 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 
 ## Publication details
 
-`tools/publication.mjs` holds the publisher line ("Published by Simon Pieters, Sweden, 2026.", a fixed year, not the build date) and the ISBNs, one per edition: EPUB, PDF (Leanpub) and the black-and-white paperback (KDP and Publit). The website and the color paperback for Lulu have none. ISBNs are entered hyphenated as ISBN Sverige gave them, or `null`; a malformed one or a wrong check digit fails the build. `build-epub.mjs` puts the publisher line and the EPUB's ISBN in the book's header and in the package metadata (`dc:publisher`, `dc:date` as the publication year, and the ISBN as a second `dc:identifier`; the UUID stays the unique identifier). `build-print.mjs` puts them on the copyright page. Don't put test ISBNs in a commit.
+`tools/publication.mjs` holds the publisher line ("Published by Simon Pieters, Sweden, 2026.", a fixed year, not the build date) and the ISBNs, one per edition: EPUB, PDF (Leanpub) and the black-and-white paperback (KDP, Publit and Lulu). The website and the color paperback (Lulu only) have none. ISBNs are entered hyphenated as ISBN Sverige gave them, or `null`; a malformed one or a wrong check digit fails the build. `build-epub.mjs` puts the publisher line and the EPUB's ISBN in the book's header and in the package metadata (`dc:publisher`, `dc:date` as the publication year, and the ISBN as a second `dc:identifier`; the UUID stays the unique identifier). `build-print.mjs` puts them on the copyright page. Don't put test ISBNs in a commit.
 
 ## Fixing an issue
 

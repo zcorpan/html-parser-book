@@ -43,7 +43,7 @@ const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 // Lulu's paperback spine formula: pages / 444 + 0.06 in.
 const spineWidth = (pages) => pages / 444 + 0.06;
 
-// The color paperback for Lulu, which has no ISBN.
+// The color paperback, which has no ISBN.
 const printEdition = "paperback-color";
 
 const bookUrl = "https://htmlparser.info/";
