@@ -12,7 +12,8 @@
 //
 // The interior is paginated by Paged.js (running heads, page numbers, URL
 // footnotes, page references) and printed by Firefox, driven by puppeteer over
-// WebDriver BiDi. Run `npm run build:html` first.
+// WebDriver BiDi. The black-and-white interior is then converted to grayscale
+// PDF/X-4 by Ghostscript (`gs`). Run `npm run build:html` first.
 //
 // Options:
 //   --edition=NAME  paperback-color (the default), paperback-bw or pdf.
@@ -88,6 +89,7 @@ const editions = {
     paper: true,
     bleed: 0,
     css: ["tools/print/paperback.css", "tools/print/bw.css"],
+    grayscale: true,
     covers: Object.fromEntries(
       ["kdp", "lulu", "publit"].map((printer) => [printer, { html: `cover-bw-${printer}.html`, pdf: `html-parser-book-bw-cover-${printer}.pdf` }])
     ),
@@ -496,6 +498,60 @@ async function printPdf(browser, htmlFile, pdfFile, { width, height }) {
   return result;
 }
 
+// Ghostscript's directory of ICC profiles, from the search path it prints.
+function ghostscriptIccDir() {
+  let help;
+  try {
+    help = execFileSync("gs", ["-h"], { encoding: "utf8" });
+  } catch {
+    die("the black-and-white interior needs Ghostscript (gs), e.g. brew install ghostscript.");
+  }
+  const lib = help.match(/^\s*(\S+\/ghostscript)\/lib\b/m);
+  const dir = lib && path.join(lib[1], "iccprofiles");
+  return dir && fs.existsSync(path.join(dir, "sgray.icc")) ? dir : die("can't find Ghostscript's iccprofiles directory.");
+}
+
+// The black-and-white interior as grayscale PDF/X-4 (Firefox writes RGB): a
+// printer may print a page with RGB or CMYK in color (Publit asks for black
+// only, and PDF/X-4). Without links and bookmarks, which KDP doesn't allow.
+function toGrayscale(input, output) {
+  const iccDir = ghostscriptIccDir();
+  const pdfx = path.join(out, "pdfx-gray.ps");
+  fs.writeFileSync(
+    pdfx,
+    `[ /GTS_PDFXVersion (PDF/X-4) /Title (Idiosyncrasies of the HTML parser) /Trapped /False /DOCINFO pdfmark
+[/_objdef {icc_PDFX} /type /stream /OBJ pdfmark
+[{icc_PDFX} << /N 1 >> /PUT pdfmark
+[{icc_PDFX} (${path.join(iccDir, "sgray.icc")}) (r) file /PUT pdfmark
+[/_objdef {OutputIntent_PDFX} /type /dict /OBJ pdfmark
+[{OutputIntent_PDFX} << /Type /OutputIntent /S /GTS_PDFX /OutputCondition (Grayscale) /OutputConditionIdentifier (Custom) /Info (sGray) /RegistryName (http://www.color.org) /DestOutputProfile {icc_PDFX} >> /PUT pdfmark
+[{Catalog} << /OutputIntents [ {OutputIntent_PDFX} ] >> /PUT pdfmark
+`
+  );
+  execFileSync(
+    "gs",
+    [
+      "-q",
+      "-dBATCH",
+      "-dNOPAUSE",
+      "-dSAFER",
+      `--permit-file-read=${iccDir}/`,
+      "-sDEVICE=pdfwrite",
+      "-dPDFX=4",
+      "-sColorConversionStrategy=Gray",
+      "-sProcessColorModel=DeviceGray",
+      "-dPreserveAnnots=false",
+      "-dNO_PDFMARK_OUTLINES",
+      `-sOutputFile=${output}`,
+      pdfx,
+      input,
+    ],
+    { stdio: "inherit" }
+  );
+  fs.rmSync(pdfx);
+  console.log(`build-print: converted ${path.relative(root, output)} to grayscale PDF/X-4`);
+}
+
 function firefoxPath() {
   const candidates = [
     args.firefox,
@@ -507,6 +563,9 @@ function firefoxPath() {
 }
 
 const ed = edition();
+if (target.grayscale && !args.html) {
+  ghostscriptIccDir();
+}
 fs.mkdirSync(out, { recursive: true });
 const interiorFile = path.join(out, target.html);
 fs.writeFileSync(interiorFile, await interiorHtml(ed));
@@ -535,10 +594,16 @@ const { default: puppeteer } = await import("puppeteer-core");
 // puppeteer sees as the browser exiting.
 const browser = await puppeteer.launch({ browser: "firefox", executablePath: firefoxPath(), headless: true, env: { ...process.env, MOZ_DISABLE_UPDATE_PROCESSING: "1" } });
 try {
-  const { pages } = await printPdf(browser, interiorFile, path.join(out, target.pdf), {
+  const interiorPdf = path.join(out, target.pdf);
+  const printedPdf = target.grayscale ? interiorPdf.replace(/\.pdf$/, "-rgb.pdf") : interiorPdf;
+  const { pages } = await printPdf(browser, interiorFile, printedPdf, {
     width: trim.width + 2 * target.bleed,
     height: trim.height + 2 * target.bleed,
   });
+  if (target.grayscale) {
+    toGrayscale(printedPdf, interiorPdf);
+    fs.rmSync(printedPdf);
+  }
   console.log(`build-print: ${pages} pages`);
   for (const [printer, files] of covers) {
     const cover = await writeCover(printer, files, pages);
