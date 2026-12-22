@@ -20,6 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { isbnFor, publishedBy } from "./publication.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const site = path.join(root, "_site");
@@ -41,6 +42,9 @@ const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 
 // Lulu's paperback spine formula: pages / 444 + 0.06 in.
 const spineWidth = (pages) => pages / 444 + 0.06;
+
+// The color paperback, which has no ISBN.
+const printEdition = "paperback-color";
 
 const bookUrl = "https://htmlparser.info/";
 const repoUrl = "https://github.com/zcorpan/html-parser-book";
@@ -201,6 +205,7 @@ async function interiorHtml(ed) {
 <section class="copyright-page" id="copyright">
 <p class="online"><strong>Read it online:</strong><br>htmlparser.info</p>
 <p><strong>${title}</strong><br>by Simon Pieters</p>
+<p>${[publishedBy, isbnFor(printEdition)?.line].filter(Boolean).map(escapeHtml).join("<br>")}</p>
 <p>Copyright © ${ed.firstYear}–${ed.year} Simon Pieters. The text and images are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), except as follows. The platypus sketch is by Hmich176, licensed under CC BY-SA 3.0, and so is the cover, which includes it. Quotes from and images taken from the WHATWG HTML standard are © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under CC BY 4.0. Other quoted material (emails, blog posts, X posts, and so on) remains under the copyright of its authors.</p>
 <p>The cover and title page are set in Archistico. The text is set in Inter, DejaVu Sans Mono, Source Serif 4 and Noto Sans JP.</p>
 <p>Source and issue tracker: github.com/zcorpan/html-parser-book</p>

@@ -120,6 +120,10 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 - EPUB images must live under `/_assets/` and have a known media type (`.gif .jpg .jpeg .png .svg .webp`); an unknown extension throws, and a missing file degrades to an `[Image: alt]` paragraph.
 - The nav/TOC is built from `h1` ids, i.e. one entry per chapter.
 
+## Publication details
+
+`tools/publication.mjs` holds the publisher line ("Published by Simon Pieters, Sweden, 2026.", a fixed year, not the build date) and the ISBNs, one per edition: EPUB, PDF (Leanpub) and the black-and-white paperback (KDP, Publit and Lulu). The website and the color paperback (Lulu only) have none. ISBNs are entered hyphenated as ISBN Sverige gave them, or `null`; a malformed one or a wrong check digit fails the build. `build-epub.mjs` puts the publisher line and the EPUB's ISBN in the book's header and in the package metadata (`dc:publisher`, `dc:date` as the publication year, and the ISBN as a second `dc:identifier`; the UUID stays the unique identifier). `build-print.mjs` puts them on the copyright page. Don't put test ISBNs in a commit.
+
 ## Fixing an issue
 
 One branch per issue, starting from a fresh `main`: `git switch main && git pull`, branch, research what the issue actually needs, fix it, commit. Don't stack a second issue onto the same branch, and don't branch from whatever happens to be checked out.

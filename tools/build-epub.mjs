@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { isbnFor, publicationYear, publishedBy, publisher } from "./publication.mjs";
 
 const siteDir = "_site";
 const sourceHtml = path.join(siteDir, "book", "index.html");
@@ -8,7 +9,10 @@ const outputFile = path.join(siteDir, "downloads", "html-parser-book.epub");
 const bookTitle = "Idiosyncrasies of the HTML parser";
 const creator = "Simon Pieters";
 const language = "en";
+// The package's unique identifier stays this UUID even with an ISBN, so that
+// reading systems see a new build as an update of the same book.
 const identifier = "urn:uuid:7af424e0-8860-4b18-9e46-5e38b04eb0df";
+const isbn = isbnFor("epub");
 
 const mediaTypes = new Map([
   [".gif", "image/gif"],
@@ -123,8 +127,19 @@ function detailsTableToCaption(html) {
   );
 }
 
+// The publisher and ISBN, in the book's header after the title and the commit
+// it was made from.
+function addImprint(body) {
+  const imprint = [publishedBy, isbn?.line].filter(Boolean).map((line) => `    <p>${escapeXml(line)}</p>`).join("\n");
+  const withImprint = body.replace(/(<header>[\s\S]*?)(\s*<nav id="table-of-contents")/, `$1\n${imprint}$2`);
+  if (withImprint === body) {
+    die(`Could not find the table of contents in the <header> in ${sourceHtml}`);
+  }
+  return withImprint;
+}
+
 function makeXhtml(body) {
-  body = detailsTableToCaption(body)
+  body = detailsTableToCaption(addImprint(body))
     .replace(/<script\b[\s\S]*?<\/script>/gi, "")
     .replace(/href="\/([^"\/?#]+)\/#([^"]+)"/g, 'href="#$2"')
     .replace(/href='\/([^'\/?#]+)\/#([^']+)'/g, "href='#$2'")
@@ -263,10 +278,18 @@ function createPackageOpf(images, xhtml) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="book-id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <dc:identifier id="book-id">${identifier}</dc:identifier>
+    <dc:identifier id="book-id">${identifier}</dc:identifier>${
+      isbn
+        ? `
+    <dc:identifier id="isbn">urn:isbn:${isbn.compact}</dc:identifier>
+    <meta refines="#isbn" property="identifier-type" scheme="onix:codelist5">15</meta>`
+        : ""
+    }
     <dc:title>${escapeXml(bookTitle)}</dc:title>
     <dc:creator>${escapeXml(creator)}</dc:creator>
     <dc:language>${language}</dc:language>
+    <dc:publisher>${escapeXml(publisher)}</dc:publisher>
+    <dc:date>${publicationYear}</dc:date>
     <meta property="dcterms:modified">${modified}</meta>
   </metadata>
   <manifest>
