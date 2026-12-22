@@ -498,6 +498,44 @@ async function printPdf(browser, htmlFile, pdfFile, { width, height }) {
   return result;
 }
 
+// Runs Ghostscript's pdfwrite, keeping images as they are (by default, it
+// recompresses them as JPEG).
+function ghostscript(gsArgs) {
+  execFileSync(
+    "gs",
+    [
+      "-q",
+      "-dBATCH",
+      "-dNOPAUSE",
+      "-dSAFER",
+      "-sDEVICE=pdfwrite",
+      "-dAutoFilterColorImages=false",
+      "-dAutoFilterGrayImages=false",
+      "-sColorImageFilter=FlateEncode",
+      "-sGrayImageFilter=FlateEncode",
+      "-dDownsampleColorImages=false",
+      "-dDownsampleGrayImages=false",
+      ...gsArgs,
+    ],
+    { stdio: "inherit" }
+  );
+}
+
+// A cover with its TrimBox (the trimmed cover) and BleedBox (the whole page),
+// which Firefox doesn't write. Publit needs the TrimBox with bleed.
+function setPrintBoxes(file, { width, height }, bleed) {
+  const pt = (inches) => (inches * 72).toFixed(3);
+  const boxed = file.replace(/\.pdf$/, "-boxed.pdf");
+  ghostscript([
+    `-sOutputFile=${boxed}`,
+    "-c",
+    `[/TrimBox [${pt(bleed)} ${pt(bleed)} ${pt(width - bleed)} ${pt(height - bleed)}] /BleedBox [0 0 ${pt(width)} ${pt(height)}] /PAGES pdfmark`,
+    "-f",
+    file,
+  ]);
+  fs.renameSync(boxed, file);
+}
+
 // Ghostscript's directory of ICC profiles, from the search path it prints.
 function ghostscriptIccDir() {
   let help;
@@ -528,15 +566,8 @@ function toGrayscale(input, output) {
 [{Catalog} << /OutputIntents [ {OutputIntent_PDFX} ] >> /PUT pdfmark
 `
   );
-  execFileSync(
-    "gs",
-    [
-      "-q",
-      "-dBATCH",
-      "-dNOPAUSE",
-      "-dSAFER",
+  ghostscript([
       `--permit-file-read=${iccDir}/`,
-      "-sDEVICE=pdfwrite",
       "-dPDFX=4",
       "-sColorConversionStrategy=Gray",
       "-sProcessColorModel=DeviceGray",
@@ -545,9 +576,7 @@ function toGrayscale(input, output) {
       `-sOutputFile=${output}`,
       pdfx,
       input,
-    ],
-    { stdio: "inherit" }
-  );
+  ]);
   fs.rmSync(pdfx);
   console.log(`build-print: converted ${path.relative(root, output)} to grayscale PDF/X-4`);
 }
@@ -607,7 +636,11 @@ try {
   console.log(`build-print: ${pages} pages`);
   for (const [printer, files] of covers) {
     const cover = await writeCover(printer, files, pages);
-    await printPdf(browser, cover.file, path.join(out, files.pdf), cover);
+    const coverPdf = path.join(out, files.pdf);
+    await printPdf(browser, cover.file, coverPdf, cover);
+    if (target.grayscale) {
+      setPrintBoxes(coverPdf, cover, printers[printer].bleed);
+    }
     console.log(`build-print: ${printer} cover ${cover.width.toFixed(3)} x ${cover.height.toFixed(3)} in, spine ${cover.spine.toFixed(3)} in`);
   }
 } finally {
