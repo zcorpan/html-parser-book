@@ -1,0 +1,30 @@
+/* The black-and-white paperback (build-print.mjs --edition=paperback-bw), on
+   top of print.css and paperback.css. Gray or colored text would be printed
+   as a halftone screen, so all text is black, and the DOM trees tell node
+   types apart by weight and font alone. Rules and diagrams keep their grays.
+   The images are grayscale already. */
+
+:root {
+  --heading: black;
+  --code-text: black;
+  --accent: #808080;
+  --accent-text: black;
+  --running-head: black;
+  --note-text: black;
+  --imprint-text: black;
+  --domtree-t1: black;
+  --domtree-t2-name: black;
+  --domtree-t2-value: black;
+  --domtree-t3: black;
+  --domtree-t7: black;
+  --domtree-t8: black;
+  --domtree-t10: black;
+  --domtree-ns: black;
+}
+
+/* The chart's series also differ by dashes and markers. */
+figure.chart .chart-xss { stroke: black; fill: black; }
+figure.chart .chart-mem { stroke: #666; fill: #666; }
+
+/* The parsing model diagram's light green, as the gray of the same lightness. */
+#parsing-model-grad stop[stop-color="#90ee90"] { stop-color: #d3d3d3; }

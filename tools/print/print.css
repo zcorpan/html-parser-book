@@ -14,6 +14,10 @@
   --code-bg: transparent;
   --code-text: #1e1e1e;
   --heading: #33312f;
+  /* Gray text, which the black-and-white paperback sets in black (bw.css). */
+  --running-head: #555;
+  --note-text: #3c3c3c;
+  --imprint-text: #333;
 }
 
 html { font-family: var(--sans); font-weight: 400; font-size: 10pt; line-height: 1.45; margin: 0; background: none; scrollbar-gutter: auto; }
@@ -35,7 +39,7 @@ a.xref::after { content: "\00a0(p.\00a0" attr(data-page-ref) ")"; }
   font-family: var(--mono);
   font-size: 7pt;
   line-height: 9.75pt;
-  color: #3c3c3c;
+  color: var(--note-text);
   font-style: normal;
   font-weight: normal;
   text-align: start;
@@ -115,7 +119,7 @@ img { break-inside: avoid; }
 .title-page .book-title { font-family: Archistico, var(--serif); font-weight: normal; font-size: 34pt; line-height: 1.25; margin: 0; padding: 0; }
 .title-page .author { font-family: Archistico, var(--serif); font-size: 17pt; margin-block-start: 0.5in; }
 .title-page img { width: 2in; margin-block-start: 0.6in; }
-.copyright-page { break-after: page; font-size: 8.5pt; color: #333; padding-block-start: 3.6in; }
+.copyright-page { break-after: page; font-size: 8.5pt; color: var(--imprint-text); padding-block-start: 3.6in; }
 .copyright-page p { margin-block: 0 0.8em; hyphens: manual; }
 .copyright-page .online { margin-block-end: 1.5em; }
 .print-toc { border: none; }
@@ -136,12 +140,12 @@ img { break-inside: avoid; }
   }
 }
 @page :left {
-  @top-left { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
-  @top-center { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-left { content: counter(page); font-weight: 600; font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-center { content: string(chapter); font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
 }
 @page :right {
-  @top-center { content: string(section); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
-  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-center { content: string(section); font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
 }
 @page front {
   /* Room for the page number below the text, inside Lulu's 0.5in safety margin. */
@@ -149,7 +153,7 @@ img { break-inside: avoid; }
   @top-left { content: none; }
   @top-center { content: none; }
   @top-right { content: none; }
-  @bottom-center { content: counter(page, lower-roman); font-size: 8pt; color: #555; vertical-align: top; padding-block-start: 0.14in; }
+  @bottom-center { content: counter(page, lower-roman); font-size: 8pt; color: var(--running-head); vertical-align: top; padding-block-start: 0.14in; }
 }
 @page front:first {
   @bottom-center { content: none; }

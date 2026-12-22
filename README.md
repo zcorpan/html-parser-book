@@ -4,6 +4,12 @@ This book is published as a multi-page web book at <https://htmlparser.info/>. T
 
 ## Building locally
 
+Requirements:
+
+- Node.js 22 or later (`.nvmrc` pins 24), for everything.
+- Firefox Nightly or Firefox, for the print editions and the digital PDF (`build:print`, `build:bw`, `build:pdf`, `build:all`).
+- Ghostscript, for the black-and-white paperback (`build:bw`, `build:all`): `brew install ghostscript`.
+
 Install dependencies:
 
 ```sh
@@ -28,7 +34,7 @@ Build the print edition (for Lulu) with Firefox:
 npm run build:print
 ```
 
-This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. `npm run build:pdf` builds the digital PDF (for Leanpub) the same way, into `_print/html-parser-book.pdf`. `npm run build:all` builds everything: the site, the EPUB, the print edition and the digital PDF. It uses `/Applications/Firefox Nightly.app` (or Firefox); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
+This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. `npm run build:bw` builds the black-and-white paperback the same way, and then converts its interior to grayscale with Ghostscript: `_print/html-parser-book-bw-interior.pdf` and a cover for each printer, `_print/html-parser-book-bw-cover-kdp.pdf`, `-lulu.pdf` and `-publit.pdf`. `npm run build:pdf` builds the digital PDF (for Leanpub) into `_print/html-parser-book.pdf`. `npm run build:all` builds everything: the site, the EPUB, both paperbacks and the digital PDF. It uses `/Applications/Firefox Nightly.app` (or Firefox); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
 
 Development server:
 

@@ -19,14 +19,14 @@
 
 /* Paged.js replaces a margin box's declarations rather than merging them. */
 @page :left {
-  @top-left { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-left { content: string(chapter); font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
   @top-center { content: none; }
-  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
 }
 @page :right {
-  @top-left { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-left { content: string(chapter); font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
   @top-center { content: none; }
-  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: var(--running-head); vertical-align: bottom; padding-block-end: 0.14in; }
 }
 @page cover {
   @top-left { content: none; }
