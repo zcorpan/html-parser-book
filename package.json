@@ -9,6 +9,7 @@
     "build:html": "eleventy --config=eleventy.config.mjs --quiet",
     "build:epub": "node tools/build-epub.mjs",
     "build:print": "npm run build:html && node tools/build-print.mjs",
+    "build:pdf": "npm run build:html && node tools/build-print.mjs --edition=pdf",
     "build:covers": "node tools/build-covers.mjs",
     "serve": "eleventy --config=eleventy.config.mjs --serve --quiet",
     "debug": "DEBUG=* eleventy --config=eleventy.config.mjs"

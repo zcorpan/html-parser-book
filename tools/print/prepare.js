@@ -3,6 +3,9 @@
 // build-print.mjs waits for.
 "use strict";
 
+// The digital PDF (build-print.mjs --edition=pdf), where links can be followed.
+const digital = document.documentElement.classList.contains("edition-pdf");
+
 // A URL as printed in a footnote: without "https://", with break opportunities
 // where the Chicago Manual of Style allows them (after "//", before "/", "."
 // and other punctuation, before or after "=" and "&").
@@ -141,13 +144,14 @@ function prepare() {
   }
 
   // External links get their URL in a footnote, once per block. Internal links
-  // get a page reference.
+  // get a page reference. In the digital PDF, only the table of contents has
+  // page numbers.
   for (const a of document.querySelectorAll(".print-toc a[href], #book a[href]")) {
     const href = a.getAttribute("href");
 
     if (href.startsWith("#")) {
       if (href.length > 1 && document.getElementById(decodeURIComponent(href.slice(1)))) {
-        if (!a.closest(".print-toc")) {
+        if (!digital && !a.closest(".print-toc")) {
           a.classList.add("xref");
         }
         // A placeholder as wide as a page number, filled in by setPageNumbers().
@@ -156,7 +160,7 @@ function prepare() {
       continue;
     }
 
-    if (!/^https?:/.test(href)) {
+    if (digital || !/^https?:/.test(href)) {
       continue;
     }
 
@@ -186,8 +190,9 @@ const roman = (n) =>
   }, "");
 
 // Page numbers, set after pagination: the front matter is numbered in
-// lowercase roman numerals, and the numbering restarts at 1 with the first
-// chapter. Each page's counters are set explicitly, because a counter-reset on
+// lowercase roman numerals from the title page (the digital PDF's cover comes
+// before it), and the numbering restarts at 1 with the first chapter. Each
+// page's counters are set explicitly, because a counter-reset on
 // the page box for the page number and one for the per-page footnote numbers
 // override each other. Page references (the table of contents and internal
 // links) are filled in the same way: Paged.js's target-counter() can't read
@@ -195,7 +200,8 @@ const roman = (n) =>
 function setPageNumbers() {
   const pages = [...document.querySelectorAll(".pagedjs_page")];
   const start = pages.findIndex((page) => page.querySelector(".book-chapter"));
-  const numberOf = (index) => (index >= start ? index - start + 1 : index + 1);
+  const titlePage = pages.findIndex((page) => page.querySelector(".title-page"));
+  const numberOf = (index) => (index >= start ? index - start + 1 : index - titlePage + 1);
   const folio = (index) => (index >= start ? String(numberOf(index)) : roman(numberOf(index)));
 
   pages.forEach((page, index) => {

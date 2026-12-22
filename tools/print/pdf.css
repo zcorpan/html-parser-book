@@ -1,0 +1,36 @@
+/* The digital PDF (build-print.mjs --edition=pdf), on top of print.css. It's
+   read on a screen, one page at a time: links can be followed (so they get no
+   footnotes or page references, see prepare.js), chapters start on the next
+   page rather than the next right-hand one (see paperback.css), and every
+   page has the same running head. The front cover is the first page. */
+
+:link, :visited { color: var(--link); }
+.print-toc a { color: inherit; }
+
+/* The first chapter starts a named page, and so a page, already. */
+.book-chapter, .print-toc { break-before: page; }
+
+/* The platypus is multiplied onto the background, as on the web: the PDF
+   isn't printed, so it can have transparency. */
+.pdf-cover { page: cover; height: 10in; break-after: page; }
+.pdf-cover svg { display: block; width: 100%; height: 100%; }
+.pdf-cover text { font-family: Archistico, serif; }
+.pdf-cover image { mix-blend-mode: multiply; }
+
+/* Paged.js replaces a margin box's declarations rather than merging them. */
+@page :left {
+  @top-left { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-center { content: none; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+}
+@page :right {
+  @top-left { content: string(chapter); font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+  @top-center { content: none; }
+  @top-right { content: counter(page); font-weight: 600; font-size: 8pt; color: #555; vertical-align: bottom; padding-block-end: 0.14in; }
+}
+@page cover {
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}

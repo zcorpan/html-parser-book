@@ -68,8 +68,9 @@ h2, h3, h4 { break-after: avoid; break-inside: avoid; }
 dt { break-after: avoid; break-inside: avoid; }
 h2 + p, h3 + p { break-before: avoid; }
 
-/* Chapter openers: the title and the drawing on a recto page of their own. */
-.book-chapter { page: chapter; break-before: right; }
+/* Chapter openers: the title and the drawing on a page of their own (a recto
+   one in the paperback, see paperback.css). */
+.book-chapter { page: chapter; }
 .book-chapter h1 { padding-block-start: 0.6in; }
 .book-chapter:not(.appendix) h1 { width: max-content; margin-inline: auto; }
 h1 + p:has(img) { margin: 0; text-align: center; break-after: page; }
@@ -114,10 +115,10 @@ img { break-inside: avoid; }
 .title-page .book-title { font-family: Archistico, var(--serif); font-weight: normal; font-size: 34pt; line-height: 1.25; margin: 0; padding: 0; }
 .title-page .author { font-family: Archistico, var(--serif); font-size: 17pt; margin-block-start: 0.5in; }
 .title-page img { width: 2in; margin-block-start: 0.6in; }
-.copyright-page { break-before: left; break-after: page; font-size: 8.5pt; color: #333; padding-block-start: 3.6in; }
+.copyright-page { break-after: page; font-size: 8.5pt; color: #333; padding-block-start: 3.6in; }
 .copyright-page p { margin-block: 0 0.8em; hyphens: manual; }
 .copyright-page .online { margin-block-end: 1.5em; }
-.print-toc { break-before: right; border: none; }
+.print-toc { border: none; }
 .print-toc h2 { font-size: 20pt; margin-block: 0.3in 0.3in; string-set: none; }
 .print-toc ol { list-style: none; margin: 0; padding: 0; }
 .print-toc li.chapter { margin-block-start: 0.75em; font-weight: 600; color: var(--heading); }

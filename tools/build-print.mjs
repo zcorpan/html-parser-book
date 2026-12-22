@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-// Builds the print edition for Lulu from the single-page book:
+// Builds the print edition for Lulu, or the digital PDF for Leanpub, from the
+// single-page book:
 //
 //   _print/interior.html -> _print/html-parser-book-interior.pdf
 //   _print/cover.html    -> _print/html-parser-book-cover.pdf
+//   _print/digital.html  -> _print/html-parser-book.pdf (--edition=pdf)
 //
 // The interior is paginated by Paged.js (running heads, page numbers, URL
 // footnotes, page references) and printed by Firefox, driven by puppeteer over
 // WebDriver BiDi. Run `npm run build:html` first.
 //
 // Options:
+//   --edition=NAME  paperback-color (the default) or pdf.
 //   --html          Only write the HTML files (to preview them in a browser).
 //   --pages=N       Interior page count for the cover's spine (with --html).
 //   --spine=IN      Spine width in inches, overriding the computed width
@@ -43,8 +46,19 @@ const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 // Lulu's paperback spine formula: pages / 444 + 0.06 in.
 const spineWidth = (pages) => pages / 444 + 0.06;
 
-// The color paperback, which has no ISBN.
-const printEdition = "paperback-color";
+// The paperback has bleed, mirrored margins, chapters that start on a
+// right-hand page, and URLs in footnotes. The digital PDF is for reading on a
+// screen: none of those, clickable links, and the front cover as its first
+// page (see tools/print/pdf.css).
+const editions = {
+  "paperback-color": { html: "interior.html", pdf: "html-parser-book-interior.pdf", paper: true, css: "tools/print/paperback.css" },
+  pdf: { html: "digital.html", pdf: "html-parser-book.pdf", paper: false, css: "tools/print/pdf.css" },
+};
+const editionName = args.edition ?? "paperback-color";
+const target = editions[editionName] ?? die(`unknown --edition=${editionName}; use ${Object.keys(editions).join(" or ")}.`);
+// The digital PDF's margins: the paperback's top and bottom, and the mean of
+// its inside and outside margins on both sides.
+const digitalMargins = { ...margins, inside: (margins.inside + margins.outside) / 2, outside: (margins.inside + margins.outside) / 2 };
 
 const bookUrl = "https://htmlparser.info/";
 const repoUrl = "https://github.com/zcorpan/html-parser-book";
@@ -181,7 +195,8 @@ async function interiorHtml(ed) {
   const title = "Idiosyncrasies of the HTML parser";
   const styleCss = fs.readFileSync(path.join(site, "_assets/css/style.css"), "utf8");
   const printCss = fs.readFileSync(path.join(root, "tools/print/print.css"), "utf8");
-  const pageCss = `@page {
+  const pageCss = target.paper
+    ? `@page {
   size: ${trim.width}in ${trim.height}in;
   bleed: ${bleed}in;
   marks: none;
@@ -194,22 +209,41 @@ async function interiorHtml(ed) {
 @page :right {
   margin-left: ${margins.inside}in;
   margin-right: ${margins.outside}in;
+}`
+    : `@page {
+  size: ${trim.width}in ${trim.height}in;
+  margin: ${digitalMargins.top}in ${digitalMargins.outside}in ${digitalMargins.bottom}in;
+}
+@page cover {
+  margin: 0;
 }`;
+  const editionCss = target.css ? fs.readFileSync(path.join(root, target.css), "utf8") : "";
+  const cover = frontCover({ background: true });
+  // On paper, a URL with link text would get a footnote.
+  const online = (text, href) => (target.paper ? text : `<a href="${href}">${text}</a>`);
+  const made = `${target.paper ? "This printing" : "This version"} was made from commit ${ed.short}${ed.dirty ? " (with uncommitted changes)" : ""}, ${ed.date}.`;
 
-  const front = `<div class="front">
+  const front = `${
+    target.paper
+      ? ""
+      : `<section class="pdf-cover" id="cover">
+${cover.svg}
+</section>
+`
+  }<div class="front">
 <section class="title-page" id="title-page">
 <p class="book-title">Idiosyncrasies<br>of the<br>HTML parser</p>
 <p class="author">Simon Pieters</p>
 <img src="../_site/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png" alt="Sketch of a platypus.">
 </section>
 <section class="copyright-page" id="copyright">
-<p class="online"><strong>Read it online:</strong><br>htmlparser.info</p>
+<p class="online"><strong>Read it online:</strong><br>${online("htmlparser.info", bookUrl)}</p>
 <p><strong>${title}</strong><br>by Simon Pieters</p>
-<p>${[publishedBy, isbnFor(printEdition)?.line].filter(Boolean).map(escapeHtml).join("<br>")}</p>
+<p>${[publishedBy, isbnFor(editionName)?.line].filter(Boolean).map(escapeHtml).join("<br>")}</p>
 <p>Copyright © ${ed.firstYear}–${ed.year} Simon Pieters. The text and images are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), except as follows. The platypus sketch is by Hmich176, licensed under CC BY-SA 3.0, and so is the cover, which includes it. Quotes from and images taken from the WHATWG HTML standard are © WHATWG (Apple, Google, Mozilla, Microsoft), licensed under CC BY 4.0. Other quoted material (emails, blog posts, X posts, and so on) remains under the copyright of its authors.</p>
 <p>The cover and title page are set in Archistico. The text is set in Inter, DejaVu Sans Mono, Source Serif 4 and Noto Sans JP.</p>
-<p>Source and issue tracker: github.com/zcorpan/html-parser-book</p>
-<p>This printing was made from commit ${ed.short}${ed.dirty ? " (with uncommitted changes)" : ""}, ${ed.date}.</p>
+<p>Source and issue tracker: ${online("github.com/zcorpan/html-parser-book", repoUrl)}</p>
+<p>${made}</p>
 </section>
 <nav class="print-toc" id="contents">
 <h2>Contents</h2>
@@ -220,7 +254,7 @@ ${tocItems}
 </div>`;
 
   return `<!doctype html>
-<html lang="en" class="book-print">
+<html lang="en" class="book-print edition-${editionName}">
 <meta charset="utf-8">
 <title>${title}</title>
 <style>
@@ -232,6 +266,7 @@ ${styleCss}
 <style>
 ${pageCss}
 ${printCss}
+${editionCss}
 </style>
 <script src="../tools/print/prepare.js"></script>
 <script src="../node_modules/pagedjs/dist/paged.polyfill.js"></script>
@@ -256,17 +291,13 @@ function aboutParagraphs() {
   return [...about[1].matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]).filter((p) => !/also available/.test(p));
 }
 
-async function coverHtml(ed, pages) {
-  const spine = args.spine ? Number(args.spine) : spineWidth(pages);
-  const width = 2 * bleed + 2 * trim.width + spine;
-  const height = 2 * bleed + trim.height;
-  const back = bleed;
-  const spineX = bleed + trim.width;
-  const frontX = spineX + spine;
-  // The front cover is _assets/img/leanpub-book-cover.svg (the cover on the
-  // web and on Leanpub): its 1159 x 1500 box scaled to fit the trim box, with
-  // the white and green background extended to fill it. The white band ends
-  // at y=195 (33% of the box), on the back cover and spine too.
+// The front cover is _assets/img/leanpub-book-cover.svg (the cover on the web
+// and on Leanpub): its 1159 x 1500 box scaled to fit the trim box, with the
+// white and green background extended to fill it. The white band ends at y=195
+// (33% of the box), on the back cover and spine too; `band` is where, in
+// inches from the top of the trim box. The SVG has the background only with
+// `background`; the print cover has it in CSS, to extend it into the bleed.
+function frontCover({ background = false } = {}) {
   const art = { x: -79.5, y: -300, width: 1159, height: 1500, bandEnd: 195 };
   const inPerUnit = Math.min(trim.width / art.width, trim.height / art.height);
   const viewBox = {
@@ -275,7 +306,31 @@ async function coverHtml(ed, pages) {
   };
   viewBox.x = art.x - (viewBox.width - art.width) / 2;
   viewBox.y = art.y - (viewBox.height - art.height) / 2;
-  const bandHeight = bleed + (art.bandEnd - viewBox.y) * inPerUnit;
+  const backgroundRects = `
+    <rect x="${viewBox.x}" y="${viewBox.y}" width="${viewBox.width}" height="${art.bandEnd - viewBox.y}" fill="white"/>
+    <rect x="${viewBox.x}" y="${art.bandEnd}" width="${viewBox.width}" height="${viewBox.y + viewBox.height - art.bandEnd}" fill="darkseagreen"/>`;
+  const svg = `<svg viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" role="img" aria-label="Idiosyncrasies of the HTML parser, by Simon Pieters">${background ? backgroundRects : ""}
+    <image id="platypus" x="378.5" y="-6" width="580.5" height="580.5" href="../_site/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png"></image>
+    <g text-anchor="end" font-size="100">
+      <text x="820" y="120">Idiosyncrasies</text>
+      <text x="720" y="220">of the</text>
+      <text x="620" y="320">HTML</text>
+      <text x="520" y="420">parser</text>
+    </g>
+    <text text-anchor="middle" x="500" y="875" font-size="50">Simon Pieters</text>
+  </svg>`;
+  return { viewBox, inPerUnit, band: (art.bandEnd - viewBox.y) * inPerUnit, svg };
+}
+
+async function coverHtml(ed, pages) {
+  const spine = args.spine ? Number(args.spine) : spineWidth(pages);
+  const width = 2 * bleed + 2 * trim.width + spine;
+  const height = 2 * bleed + trim.height;
+  const back = bleed;
+  const spineX = bleed + trim.width;
+  const frontX = spineX + spine;
+  const { viewBox, inPerUnit, band, svg } = frontCover();
+  const bandHeight = bleed + band;
   const about = aboutParagraphs();
 
   return {
@@ -326,16 +381,7 @@ ${about.map((p) => `      <p>${p}</p>`).join("\n")}
   <div class="spine-text"><span class="title">Idiosyncrasies of the HTML parser</span><span class="author">Simon Pieters</span></div>
 </div>
 <div class="panel front">
-  <svg viewBox="${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}" role="img" aria-label="Idiosyncrasies of the HTML parser, by Simon Pieters">
-    <image id="platypus" x="378.5" y="-6" width="580.5" height="580.5" href="../_site/_assets/img/Platypus_sketch_by_Hmich176_upscaled.png"></image>
-    <g text-anchor="end" font-size="100">
-      <text x="820" y="120">Idiosyncrasies</text>
-      <text x="720" y="220">of the</text>
-      <text x="620" y="320">HTML</text>
-      <text x="520" y="420">parser</text>
-    </g>
-    <text text-anchor="middle" x="500" y="875" font-size="50">Simon Pieters</text>
-  </svg>
+  ${svg}
 </div>
 <script>
 // Flatten the platypus onto the cover's background (as mix-blend-mode:
@@ -408,13 +454,13 @@ function firefoxPath() {
 
 const ed = edition();
 fs.mkdirSync(out, { recursive: true });
-const interiorFile = path.join(out, "interior.html");
+const interiorFile = path.join(out, target.html);
 const coverFile = path.join(out, "cover.html");
 fs.writeFileSync(interiorFile, await interiorHtml(ed));
 console.log(`build-print: wrote ${path.relative(root, interiorFile)}`);
 
 if (args.html) {
-  if (args.pages || args.spine) {
+  if (target.paper && (args.pages || args.spine)) {
     const cover = await coverHtml(ed, Number(args.pages));
     fs.writeFileSync(coverFile, cover.html);
     console.log(`build-print: wrote ${path.relative(root, coverFile)} (spine ${cover.spine.toFixed(3)}in)`);
@@ -428,16 +474,21 @@ const { default: puppeteer } = await import("puppeteer-core");
 // puppeteer sees as the browser exiting.
 const browser = await puppeteer.launch({ browser: "firefox", executablePath: firefoxPath(), headless: true, env: { ...process.env, MOZ_DISABLE_UPDATE_PROCESSING: "1" } });
 try {
-  const { pages } = await printPdf(browser, interiorFile, path.join(out, "html-parser-book-interior.pdf"), {
-    width: trim.width + 2 * bleed,
-    height: trim.height + 2 * bleed,
+  const pageBleed = target.paper ? bleed : 0;
+  const { pages } = await printPdf(browser, interiorFile, path.join(out, target.pdf), {
+    width: trim.width + 2 * pageBleed,
+    height: trim.height + 2 * pageBleed,
   });
-  const cover = await coverHtml(ed, pages);
-  fs.writeFileSync(coverFile, cover.html);
-  await printPdf(browser, coverFile, path.join(out, "html-parser-book-cover.pdf"), cover);
-  console.log(
-    `build-print: ${pages} pages; cover ${cover.width.toFixed(3)} x ${cover.height.toFixed(3)} in, spine ${cover.spine.toFixed(3)} in`
-  );
+  if (target.paper) {
+    const cover = await coverHtml(ed, pages);
+    fs.writeFileSync(coverFile, cover.html);
+    await printPdf(browser, coverFile, path.join(out, "html-parser-book-cover.pdf"), cover);
+    console.log(
+      `build-print: ${pages} pages; cover ${cover.width.toFixed(3)} x ${cover.height.toFixed(3)} in, spine ${cover.spine.toFixed(3)} in`
+    );
+  } else {
+    console.log(`build-print: ${pages} pages`);
+  }
 } finally {
   await browser.close();
 }
