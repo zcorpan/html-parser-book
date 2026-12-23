@@ -32,7 +32,7 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@11ty/eleventy": "3.1.6",
+    "@11ty/eleventy": "3.2.0",
     "@fontsource/dejavu-mono": "5.3.1",
     "@fontsource/dejavu-sans": "5.3.1",
     "@fontsource/inter": "5.3.2",
