@@ -150,7 +150,7 @@ Subject line and nothing else. Don't describe the change; the diff shows it. Add
 
 When fixing a reported issue, skip the description and just say "Fixes #123.".
 
-A commit that touches `manuscript/` has its subject line posted to [@htmlparserbook](https://x.com/htmlparserbook), so subjects are public and should read on their own. Backticked code in a message is safe (it used to break the workflow, see `post-to-x.yml`).
+A commit that touches `manuscript/` has its subject line posted to [@htmlparserbook](https://x.com/htmlparserbook), so subjects are public and should read on their own. For one that readers wouldn't care about (e.g., a template detail in `manuscript/index.md`), put `[skip social]` on a line of its own in the body. With a squash merge, GitHub copies the commits' messages into the body, so one `[skip social]` skips the whole squashed commit. Backticked code in a message is safe (it used to break the workflow, see `post-to-x.yml`).
 
 ## Print edition
 
@@ -169,5 +169,5 @@ A commit that touches `manuscript/` has its subject line posted to [@htmlparserb
 
 ## Other
 
-- `.github/workflows/post-to-x.yml` posts the subject line of a commit pushed to `main` to [@htmlparserbook](https://x.com/htmlparserbook), so subject lines are public-facing. It only fires when the pushed commit itself touches `manuscript/`, to keep infra changes and dependabot bumps off the timeline.
+- `.github/workflows/post-to-x.yml` posts the subject line of a commit pushed to `main` to [@htmlparserbook](https://x.com/htmlparserbook), so subject lines are public-facing. It only fires when the pushed commit itself touches `manuscript/`, to keep infra changes and dependabot bumps off the timeline, and skips a commit with `[skip social]` in its message.
 - `tools/dom-tree.html` is a standalone DOM-tree serializer used while writing examples, with the same `dom-tree` output as the DOM viewer; it is not part of the build.
