@@ -18,7 +18,7 @@
 {%-   if singlePage %}
   <li><a href="{{ href }}">{{ linkText }}</a></li>
 {%-   else %}
-  <li><a href="{{ href }}">{{ linkText }}</a> <span>{{ chapterNum }}</span></li>
+  <li><a href="{{ href }}"><span>{{ linkText }}</span> <span class="toc-num" aria-hidden="true">{{ chapterNum }}</span></a></li>
 {%-   endif %}
 {%- endfor %}
 </ol>
