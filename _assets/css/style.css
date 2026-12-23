@@ -72,7 +72,7 @@ figure.chart .chart-y0 { transform: translateY(clamp(-8px, calc((100cqi - 566px)
 
 .book-cover-small { box-shadow: 0 0 8px var(--shadow); vertical-align: middle; }
 
-a[role=button], button { background-color: var(--button-bg); color: var(--button-text); text-decoration: none; font-weight: bold; border: none; border-radius: 0.25em; padding: 1em 1.5em; line-height: 3; outline-offset: 2px; }
+a.button, button { background-color: var(--button-bg); color: var(--button-text); text-decoration: none; font-weight: bold; border: none; border-radius: 0.25em; padding: 1em 1.5em; line-height: 3; outline-offset: 2px; }
 
 ol.toc { padding: 0; }
 ol.toc > li { list-style-type: none; display: flex; margin-block-end: 1em; border-block-end: 2px var(--line) solid; }
@@ -112,7 +112,7 @@ blockquote blockquote { margin-inline: 0; }
 :visited { color: var(--visited); }
 :any-link { text-decoration-color: var(--line); }
 :any-link:hover { text-decoration-thickness: 2px; text-decoration-skip-ink: none; }
-:any-link:not([role=button]):active { color: var(--active); }
+:any-link:not(.button):active { color: var(--active); }
 
 .selected-text-file-an-issue { position: fixed; inset-block-end: 6px; inset-inline-end: 6px; line-height: 0; }
 .selected-text-file-an-issue svg { vertical-align: middle; }
