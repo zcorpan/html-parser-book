@@ -14,6 +14,9 @@
 <meta name="twitter:description" content="This book will highlight the ins and outs of the HTML parser, and contains almost-impossible quizzes.">
 <meta name="twitter:image" content="https://htmlparser.info/_assets/img/card.png">
 <meta name="twitter:image:alt" content="The book 'Idiosyncrasies of the HTML parser' by Simon Pieters.">
+{%- if not next %}
+<link rel=preload as=font crossorigin href=/_assets/fonts/Archistico_Bold.woff>
+{%- endif %}
 <main>
 {%- if toc %}
 {%- set stats = bookStats.chapters[page.fileSlug] %}
