@@ -38,13 +38,14 @@ jobs:
           fetch-depth: 0
 
       # The paths filter above only says that some commit in the push touched
-      # manuscript/, so list the commits that actually do, oldest first.
+      # manuscript/, so list the commits that actually do, oldest first,
+      # except those with "[skip social]" in their message.
       - name: Look for manuscript changes
         id: manuscript
         env:
           RANGE: ${{ inputs.range || format('{0}..{1}', github.event.before, github.event.after) }}
         run: |
-          git log --reverse --format=%H "$RANGE" -- manuscript/ > commits.txt
+          git log --reverse --format=%H --invert-grep --fixed-strings --grep='[skip social]' "$RANGE" -- manuscript/ > commits.txt
           cat commits.txt
 
           if [ -s commits.txt ]; then
