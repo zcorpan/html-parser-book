@@ -36,59 +36,18 @@ function printableUrl(href) {
   return fragment;
 }
 
-// Line break opportunities in a code block: only at spaces, and in HTML and
-// XML before the ">" that ends a tag, which doesn't change how the markup is
-// parsed (unlike a break after "</"). Word joiners keep the rest of each run
-// together, and spaces in attribute values become no-break spaces, except in
-// runs longer than maxRun, which keep the browser's own break opportunities
-// so they can't overflow the page. (Spans with text-wrap-mode: nowrap would
-// need text nodes of only spaces between them, which Paged.js drops when it
-// continues a code block on the next page.)
+// Line break opportunities in a code block: the build puts the runs that
+// mustn't break in `span.nobr` and `span.nobr-wide`, and a `wbr` where a break
+// has no whitespace (see tools/code-breaks.mjs). Here the spans become word
+// joiners, and the spaces in them (in attribute values) no-break spaces, since
+// Firefox breaks at spaces even next to a word joiner. (Spans with
+// text-wrap-mode: nowrap would need text nodes of only spaces between them,
+// which Paged.js drops when it continues a code block on the next page.)
 function wrapCode(code) {
-  const maxRun = 60;
-  const markup = /\blanguage-(html|xml)\b/.test(code.className);
-  const text = code.textContent;
-  const fragment = document.createDocumentFragment();
-  let out = "";
-  let run = "";
-  const flush = () => {
-    out += run.length > maxRun ? run : Array.from(run).join("⁠");
-    run = "";
-  };
-  const letter = (i) => /[A-Za-z]/.test(text[i] ?? "");
-  let inTag = false;
-  let quote = null;
-  for (let i = 0; i < text.length; i++) {
-    let ch = text[i];
-    // ␛ (ESC in Control Pictures) starts an escape sequence: break before it.
-    if (ch === "␛" && (run || out)) {
-      flush();
-      fragment.append(out, document.createElement("wbr"));
-      out = "";
-    }
-    if (inTag && quote) {
-      quote = ch === quote ? null : quote;
-      // Firefox breaks at spaces even next to a word joiner.
-      ch = ch === " " ? "\u00a0" : ch;
-    } else if (inTag && (ch === '"' || ch === "'")) {
-      quote = ch;
-    } else if (inTag && ch === ">") {
-      flush();
-      fragment.append(...(out ? [out] : []), document.createElement("wbr"));
-      out = "";
-      inTag = false;
-    } else if (/\s/.test(ch)) {
-      flush();
-      out += ch;
-      continue;
-    } else if (markup && ch === "<" && (letter(i + 1) || (/[\/!]/.test(text[i + 1]) && letter(i + 2)))) {
-      inTag = true;
-    }
-    run += ch;
+  for (const span of code.querySelectorAll(".nobr, .nobr-wide")) {
+    span.replaceWith(Array.from(span.textContent).join("\u2060").replace(/ /g, "\u00a0"));
   }
-  flush();
-  fragment.append(out);
-  code.replaceChildren(fragment);
+  code.normalize();
 }
 
 function prepare() {
@@ -96,13 +55,6 @@ function prepare() {
 
   for (const code of book.querySelectorAll("pre > code")) {
     wrapCode(code);
-  }
-
-  // Short inline code doesn't break at "/" or "-", as in "/>" or "-->".
-  for (const code of book.querySelectorAll(":not(pre) > code")) {
-    if (code.textContent.length <= 20 && !/\s/.test(code.textContent)) {
-      code.classList.add("nobreak");
-    }
   }
 
   // Emoticons such as ":(" stay together and with the word before them.

@@ -5,6 +5,7 @@ import path from "node:path";
 import MarkdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 import markdownItDeflist from "markdown-it-deflist";
+import { codeHtml } from "./tools/code-breaks.mjs";
 import { nvdChart } from "./tools/nvd-chart.mjs";
 
 const bookTitle = "Idiosyncrasies of the HTML parser";
@@ -531,8 +532,13 @@ export default function (eleventyConfig) {
   md.renderer.rules.fence = (tokens, idx, options, env, self) => {
     const token = tokens[idx];
 
+    // Code blocks break only where it doesn't change the code's meaning (see
+    // tools/code-breaks.mjs).
     if (token.info.trim() !== "dom-tree") {
-      return defaultFence(tokens, idx, options, env, self);
+      const html = defaultFence(tokens, idx, options, env, self);
+      const language = token.info.trim().split(/\s+/)[0];
+      const content = codeHtml(token.content, { markup: language === "html" || language === "xml" });
+      return html.replace(/(<code[^>]*>)[\s\S]*(<\/code>)/, (_, open, close) => `${open}${content}${close}`);
     }
 
     // The markup the tree is for: the nearest `html` fence before it in the
@@ -554,6 +560,16 @@ export default function (eleventyConfig) {
     const warn = (message) => console.warn(`DOM Tree (${where}): ${message}`);
 
     return renderDomTree(token.content, warn, { snippet });
+  };
+
+  // Short inline code doesn't break at "/" or "-", as in "/>" or "-->".
+  const defaultCodeInline = md.renderer.rules.code_inline;
+  md.renderer.rules.code_inline = (tokens, idx, options, env, self) => {
+    const { content } = tokens[idx];
+    if (content.length <= 20 && !/\s/.test(content)) {
+      tokens[idx].attrJoin("class", "nobr");
+    }
+    return defaultCodeInline(tokens, idx, options, env, self);
   };
 
   eleventyConfig.setLibrary("md", md);
