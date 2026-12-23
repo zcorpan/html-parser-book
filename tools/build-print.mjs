@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // Builds a paperback (the color one for Lulu, or the black-and-white one for
-// KDP, Publit and Lulu), or the digital PDF for Leanpub, from the single-page
-// book:
+// KDP and Publit), or the digital PDF for Leanpub, from the single-page book:
 //
 //   _print/interior.html    -> _print/html-parser-book-interior.pdf
 //   _print/cover.html       -> _print/html-parser-book-cover.pdf
 //   _print/interior-bw.html -> _print/html-parser-book-bw-interior.pdf (--edition=paperback-bw)
-//   _print/cover-bw-kdp.html, cover-bw-lulu.html, cover-bw-publit.html
+//   _print/cover-bw-kdp.html, cover-bw-publit.html
 //                           -> _print/html-parser-book-bw-cover-kdp.pdf, ... (--edition=paperback-bw)
 //   _print/digital.html     -> _print/html-parser-book.pdf (--edition=pdf)
 //
@@ -19,7 +18,7 @@
 //   --edition=NAME  paperback-color (the default), paperback-bw or pdf.
 //   --html          Only write the HTML files (to preview them in a browser).
 //   --pages=N       Interior page count for the cover's spine (with --html).
-//   --printer=NAME  Only make the cover for kdp, lulu or publit.
+//   --printer=NAME  Only make the cover for kdp or publit (paperback-bw).
 //   --spine=IN      Spine width in inches, overriding the computed width
 //                   (use the value from the printer's cover template).
 //   --firefox=PATH  Firefox binary. Defaults to $FIREFOX, then Firefox.app,
@@ -69,9 +68,9 @@ const barcodeBox = { width: 2.5, height: 1.7, inset: 0.375 };
 
 // The paperbacks have mirrored margins, chapters that start on a right-hand
 // page, and URLs in footnotes. The color one is for Lulu only, with bleed. The
-// black-and-white one is one interior for KDP, Lulu and Publit, so without
-// bleed (KDP's bleed has no inside edge, Lulu's has; neither is needed when
-// nothing reaches the edge of the page), with a cover for each. The digital
+// black-and-white one is one interior for KDP and Publit, without bleed
+// (nothing reaches the edge of the page, and KDP's bleed has no inside edge),
+// with a cover for each. The digital
 // PDF is for reading on a screen: none of those, clickable links, and the
 // front cover as its first page (see tools/print/pdf.css).
 const editions = {
@@ -91,7 +90,7 @@ const editions = {
     css: ["tools/print/paperback.css", "tools/print/bw.css"],
     grayscale: true,
     covers: Object.fromEntries(
-      ["kdp", "lulu", "publit"].map((printer) => [printer, { html: `cover-bw-${printer}.html`, pdf: `html-parser-book-bw-cover-${printer}.pdf` }])
+      ["kdp", "publit"].map((printer) => [printer, { html: `cover-bw-${printer}.html`, pdf: `html-parser-book-bw-cover-${printer}.pdf` }])
     ),
   },
   pdf: { html: "digital.html", pdf: "html-parser-book.pdf", paper: false, bleed: 0, css: ["tools/print/pdf.css"], covers: {} },
@@ -381,8 +380,8 @@ async function coverHtml(ed, pages, printerName) {
   const { viewBox, inPerUnit, band, svg } = frontCover();
   const bandHeight = bleed + band;
   const about = aboutParagraphs();
-  // The black-and-white paperback has an ISBN, and so a barcode.
-  const withBarcode = editionName === "paperback-bw";
+  // The paperbacks have an ISBN, and so a barcode.
+  const withBarcode = target.paper;
   const isbn = isbnFor(editionName);
   const barcode = withBarcode && printer.barcode && isbn ? `<div class="barcode">${ean13Svg(isbn.hyphenated, { font: "DejaVu Mono" })}</div>` : "";
   // The colophon ends left of the barcode's box (or the area KDP puts it in).

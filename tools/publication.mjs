@@ -8,19 +8,20 @@
 export const isbns = {
   epub: null, // EPUB, the free download and Leanpub
   pdf: null, // PDF, the digital edition for Leanpub
-  paperbackBw: null, // Paperback with a black-and-white interior: KDP, Publit and Lulu
+  paperbackBw: null, // Paperback with a black-and-white interior: KDP and Publit
+  paperbackColor: null, // Paperback with a color interior: Lulu
 };
 
 export const publisher = "Simon Pieters";
 export const publicationYear = 2026;
 export const publishedBy = `Published by ${publisher}, Sweden, ${publicationYear}.`;
 
-// Edition -> its key in `isbns` and its label in the ISBN line. An edition
-// that isn't listed (the color paperback, on Lulu only) has no ISBN.
+// Edition -> its key in `isbns` and its label in the ISBN line.
 const editions = {
   epub: { key: "epub", label: "EPUB" },
   pdf: { key: "pdf", label: "PDF" },
   "paperback-bw": { key: "paperbackBw", label: "paperback, black and white" },
+  "paperback-color": { key: "paperbackColor", label: "paperback, color" },
 };
 
 function check(name, isbn) {
