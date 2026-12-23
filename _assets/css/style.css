@@ -81,10 +81,9 @@ a.button, button { background-color: var(--button-bg); color: var(--button-text)
 
 ol.toc { padding: 0; }
 ol.toc > li { list-style-type: none; display: flex; margin-block-end: 1em; border-block-end: 2px var(--line) solid; }
-ol.toc > li > a { text-decoration: none; }
-/* On the home page, the whole row, number included, is the link. */
-ol.toc > li > a:has(.toc-num) { display: flex; flex-grow: 1; gap: 1em; }
-ol.toc > li > a:has(.toc-num):hover { color: inherit; }
+/* The whole row (on the home page, chapter number included) is the link. */
+ol.toc > li > a { text-decoration: none; display: flex; flex-grow: 1; gap: 1em; }
+ol.toc > li > a:hover { color: inherit; }
 ol.toc .toc-num { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--text); }
 
 p.meta { color: var(--accent-text); font-size: small; float: inline-end; margin: 0; }
