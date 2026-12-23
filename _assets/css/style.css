@@ -85,7 +85,7 @@ ol.toc > li > a { text-decoration: none; }
 /* On the home page, the whole row, number included, is the link. */
 ol.toc > li > a:has(.toc-num) { display: flex; flex-grow: 1; gap: 1em; }
 ol.toc > li > a:has(.toc-num):hover { color: inherit; }
-ol.toc .toc-num { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+ol.toc .toc-num { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--text); }
 
 p.meta { color: var(--accent-text); font-size: small; float: inline-end; margin: 0; }
 
