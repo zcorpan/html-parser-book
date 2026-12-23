@@ -16,14 +16,15 @@ npm run build:epub   # tools/build-epub.mjs -> _site/downloads/html-parser-book.
 npm run build:print  # build:html + tools/build-print.mjs -> _print/*.pdf (Lulu color paperback, needs Firefox)
 npm run build:bw     # build:html + tools/build-print.mjs --edition=paperback-bw -> _print/html-parser-book-bw-*.pdf (KDP, Publit; needs Firefox and Ghostscript)
 npm run build:pdf    # build:html + tools/build-print.mjs --edition=pdf -> _print/html-parser-book.pdf (Leanpub, needs Firefox)
-npm run build:all    # build + both paperbacks + the digital PDF
+npm run build:all    # build + check:epub + both paperbacks + the digital PDF
+npm run check:epub   # EPUBCheck on _site/downloads/html-parser-book.epub (needs epubcheck)
 npm run build:covers # tools/build-covers.mjs: cover SVGs in _assets/img/ -> their PNGs (needs Firefox)
 python3 tools/optimize-pngs.py [FILE...]  # squoosh-like lossy PNG shrinking (needs pngquant and oxipng)
 npm run serve        # dev server with watch
 npm run debug        # Eleventy with DEBUG=*
 ```
 
-Node >= 22 (`.nvmrc` pins 24). The print builds need Firefox, and `build:bw` (so also `build:all`) needs Ghostscript; npm can't declare those, so the README lists them. There is no test suite and no lint script; the automated checks are the `naked-url` and `curly-quote` linters inside `eleventy.config.mjs`, which print warnings during the build but never fail it. `build:epub` reads `_site/book/index.html`, so `build:html` must run first.
+Node >= 22 (`.nvmrc` pins 24). The print builds need Firefox, `build:bw` needs Ghostscript and `check:epub` needs EPUBCheck (`build:all` needs all three); npm can't declare those, so the README lists them. There is no test suite and no lint script; the automated checks are the `naked-url` and `curly-quote` linters inside `eleventy.config.mjs`, which print warnings during the build but never fail it, and `check:epub`, which `build` and `serve` don't run (Cloudflare has no EPUBCheck). `build:epub` reads `_site/book/index.html`, so `build:html` must run first.
 
 Cloudflare Workers Builds runs `npm run build`, then `npx wrangler deploy` publishes `_site` as static assets (`wrangler.jsonc`).
 
@@ -120,7 +121,7 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 `tools/build-epub.mjs` is self-contained: no epub or zip dependency, it writes the ZIP byte by byte. It extracts `<main id="book">` from the single-page HTML, then converts it to XHTML by regex — closing void elements, escaping attribute entities, dropping `<script>`, and rewriting site-absolute links to fragments or absolute `htmlparser.info` URLs. Consequences:
 
 - Changing the `<main id="book">` wrapper in `book-single.njk` breaks the build (it calls `die`).
-- Markup that is valid HTML but not well-formed XML will produce an invalid EPUB, and nothing checks for it — `epubcheck` is not wired in.
+- Markup that is valid HTML but not well-formed XML will produce an invalid EPUB, which only `npm run check:epub` (or `build:all`) catches.
 - EPUB images must live under `/_assets/` and have a known media type (`.gif .jpg .jpeg .png .svg .webp`); an unknown extension throws, and a missing file degrades to an `[Image: alt]` paragraph.
 - The nav/TOC is built from `h1` ids, i.e. one entry per chapter.
 - The cover is `_assets/img/title_page.png` (from `tools/build-covers.mjs`), as the `cover-image` and as a `cover.xhtml` page before the book. The nav also has landmarks (cover, table of contents, the preface as the start of the body).

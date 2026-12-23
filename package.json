@@ -11,8 +11,9 @@
     "build:print": "npm run build:html && node tools/build-print.mjs",
     "build:bw": "npm run build:html && node tools/build-print.mjs --edition=paperback-bw",
     "build:pdf": "npm run build:html && node tools/build-print.mjs --edition=pdf",
-    "build:all": "npm run build && node tools/build-print.mjs && node tools/build-print.mjs --edition=paperback-bw && node tools/build-print.mjs --edition=pdf",
+    "build:all": "npm run build && npm run check:epub && node tools/build-print.mjs && node tools/build-print.mjs --edition=paperback-bw && node tools/build-print.mjs --edition=pdf",
     "build:covers": "node tools/build-covers.mjs",
+    "check:epub": "epubcheck _site/downloads/html-parser-book.epub",
     "serve": "eleventy --config=eleventy.config.mjs --serve --quiet",
     "debug": "DEBUG=* eleventy --config=eleventy.config.mjs"
   },
