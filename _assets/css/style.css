@@ -38,6 +38,8 @@ details.toc:not([open]) + h1 + p:has(img) { margin-block-end: max(4.5em, 100vh -
 details.toc:not([open]) + h1#preface + p:has(img) { margin-block-end: max(4.5em, 100vh - min(50em, 90vw) - 15.55em); }
 
 h1 { white-space: pre-line; margin-block: 1.5em; scroll-margin-block-start: 1.5em; font-size: 3em; line-height: 1.1; font-weight: 800; }
+/* Words like "Implementations" are wider than a phone at 3em (browsers don't hyphenate capitalized words). */
+h1 { font-size: min(3em, 10vw); overflow-wrap: break-word; }
 h2 { font-size: 1.5em; margin-block: 3em 0.83em; scroll-margin-block-start: 1em; }
 h3 { font-size: 1.17em; margin-block: 3em 1em; scroll-margin-block-start: 1em; }
 h4 { font-size: 1em; margin-block: 1.33em; scroll-margin-block-start: 1.33em; }
@@ -47,7 +49,7 @@ h6 { font-size: 0.67em; margin-block: 2.33em; scroll-margin-block-start: 2.33em;
 h1, h2, h3, th, strong, summary { color: var(--heading); }
 h2, h3, th, strong, summary { font-weight: 600; }
 h2 code, h3 code, th code, strong code { font-size: inherit; }
-pre, code { font-family: var(--mono); font-size: 0.875em; white-space: pre-wrap; }
+pre, code { font-family: var(--mono); font-size: 0.875em; white-space: pre-wrap; overflow-wrap: break-word; }
 pre code { display: block; font-size: inherit; }
 pre { margin: 1em; overflow-wrap: anywhere; }
 /* Line break opportunities in code: see tools/code-breaks.mjs. */
@@ -58,6 +60,9 @@ dfn { font-style: italic; }
 pre > code { background: var(--code-bg); color: var(--code-text); padding: 0.5em 1em; margin-inline: -1em; border-radius: 5px; }
 
 table { border-collapse: collapse; border: hidden; margin-block: 1em; }
+.table-scroll { overflow-x: auto; margin-block: 1em; }
+.table-scroll > table { margin-block: 0; }
+th[scope=row] { font-weight: inherit; color: inherit; }
 th, td { border: 1px solid gray; padding: 0.25em 0.5em; vertical-align: baseline; text-align: start; }
 
 figure.chart { margin-inline: 0; margin-block: 4em 1em; container-type: inline-size; }
@@ -161,13 +166,13 @@ h2, h3, h4, h5, h6 { break-after: avoid; }
    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
    POSSIBILITY OF SUCH DAMAGE. */
 :root {
-  --domtree-t1: light-dark(purple, #d6d);
+  --domtree-t1: light-dark(purple, #e070e0); /* dark was #d6d, for contrast */
   --domtree-t2-name: light-dark(#484643, #eee); /* original: black */
-  --domtree-t2-value: light-dark(blue, cornflowerblue);
-  --domtree-t3: light-dark(gray, silver);
-  --domtree-t7: light-dark(green, #690);
-  --domtree-t8: light-dark(green, #690);
-  --domtree-t10: light-dark(teal, #03caca);
+  --domtree-t2-value: light-dark(blue, #76a1f0); /* dark was cornflowerblue, for contrast */
+  --domtree-t3: light-dark(#707070, silver); /* light was gray, for contrast */
+  --domtree-t7: light-dark(green, #77aa00); /* dark was #690, for contrast */
+  --domtree-t8: light-dark(green, #77aa00); /* dark was #690, for contrast */
+  --domtree-t10: light-dark(#007a7a, #03caca); /* light was teal, for contrast */
   --domtree-ns: light-dark(#a0522d, #e0a070);
 }
 .dom-tree { margin: 1em; font-size: 0.875em; }

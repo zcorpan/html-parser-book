@@ -96,6 +96,7 @@ blockquote > :last-child { margin-block-end: 0; }
 blockquote > :first-child { margin-block-start: 0; }
 
 table { font-size: 0.9em; break-inside: auto; }
+.table-scroll { overflow: visible; }
 tr { break-inside: avoid; }
 figure.chart { margin-block: 1.5em 0.75em; break-inside: avoid; }
 /* Solid gridlines, so that the PDF has no transparency. */
