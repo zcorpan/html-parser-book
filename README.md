@@ -9,6 +9,7 @@ Requirements:
 - Node.js 22 or later (`.nvmrc` pins 24), for everything.
 - Firefox Nightly or Firefox, for the print editions and the digital PDF (`build:print`, `build:bw`, `build:pdf`, `build:all`).
 - Ghostscript, for the black-and-white paperback (`build:bw`, `build:all`): `brew install ghostscript`.
+- EPUBCheck, to validate the EPUB (`check:epub`, `build:all`): `brew install epubcheck`, which also installs Java.
 
 Install dependencies:
 
@@ -28,13 +29,19 @@ Outputs:
 - `_site/book/` — single-page HTML version
 - `_site/downloads/html-parser-book.epub` — EPUB generated from the single-page HTML
 
+Validate the EPUB with EPUBCheck (`build:all` does this before the print builds):
+
+```sh
+npm run check:epub
+```
+
 Build the print edition (for Lulu) with Firefox:
 
 ```sh
 npm run build:print
 ```
 
-This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. `npm run build:bw` builds the black-and-white paperback the same way, and then converts its interior to grayscale with Ghostscript: `_print/html-parser-book-bw-interior.pdf` and a cover for each printer, `_print/html-parser-book-bw-cover-kdp.pdf` and `-publit.pdf`. `npm run build:pdf` builds the digital PDF (for Leanpub) into `_print/html-parser-book.pdf`. `npm run build:all` builds everything: the site, the EPUB, both paperbacks and the digital PDF. It uses `/Applications/Firefox Nightly.app` (or Firefox); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
+This writes `_print/html-parser-book-interior.pdf` and `_print/html-parser-book-cover.pdf`. `npm run build:bw` builds the black-and-white paperback the same way, and then converts its interior to grayscale with Ghostscript: `_print/html-parser-book-bw-interior.pdf` and a cover for each printer, `_print/html-parser-book-bw-cover-kdp.pdf` and `-publit.pdf`. `npm run build:pdf` builds the digital PDF (for Leanpub) into `_print/html-parser-book.pdf`. `npm run build:all` builds everything: the site, the EPUB (and validates it), both paperbacks and the digital PDF. It uses `/Applications/Firefox Nightly.app` (or Firefox); pass `--firefox=PATH` to `node tools/build-print.mjs`, or set `FIREFOX`, to use another one. `node tools/build-print.mjs --html --pages=N` only writes `_print/interior.html` and `_print/cover.html`, to preview them in a browser.
 
 Development server:
 
