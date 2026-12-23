@@ -2470,7 +2470,7 @@ Certain end tags are optional, and are implied by some other start tag or by an 
 
 > When the steps below require the UA to generate implied end tags, then, while the current node is a `dd` element, a `dt` element, an `li` element, an `optgroup` element, an `option` element, a `p` element, an `rb` element, an `rp` element, an `rt` element, or an `rtc` element, the UA must pop the current node off the stack of open elements.
 
-For example, one can omit tags in a `ruby` element (this is the Japanese text 漢字, annotated with its reading in hiragana, with parentheses in `rp` elements for browsers that do not support ruby):
+For example, one can omit tags in a `ruby` element (this is the Japanese text <span lang="ja">漢字</span>, annotated with its reading in hiragana, with parentheses in `rp` elements for browsers that do not support ruby):
 
 ```html
 ...<ruby>漢<rp>（<rt>かん<rp>）</rp>字<rp>（<rt>じ<rp>）</ruby>...
