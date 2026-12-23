@@ -49,7 +49,11 @@ h2, h3, th, strong, summary { font-weight: 600; }
 h2 code, h3 code, th code, strong code { font-size: inherit; }
 pre, code { font-family: var(--mono); font-size: 0.875em; white-space: pre-wrap; }
 pre code { display: block; font-size: inherit; }
-pre { margin: 1em; }
+pre { margin: 1em; overflow-wrap: anywhere; }
+/* Line break opportunities in code: see tools/code-breaks.mjs. */
+pre > code { container-type: inline-size; }
+pre .nobr, code.nobr { white-space: nowrap; }
+@container (min-width: 60ch) { pre .nobr-wide { white-space: nowrap; } }
 dfn { font-style: italic; }
 pre > code { background: var(--code-bg); color: var(--code-text); padding: 0.5em 1em; margin-inline: -1em; border-radius: 5px; }
 

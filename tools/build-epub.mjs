@@ -358,6 +358,23 @@ pre {
   overflow-wrap: anywhere;
 }
 
+/* Line break opportunities in code: see tools/code-breaks.mjs. */
+pre > code {
+  display: block;
+  container-type: inline-size;
+}
+
+pre .nobr,
+code.nobr {
+  white-space: nowrap;
+}
+
+@container (min-width: 60ch) {
+  pre .nobr-wide {
+    white-space: nowrap;
+  }
+}
+
 code,
 pre {
   font-family: monospace;
