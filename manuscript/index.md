@@ -3,7 +3,6 @@ layout: chapter.njk
 title: Idiosyncrasies of the HTML parser - The HTML Parser Book
 toc: false
 ---
-<link rel=preload as=font crossorigin href=/_assets/fonts/Archistico_Bold.woff>
 <header class=book-cover>
 <h1 role="presentation">
 <svg viewBox="-50 -350 1100 1600" role="presentation" focusable="false" id="book-cover-svg">
