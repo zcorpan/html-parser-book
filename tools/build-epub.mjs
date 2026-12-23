@@ -13,6 +13,23 @@ const language = "en";
 // reading systems see a new build as an update of the same book.
 const identifier = "urn:uuid:7af424e0-8860-4b18-9e46-5e38b04eb0df";
 const isbn = isbnFor("epub");
+// The cover: Leanpub's title page, rendered from _assets/img/leanpub-book-cover.svg
+// by tools/build-covers.mjs.
+const coverSource = path.join("_assets", "img", "title_page.png");
+const coverHref = "assets/cover.png";
+const coverAlt = `${bookTitle}, by ${creator}. A sketch of a platypus.`;
+// What the book offers readers who don't see the images, or read it with
+// other assistive technology (schema.org accessibility properties, as EPUB
+// Accessibility 1.1 asks for). No conformance claim: nothing has evaluated
+// the EPUB against WCAG.
+const accessibility = {
+  accessMode: ["textual", "visual"],
+  accessModeSufficient: ["textual"],
+  accessibilityFeature: ["alternativeText", "readingOrder", "structuralNavigation", "tableOfContents", "displayTransformability"],
+  accessibilityHazard: ["none"],
+  accessibilitySummary:
+    "The text reflows and can be resized. Headings mark the chapters and sections, and the table of contents links to every chapter. Every image has a text alternative, and the two charts have their data in tables. Code examples and DOM trees are text.",
+};
 
 const mediaTypes = new Map([
   [".gif", "image/gif"],
@@ -240,10 +257,29 @@ function getTocItems(xhtml) {
   );
 }
 
+function createCover() {
+  return `<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${language}" xml:lang="${language}">
+<head>
+  <title>Cover</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; text-align: center; }
+    img { height: 100%; max-width: 100%; object-fit: contain; }
+  </style>
+</head>
+<body epub:type="cover">
+  <img src="${coverHref}" alt="${escapeXml(coverAlt)}"/>
+</body>
+</html>
+`;
+}
+
 function createNav(tocItems) {
   const items = tocItems
     .map((item) => `      <li><a href="book.xhtml#${escapeXml(item.id)}">${escapeXml(item.title)}</a></li>`)
     .join("\n");
+  const firstChapter = tocItems[0] ?? die("The book has no chapters");
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${language}" xml:lang="${language}">
@@ -257,6 +293,14 @@ function createNav(tocItems) {
 ${items}
     </ol>
   </nav>
+  <nav epub:type="landmarks" id="landmarks" hidden="">
+    <h1>Landmarks</h1>
+    <ol>
+      <li><a epub:type="cover" href="cover.xhtml">Cover</a></li>
+      <li><a epub:type="toc" href="book.xhtml#table-of-contents">Table of Contents</a></li>
+      <li><a epub:type="bodymatter" href="book.xhtml#${escapeXml(firstChapter.id)}">${escapeXml(firstChapter.title)}</a></li>
+    </ol>
+  </nav>
 </body>
 </html>
 `;
@@ -265,6 +309,9 @@ ${items}
 function createPackageOpf(images, xhtml) {
   const bookProperties = /<svg\b/.test(xhtml) ? ' properties="svg"' : "";
   const modified = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  const accessibilityMeta = Object.entries(accessibility)
+    .flatMap(([property, values]) => [values].flat().map((value) => `    <meta property="schema:${property}">${escapeXml(value)}</meta>`))
+    .join("\n");
   const imageItems = images
     .map((image, index) => {
       const mediaType = mediaTypes.get(path.extname(image.href).toLowerCase());
@@ -291,14 +338,19 @@ function createPackageOpf(images, xhtml) {
     <dc:publisher>${escapeXml(publisher)}</dc:publisher>
     <dc:date>${publicationYear}</dc:date>
     <meta property="dcterms:modified">${modified}</meta>
+${accessibilityMeta}
+    <meta name="cover" content="cover-image"/>
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>
+    <item id="cover-image" href="${coverHref}" media-type="image/png" properties="cover-image"/>
     <item id="book" href="book.xhtml" media-type="application/xhtml+xml"${bookProperties}/>
     <item id="style" href="style.css" media-type="text/css"/>
 ${imageItems}
   </manifest>
   <spine>
+    <itemref idref="cover"/>
     <itemref idref="book"/>
   </spine>
 </package>
@@ -542,6 +594,8 @@ const files = [
   },
   { name: "EPUB/package.opf", data: createPackageOpf(collected.images, xhtml) },
   { name: "EPUB/nav.xhtml", data: createNav(tocItems) },
+  { name: "EPUB/cover.xhtml", data: createCover() },
+  { name: `EPUB/${coverHref}`, data: fs.readFileSync(coverSource) },
   { name: "EPUB/book.xhtml", data: xhtml },
   { name: "EPUB/style.css", data: epubCss + domTreeCss() },
   ...collected.images.map((image) => ({
