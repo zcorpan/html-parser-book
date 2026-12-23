@@ -509,6 +509,33 @@ export default function (eleventyConfig) {
     }
   });
 
+  // A table whose top left cell is empty has a header row and a header
+  // column: the empty cell is a `td`, so it isn't an empty column header, and
+  // each row's first cell is its row header.
+  md.core.ruler.push("row-headers", (state) => {
+    const tokens = state.tokens;
+    for (let i = 0; i < tokens.length; i++) {
+      if (tokens[i].type !== "table_open") {
+        continue;
+      }
+      const corner = tokens.findIndex((token, j) => j > i && token.type === "th_open");
+      if (tokens[corner + 1].content.trim() !== "") {
+        continue;
+      }
+      tokens[corner].tag = tokens[corner + 2].tag = "td";
+      for (let j = corner; tokens[j].type !== "table_close"; j++) {
+        if (tokens[j].type === "tr_open" && tokens[j + 1].type === "td_open" && j > corner) {
+          tokens[j + 1].tag = tokens[j + 3].tag = "th";
+          tokens[j + 1].attrSet("scope", "row");
+        }
+      }
+    }
+  });
+
+  // A wide table scrolls by itself on a narrow screen, not the whole page.
+  md.renderer.rules.table_open = (tokens, idx, options, env, self) => `<div class="table-scroll">\n${self.renderToken(tokens, idx, options)}`;
+  md.renderer.rules.table_close = (tokens, idx, options, env, self) => `${self.renderToken(tokens, idx, options)}</div>\n`;
+
   // `_term_` is the defining instance of a term, rendered as <dfn>term</dfn>;
   // `*word*` stays <em>. markdown-it records the delimiter in `markup`.
   md.core.ruler.push("dfn", (state) => {
