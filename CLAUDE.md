@@ -123,6 +123,8 @@ Single-page chapters are wrapped in `<section class="book-chapter" headingoffset
 - Markup that is valid HTML but not well-formed XML will produce an invalid EPUB, and nothing checks for it — `epubcheck` is not wired in.
 - EPUB images must live under `/_assets/` and have a known media type (`.gif .jpg .jpeg .png .svg .webp`); an unknown extension throws, and a missing file degrades to an `[Image: alt]` paragraph.
 - The nav/TOC is built from `h1` ids, i.e. one entry per chapter.
+- The cover is `_assets/img/title_page.png` (from `tools/build-covers.mjs`), as the `cover-image` and as a `cover.xhtml` page before the book. The nav also has landmarks (cover, table of contents, the preface as the start of the body).
+- The package has schema.org accessibility metadata (`accessibility` in `build-epub.mjs`) but no conformance claim (`dcterms:conformsTo`), since nothing has evaluated the EPUB against WCAG. Keep the summary true when the book gains images or charts: each needs a text alternative.
 
 ## Publication details
 
