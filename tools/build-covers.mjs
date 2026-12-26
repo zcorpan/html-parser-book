@@ -1,17 +1,19 @@
-// Renders the cover-derived PNGs in _assets/img/ from their SVG sources with
-// Firefox Nightly (or Firefox). Each SVG is made self-contained (images and the font
+// Renders the cover-derived PNGs in _assets/img/, and the Kindle cover JPEG in
+// _print/, from their SVG sources with Firefox Nightly (or Firefox). Each SVG is made self-contained (images and the font
 // as data URLs) and drawn on a canvas, so the result doesn't depend on the
 // display's pixel ratio. Small PNGs are drawn larger and then halved down to
 // size, so that the hatched title looks the same at every size; drawn small
 // directly, each hatch line darkens a whole pixel and the text turns solid.
 //
-// node tools/build-covers.mjs [--html] [--firefox=PATH]
+// node tools/build-covers.mjs [--html] [--firefox=PATH] [FILE...]
 //
-// --html writes the render page to _print/covers.html and stops; open it in
-// Firefox and save window.result (name -> PNG data URL) yourself.
+// FILE names the outputs to render (e.g. kindle-cover.jpg); the default is all
+// of them. --html writes the render page to _print/covers.html and stops; open
+// it in Firefox and save window.result (name -> data URL) yourself.
 //
 // The PNGs are written as full-color PNGs; tools/optimize-pngs.py makes them a
-// lot smaller.
+// lot smaller. The Kindle cover is for uploading to KDP (which wants a JPEG or
+// TIFF for an ebook), so it goes in _print/ rather than in the repository.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -19,18 +21,26 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const img = path.join(root, "_assets/img");
-const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
+const argv = process.argv.slice(2);
+const args = Object.fromEntries(argv.filter((arg) => arg.startsWith("--")).map((arg) => {
   const [key, value] = arg.replace(/^--/, "").split("=");
   return [key, value ?? true];
 }));
 
-const covers = [
-  { svg: "leanpub-book-cover.svg", png: "title_page.png", width: 2550, height: 3300 },
-  { svg: "leanpub-book-cover.svg", png: "book-cover-small.png", width: 510, height: 660 },
-  { svg: "card.svg", png: "card.png", width: 1280, height: 640 },
-  { svg: "sticker.svg", png: "sticker.png", width: 2400, height: 2400 },
-  { svg: "favicon.svg", png: "favicon.png", width: 192, height: 192 },
+const allCovers = [
+  { svg: "leanpub-book-cover.svg", file: "title_page.png", width: 2550, height: 3300 },
+  { svg: "leanpub-book-cover.svg", file: "book-cover-small.png", width: 510, height: 660 },
+  { svg: "card.svg", file: "card.png", width: 1280, height: 640 },
+  { svg: "sticker.svg", file: "sticker.png", width: 2400, height: 2400 },
+  { svg: "favicon.svg", file: "favicon.png", width: 192, height: 192 },
+  { svg: "leanpub-book-cover.svg", file: "kindle-cover.jpg", dir: "_print", width: 2550, height: 3300 },
 ];
+const only = argv.filter((arg) => !arg.startsWith("--"));
+const unknown = only.filter((file) => !allCovers.some((cover) => cover.file === file));
+if (unknown.length) {
+  die(`unknown output ${unknown.join(", ")}; choose from ${allCovers.map((cover) => cover.file).join(", ")}`);
+}
+const covers = only.length ? allCovers.filter((cover) => only.includes(cover.file)) : allCovers;
 
 const mediaTypes = { ".png": "image/png", ".jpg": "image/jpeg", ".woff": "font/woff" };
 function dataUrl(file) {
@@ -67,7 +77,7 @@ const covers = ${JSON.stringify(covers.map((cover) => {
   const factor = supersample(cover);
   return { ...cover, factor, source: selfContained({ ...cover, width: cover.width * factor, height: cover.height * factor }) };
 }))};
-async function draw({ source, width, height, factor }) {
+async function draw({ source, width, height, factor, file }) {
   const image = new Image();
   image.src = URL.createObjectURL(new Blob([source], { type: "image/svg+xml" }));
   await image.decode();
@@ -91,13 +101,14 @@ async function draw({ source, width, height, factor }) {
     halfCtx.drawImage(canvas, 0, 0, half.width, half.height);
     canvas = half;
   }
-  return canvas.toDataURL("image/png");
+  // A high JPEG quality, since the hatching in the title shows artifacts early.
+  return file.endsWith(".jpg") ? canvas.toDataURL("image/jpeg", 0.95) : canvas.toDataURL("image/png");
 }
 (async () => {
   const result = {};
   for (const cover of covers) {
     await draw(cover);
-    result[cover.png] = await draw(cover);
+    result[cover.file] = await draw(cover);
   }
   window.result = result;
 })();
@@ -126,9 +137,10 @@ try {
   await tab.goto(pathToFileURL(pageFile).href, { waitUntil: "load" });
   await tab.waitForFunction(() => window.result, { timeout: 60 * 1000, polling: 200 });
   const result = await tab.evaluate(() => window.result);
-  for (const [png, url] of Object.entries(result)) {
-    fs.writeFileSync(path.join(img, png), Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
-    console.log(`build-covers: wrote _assets/img/${png}`);
+  for (const { file, dir = "_assets/img" } of covers) {
+    const url = result[file];
+    fs.writeFileSync(path.join(root, dir, file), Buffer.from(url.slice(url.indexOf(",") + 1), "base64"));
+    console.log(`build-covers: wrote ${dir}/${file}`);
   }
 } finally {
   await browser.close();
