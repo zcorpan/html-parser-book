@@ -7,6 +7,7 @@
 //   _print/interior-bw.html -> _print/html-parser-book-bw-interior.pdf (--edition=paperback-bw)
 //   _print/cover-bw-kdp.html, cover-bw-publit.html
 //                           -> _print/html-parser-book-bw-cover-kdp.pdf, ... (--edition=paperback-bw)
+//                           -> _print/html-parser-book-bw-front.jpg (the front, for the stores)
 //   _print/digital.html     -> _print/html-parser-book.pdf (--edition=pdf)
 //
 // The interior is paginated by Paged.js (running heads, page numbers, URL
@@ -524,19 +525,52 @@ function ghostscript(gsArgs) {
   );
 }
 
-// A cover with its TrimBox (the trimmed cover) and BleedBox (the whole page),
+// The first page's MediaBox, in points.
+function mediaBox(file) {
+  const box = execFileSync(
+    "gs",
+    ["-q", "-dNODISPLAY", "-dSAFER", `--permit-file-read=${file}`, "-c", `(${file}) (r) file runpdfbegin 1 pdfgetpage /MediaBox pget pop {( ) print ==only} forall () = quit`],
+    { encoding: "utf8" }
+  );
+  return box.trim().split(/\s+/).map(Number);
+}
+
+// The cover's own area on its page, in points from the bottom left: Firefox
+// rounds the page size up to whole points and puts the cover at the top.
+function coverArea(file, { width, height }) {
+  const [, , , mediaHeight] = mediaBox(file);
+  return { x: 0, y: mediaHeight - height * 72 };
+}
+
+// A cover with its TrimBox (the trimmed cover) and BleedBox (the whole cover),
 // which Firefox doesn't write. Publit needs the TrimBox with bleed.
-function setPrintBoxes(file, { width, height }, bleed) {
-  const pt = (inches) => (inches * 72).toFixed(3);
+function setPrintBoxes(file, cover, bleed) {
+  const { width, height } = cover;
+  const { x, y } = coverArea(file, cover);
+  const box = (inset) => [x + inset * 72, y + inset * 72, x + (width - inset) * 72, y + (height - inset) * 72].map((n) => n.toFixed(3)).join(" ");
   const boxed = file.replace(/\.pdf$/, "-boxed.pdf");
   ghostscript([
     `-sOutputFile=${boxed}`,
     "-c",
-    `[/TrimBox [${pt(bleed)} ${pt(bleed)} ${pt(width - bleed)} ${pt(height - bleed)}] /BleedBox [0 0 ${pt(width)} ${pt(height)}] /PAGES pdfmark`,
+    `[/TrimBox [${box(bleed)}] /BleedBox [${box(0)}] /PAGES pdfmark`,
     "-f",
     file,
   ]);
   fs.renameSync(boxed, file);
+}
+
+// The trimmed front cover as a JPEG, for the product image at the stores:
+// Publit wants RGB, at least 1000 x 1000 and at most 5 million pixels.
+function frontImage(file, cover, bleed, output) {
+  const { x, y } = coverArea(file, cover);
+  const left = x + (bleed + trim.width + cover.spine) * 72;
+  const bottom = y + bleed * 72;
+  const box = [left, bottom, left + trim.width * 72, bottom + trim.height * 72].map((n) => n.toFixed(3)).join(" ");
+  const cropped = output.replace(/\.jpg$/, "-cropped.pdf");
+  ghostscript([`-sOutputFile=${cropped}`, "-c", `[/CropBox [${box}] /PAGES pdfmark`, "-f", file]);
+  execFileSync("gs", ["-q", "-dBATCH", "-dNOPAUSE", "-dSAFER", "-sDEVICE=jpeg", "-dJPEGQ=95", "-r250", "-dUseCropBox", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4", `-sOutputFile=${output}`, cropped], { stdio: "inherit" });
+  fs.rmSync(cropped);
+  console.log(`build-print: wrote ${path.relative(root, output)}`);
 }
 
 // Ghostscript's directory of ICC profiles, from the search path it prints.
@@ -643,6 +677,10 @@ try {
     await printPdf(browser, cover.file, coverPdf, cover);
     if (target.grayscale) {
       setPrintBoxes(coverPdf, cover, printers[printer].bleed);
+      // The front is the same on every cover.
+      if (printer === "publit") {
+        frontImage(coverPdf, cover, printers[printer].bleed, path.join(out, "html-parser-book-bw-front.jpg"));
+      }
     }
     console.log(`build-print: ${printer} cover ${cover.width.toFixed(3)} x ${cover.height.toFixed(3)} in, spine ${cover.spine.toFixed(3)} in`);
   }
