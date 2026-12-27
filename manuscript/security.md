@@ -183,7 +183,7 @@ But a `p` *start* tag in foreign content is in the list of tags that break out o
         └── #text: ">
 ```
 
-The parser produced a tree that it couldn't produce again from its own serialization. That's a spec bug, which Mason Freed reported in [whatwg/html#5113](https://github.com/whatwg/html/issues/5113): "Blink leaves the `<p>` or `<br>` inside `<svg>`. WebKit leaves the `<p>` or `<br>` inside `<svg>`. Gecko (correctly?) moves the `<p>` or `<br>` outside the `<svg>`." In 2021, I [changed](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7) the spec so that `</p>` and `</br>` end tags break out of foreign content, too. Today, the original payload gives the DOM tree above already in the first parse, where the sanitizer sees the `img` element and removes it.
+The parser produced a tree that it couldn't produce again from its own serialization. That's a spec bug, which Mason Freed reported in [whatwg/html#5113](https://github.com/whatwg/html/issues/5113): "Blink leaves the `<p>` or `<br>` inside `<svg>`. Webkit leaves the `<p>` or `<br>` inside `<svg>`. Gecko (correctly?) moves the `<p>` or `<br>` outside the `<svg>`." In 2021, I [changed](https://github.com/whatwg/html/commit/681c8849147e0a996be64af2ad0b8044a0aac4f7) the spec so that `</p>` and `</br>` end tags break out of foreign content, too. Today, the original payload gives the DOM tree above already in the first parse, where the sanitizer sees the `img` element and removes it.
 
 ### Nested forms and `mglyph`
 
