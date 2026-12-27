@@ -52,11 +52,12 @@ const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 // The covers: bleed on every side, and the spine width for a page count.
 // Lulu: Book Creation Guide. KDP: white paper, from its cover calculator help;
 // KDP adds the barcode itself to a cover without one. Publit: 5mm bleed,
-// spine pages x 0.0565mm (both of its softcover papers).
+// spine pages x 0.0565mm (both of its softcover papers) plus 0.5mm, as in the
+// cover template it gives for an uploaded interior.
 const printers = {
   lulu: { bleed: 0.125, spine: (pages) => pages / 444 + 0.06, barcode: true },
   kdp: { bleed: 0.125, spine: (pages) => pages * 0.002252, barcode: false },
-  publit: { bleed: 5 / 25.4, spine: (pages) => (pages * 0.0565) / 25.4, barcode: true },
+  publit: { bleed: 5 / 25.4, spine: (pages) => (pages * 0.0565 + 0.5) / 25.4, barcode: true },
 };
 
 // The barcode's box on the back cover: white, at the bottom next to the spine,
