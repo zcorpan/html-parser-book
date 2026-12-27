@@ -543,7 +543,9 @@ function coverArea(file, { width, height }) {
 }
 
 // A cover with its TrimBox (the trimmed cover) and BleedBox (the whole cover),
-// which Firefox doesn't write. Publit needs the TrimBox with bleed.
+// which Firefox doesn't write. Publit needs the TrimBox with bleed. The boxes
+// go on the page (/PAGE, before the first page): /PAGES puts them on the page
+// tree, where they aren't inherited, so Publit measured the MediaBox instead.
 function setPrintBoxes(file, cover, bleed) {
   const { width, height } = cover;
   const { x, y } = coverArea(file, cover);
@@ -552,7 +554,7 @@ function setPrintBoxes(file, cover, bleed) {
   ghostscript([
     `-sOutputFile=${boxed}`,
     "-c",
-    `[/TrimBox [${box(bleed)}] /BleedBox [${box(0)}] /PAGES pdfmark`,
+    `[/TrimBox [${box(bleed)}] /BleedBox [${box(0)}] /PAGE pdfmark`,
     "-f",
     file,
   ]);
@@ -567,7 +569,7 @@ function frontImage(file, cover, bleed, output) {
   const bottom = y + bleed * 72;
   const box = [left, bottom, left + trim.width * 72, bottom + trim.height * 72].map((n) => n.toFixed(3)).join(" ");
   const cropped = output.replace(/\.jpg$/, "-cropped.pdf");
-  ghostscript([`-sOutputFile=${cropped}`, "-c", `[/CropBox [${box}] /PAGES pdfmark`, "-f", file]);
+  ghostscript([`-sOutputFile=${cropped}`, "-c", `[/CropBox [${box}] /PAGE pdfmark`, "-f", file]);
   execFileSync("gs", ["-q", "-dBATCH", "-dNOPAUSE", "-dSAFER", "-sDEVICE=jpeg", "-dJPEGQ=95", "-r250", "-dUseCropBox", "-dTextAlphaBits=4", "-dGraphicsAlphaBits=4", `-sOutputFile=${output}`, cropped], { stdio: "inherit" });
   fs.rmSync(cropped);
   console.log(`build-print: wrote ${path.relative(root, output)}`);
