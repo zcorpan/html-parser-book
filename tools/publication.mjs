@@ -9,7 +9,7 @@ export const isbns = {
   epub: "978-91-535-3293-4", // EPUB, the free download and Leanpub
   pdf: "978-91-535-3294-1", // PDF, the digital edition for Leanpub
   paperbackBw: "978-91-535-3292-7", // Paperback with a black-and-white interior: KDP and Publit
-  paperbackColor: null, // Paperback with a color interior: Lulu
+  paperbackColor: "978-91-535-3314-6", // Paperback with a color interior: Lulu
 };
 
 export const publisher = "Simon Pieters";
