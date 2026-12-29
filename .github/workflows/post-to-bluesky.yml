@@ -1,0 +1,108 @@
+name: Post landed commits to Bluesky
+
+# Separate from post-to-x.yml, so that a failure in one doesn't stop the other,
+# and a range one of them missed can be posted again without double-posting.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - manuscript/**
+  # To post commits a run missed, e.g. range "abc123..def456".
+  workflow_dispatch:
+    inputs:
+      range:
+        description: Commit range to post, as "before..after"
+        required: true
+
+# Keep the posts in commit order.
+concurrency:
+  group: post-to-bluesky
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+
+    # An explicit `bash` adds `-o pipefail`, so a failed `curl ... | jq .`
+    # fails the run instead of passing silently.
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # The paths filter above only says that some commit in the push touched
+      # manuscript/, so list the commits that actually do, oldest first,
+      # except those with "[skip social]" in their message.
+      - name: Look for manuscript changes
+        id: manuscript
+        env:
+          RANGE: ${{ inputs.range || format('{0}..{1}', github.event.before, github.event.after) }}
+        run: |
+          git log --reverse --format=%H --invert-grep --fixed-strings --grep='[skip social]' "$RANGE" -- manuscript/ > commits.txt
+          cat commits.txt
+
+          if [ -s commits.txt ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing under manuscript/; not posting."
+          fi
+
+      - name: Post to Bluesky
+        if: steps.manuscript.outputs.changed == 'true'
+        env:
+          HANDLE: htmlparser.info
+          # An app password (Settings > Privacy and security > App passwords),
+          # not the account's password.
+          APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          SESSION=$(jq -n '{identifier: env.HANDLE, password: env.APP_PASSWORD}' |
+            curl -sS --fail-with-body -X POST "https://bsky.social/xrpc/com.atproto.server.createSession" \
+              -H "Content-Type: application/json" \
+              -d @-) || { echo "Could not log in: $SESSION"; exit 1; }
+          ACCESS_TOKEN=$(jq -r .accessJwt <<< "$SESSION")
+          echo "::add-mask::$ACCESS_TOKEN"
+          DID=$(jq -r .did <<< "$SESSION")
+
+          # Subject lines only; bodies would blow past Bluesky's 300 characters.
+          # A subject is attacker-controlled text, so it only ever goes
+          # through jq --arg, never into the script itself.
+          while read -r SHA; do
+            SUBJECT=$(git log -1 --format=%s "$SHA")
+
+            # Bluesky doesn't linkify URLs in posts made with the API: a link is
+            # a facet, with its position in the text in UTF-8 bytes. The link
+            # text is the URL shortened, since all of it counts to the limit.
+            jq -n --arg did "$DID" --arg subject "$SUBJECT" --arg url "$REPO_URL/commit/$SHA" '
+              "New commit: \($subject) " as $before
+              | ($url | ltrimstr("https://") | .[:-33]) as $link
+              | ($before | utf8bytelength) as $start
+              | {
+                  repo: $did,
+                  collection: "app.bsky.feed.post",
+                  record: {
+                    "$type": "app.bsky.feed.post",
+                    text: ($before + $link),
+                    facets: [{
+                      index: {byteStart: $start, byteEnd: ($start + ($link | utf8bytelength))},
+                      features: [{"$type": "app.bsky.richtext.facet#link", uri: $url}]
+                    }],
+                    langs: ["en"],
+                    createdAt: (now | todate)
+                  }
+                }' > body.json
+
+            curl -sS --fail-with-body -X POST "https://bsky.social/xrpc/com.atproto.repo.createRecord" \
+              -H "Authorization: Bearer $ACCESS_TOKEN" \
+              -H "Content-Type: application/json" \
+              -d @body.json | jq .
+          done < commits.txt
