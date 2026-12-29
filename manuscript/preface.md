@@ -139,4 +139,4 @@ The source code for this book is [available on GitHub](https://github.com/zcorpa
 
 In the [web version of this book](https://htmlparser.info/), there is a feedback link in the bottom-right corner. You can select some text and click the feedback link to create a new issue about the selected text in the GitHub repository. The link has `accesskey="1"` so it can be activated with the keyboard — how to activate it depends on the browser and OS; see [documentation on MDN about `accesskey`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/accesskey).
 
-If you use X, you can follow [@htmlparserbook](https://x.com/htmlparserbook) if you want to be notified about new commits.
+If you want to be notified about new commits, you can follow [@htmlparserbook](https://x.com/htmlparserbook) on X or [@htmlparser.info](https://bsky.app/profile/htmlparser.info) on Bluesky.
