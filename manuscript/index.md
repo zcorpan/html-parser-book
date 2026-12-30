@@ -73,9 +73,9 @@ The whole book is free to read, in whichever form suits you:
 
 If you'd like to pay for a copy:
 
-* **eBook (PDF and EPUB).** [Buy it on Leanpub](https://leanpub.com/html-parser-book/), where the author gets a share of each sale.
+* **eBook (PDF and EPUB).** [Buy it on Leanpub](https://leanpub.com/html-parser-book/).
 
-* **Paperback.** [Order it from Lulu](https://www.lulu.com/shop/simon-pieters/idiosyncrasies-of-the-html-parser/paperback/product-657r5yw.html), sold at print cost.
+* **Paperback.** Order it in black and white [from Amazon](https://www.amazon.com/dp/9153532929), or in color [from Lulu](https://www.lulu.com/shop/simon-pieters/idiosyncrasies-of-the-html-parser/paperback/product-657r5yw.html).
 
 ## Table of Contents
 
