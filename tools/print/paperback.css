@@ -7,3 +7,7 @@
 
 .book-chapter, .print-toc { break-before: right; }
 .copyright-page { break-before: left; }
+
+/* Before the review request on the last page. The website's 4em would push the
+   request onto a page of its own. */
+hr { margin-block-start: 1em; }
