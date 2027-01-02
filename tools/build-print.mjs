@@ -369,7 +369,7 @@ function frontCover({ background = false } = {}) {
   return { viewBox, inPerUnit, band: (art.bandEnd - viewBox.y) * inPerUnit, svg };
 }
 
-async function coverHtml(ed, pages, printerName) {
+async function coverHtml(pages, printerName) {
   const printer = printers[printerName];
   const bleed = printer.bleed;
   const spine = args.spine ? Number(args.spine) : printer.spine(pages);
@@ -434,7 +434,7 @@ body { width: ${width}in; height: ${height}in; position: relative; overflow: hid
 ${about.map((p) => `      <p>${p}</p>`).join("\n")}
     </div>
     <div class="colophon">
-      <p><strong>Read it online: htmlparser.info</strong><br>This printing was made from${withBarcode ? "<br>" : " "}commit ${ed.short}${ed.dirty ? "+" : ""}, ${ed.date}.<br>github.com/zcorpan/html-parser-book</p>
+      <p><strong>Read it online: htmlparser.info</strong><br>github.com/zcorpan/html-parser-book</p>
     </div>
   </div>
   ${barcode}
@@ -655,7 +655,7 @@ function checkUploadedCover(printerName, pages) {
 }
 
 async function writeCover(printer, files, pages) {
-  const cover = await coverHtml(ed, pages, printer);
+  const cover = await coverHtml(pages, printer);
   const file = path.join(out, files.html);
   fs.writeFileSync(file, cover.html);
   console.log(`build-print: wrote ${path.relative(root, file)} (spine ${cover.spine.toFixed(3)}in)`);
