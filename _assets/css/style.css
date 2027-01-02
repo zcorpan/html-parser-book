@@ -104,6 +104,7 @@ summary { cursor: default; }
 }
 
 nav { border-block-end: 0.25em solid var(--accent); }
+hr { border: none; margin-block-start: 4em; }
 nav.next { margin-block-start: 3em; border-block-start: 0.25em solid var(--accent); text-align: end; }
 html:not(.home) footer { text-align: center; }
 html:not(.home) footer p:first-child :any-link { margin-inline: 0.5em; }

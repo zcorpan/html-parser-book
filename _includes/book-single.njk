@@ -23,6 +23,9 @@
   <section class="book-chapter" headingoffset="1">
 
 {{ chapter.templateContent | singlePageLinks(chapter.fileSlug) | safe }}
+{%-     if loop.last %}
+{%        include "review-request.njk" %}
+{%-     endif %}
   </section>
 {%-   endfor %}
 </main>

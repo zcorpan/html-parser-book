@@ -454,6 +454,11 @@ th, td {
   padding: 0.25em 0.5em;
 }
 
+hr {
+  border: none;
+  margin-top: 4em;
+}
+
 blockquote {
   margin-left: 0;
   border-left: 1px solid;
