@@ -54,11 +54,13 @@ const margins = { top: 0.85, bottom: 0.65, inside: 1, outside: 0.7 };
 // Lulu: Book Creation Guide. KDP: white paper, from its cover calculator help;
 // KDP adds the barcode itself to a cover without one. Publit: 5mm bleed,
 // spine pages x 0.0565mm (both of its softcover papers) plus 0.5mm, as in the
-// cover template it gives for an uploaded interior.
+// cover template it gives for an uploaded interior. `uploadedPages` is the page
+// count that the cover at the printer was made for: update it after uploading a
+// new cover. The build warns when the spine no longer fits.
 const printers = {
-  lulu: { bleed: 0.125, spine: (pages) => pages / 444 + 0.06, barcode: true },
-  kdp: { bleed: 0.125, spine: (pages) => pages * 0.002252, barcode: false },
-  publit: { bleed: 5 / 25.4, spine: (pages) => (pages * 0.0565 + 0.5) / 25.4, barcode: true },
+  lulu: { bleed: 0.125, spine: (pages) => pages / 444 + 0.06, barcode: true, uploadedPages: 242 },
+  kdp: { bleed: 0.125, spine: (pages) => pages * 0.002252, barcode: false, uploadedPages: 242 },
+  publit: { bleed: 5 / 25.4, spine: (pages) => (pages * 0.0565 + 0.5) / 25.4, barcode: true, uploadedPages: 242 },
 };
 
 // The barcode's box on the back cover: white, at the bottom next to the spine,
@@ -639,6 +641,19 @@ const interiorFile = path.join(out, target.html);
 fs.writeFileSync(interiorFile, await interiorHtml(ed));
 console.log(`build-print: wrote ${path.relative(root, interiorFile)}`);
 
+// Whether the cover at the printer still fits. Two pages are one leaf, so an
+// odd page count is as thick as the next even one.
+function checkUploadedCover(printerName, pages) {
+  const { spine, uploadedPages } = printers[printerName];
+  const leaves = (count) => Math.ceil(count / 2);
+  if (leaves(pages) === leaves(uploadedPages)) {
+    console.log(`build-print: ${printerName}: the uploaded cover (${uploadedPages} pages) still fits`);
+    return;
+  }
+  const mm = (count) => (spine(count) * 25.4).toFixed(2);
+  console.warn(`build-print: WARNING: ${printerName} needs a new cover: ${pages} pages, but the uploaded one is for ${uploadedPages} (spine ${mm(uploadedPages)}mm -> ${mm(pages)}mm). After uploading it, update uploadedPages in tools/build-print.mjs.`);
+}
+
 async function writeCover(printer, files, pages) {
   const cover = await coverHtml(ed, pages, printer);
   const file = path.join(out, files.html);
@@ -661,13 +676,14 @@ const { default: puppeteer } = await import("puppeteer-core");
 // (and asks for an admin password if the app isn't owned by the user), which
 // puppeteer sees as the browser exiting.
 const browser = await puppeteer.launch({ browser: "firefox", executablePath: firefoxPath(), headless: true, env: { ...process.env, MOZ_DISABLE_UPDATE_PROCESSING: "1" } });
+let pages;
 try {
   const interiorPdf = path.join(out, target.pdf);
   const printedPdf = target.grayscale ? interiorPdf.replace(/\.pdf$/, "-rgb.pdf") : interiorPdf;
-  const { pages } = await printPdf(browser, interiorFile, printedPdf, {
+  ({ pages } = await printPdf(browser, interiorFile, printedPdf, {
     width: trim.width + 2 * target.bleed,
     height: trim.height + 2 * target.bleed,
-  });
+  }));
   if (target.grayscale) {
     toGrayscale(printedPdf, interiorPdf);
     fs.rmSync(printedPdf);
@@ -688,4 +704,7 @@ try {
   }
 } finally {
   await browser.close();
+}
+for (const [printer] of covers) {
+  checkUploadedCover(printer, pages);
 }
